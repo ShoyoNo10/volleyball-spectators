@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useParams } from "next/navigation";
 import { Heart } from "lucide-react";
+import Image from "next/image";
 
 /* ================= TYPES ================= */
 
@@ -18,12 +19,16 @@ interface Stats {
 
 type Handedness = "right" | "left";
 
-type Achievement = {
+type AchievementEntry = {
   year?: number | string;
-  competition?: string;
-  medal?: string; // 🥇🥈🥉 / "Gold" / "Мөнгө" гэх мэт
-  trophy?: string; // "MVP", "Best spiker", "Champion" гэх мэт
+  medals?: string[];
+  trophies?: string[];
   note?: string;
+};
+
+type AchievementGroup = {
+  competition?: string;
+  entries?: AchievementEntry[];
 };
 
 interface Player {
@@ -46,7 +51,7 @@ interface Player {
   nationalTeamToYear?: number; // одоо хүртэл тоглож байвал хоосон байж болно
   spikeHeight?: number; // довтолгооны өндөр (cm)
   blockHeight?: number; // хаалтны өндөр (cm)
-  achievements?: Achievement[];
+achievements?: AchievementGroup[];
 }
 
 /* ================= HELPERS ================= */
@@ -206,7 +211,7 @@ export default function PlayerPage() {
     }
   };
 
-  const achievements = player.achievements ?? [];
+const achievements = player.achievements ?? [];
 
   return (
     <div className="bg-[#0b0f19] text-white p-4 mb-15">
@@ -244,6 +249,7 @@ export default function PlayerPage() {
               lg:shadow-lg
             "
           />
+
 
           <div className="text-red-500 text-4xl font-bold mt-3">
             {player.number}
@@ -463,48 +469,27 @@ function Stat({
 //   note?: string;
 // };
 
-function AchievementGroups({ achievements }: { achievements: Achievement[] }) {
+function AchievementGroups({ achievements }: { achievements: AchievementGroup[] }) {
   // group by competition
-  const groups = achievements.reduce<Record<string, Achievement[]>>(
-    (acc, a) => {
-      const key = (a.competition?.trim() || "Тэмцээн").toUpperCase();
-      (acc[key] ||= []).push(a);
-      return acc;
-    },
-    {},
-  );
+  const groups = achievements.reduce<Record<string, AchievementEntry[]>>((acc, g) => {
+    const compKey = (g.competition?.trim() || "ТЭМЦЭЭН").toUpperCase();
+    const entries = Array.isArray(g.entries) ? g.entries : [];
+    (acc[compKey] ||= []).push(...entries);
+    return acc;
+  }, {});
 
-  function medalText(medal?: string) {
-    if (!medal) return "-";
+  const list = Object.entries(groups);
 
-    const m = medal.toLowerCase();
-
-    if (m.includes("алт") || m.includes("gold") || m.includes("🥇"))
-      return "Алтан медаль";
-
-    if (m.includes("мөнгө") || m.includes("silver") || m.includes("🥈"))
-      return "Мөнгөн медаль";
-
-    if (m.includes("хүрэл") || m.includes("bronze") || m.includes("🥉"))
-      return "Хүрэл медаль";
-
-    return medal;
-  }
-
-  // sort groups by name (optional)
-  const entries = Object.entries(groups);
+  const normalizeYear = (y: number | string | undefined): number => {
+    if (typeof y === "number" && Number.isFinite(y)) return y;
+    const n = Number(String(y ?? "").trim());
+    return Number.isFinite(n) ? n : -1;
+  };
 
   return (
     <div className="space-y-4">
-      {entries.map(([comp, items]) => {
-        // sort years desc (optional)
-        const sorted = [...items].sort((x, y) => {
-          const ax = typeof x.year === "number" ? x.year : Number(x.year);
-          const ay = typeof y.year === "number" ? y.year : Number(y.year);
-          const aNum = Number.isFinite(ax) ? ax : -1;
-          const bNum = Number.isFinite(ay) ? ay : -1;
-          return bNum - aNum;
-        });
+      {list.map(([comp, entries]) => {
+        const sorted = [...entries].sort((a, b) => normalizeYear(b.year) - normalizeYear(a.year));
 
         return (
           <div
@@ -518,36 +503,64 @@ function AchievementGroups({ achievements }: { achievements: Achievement[] }) {
 
             {/* ROWS */}
             <div>
-              {sorted.map((a, i) => (
-                <div
-                  key={`${comp}-${i}`}
-                  className="flex items-center justify-between px-4 py-3 border-t border-white/10"
-                >
-                  {/* LEFT: YEAR */}
-                  <div className="text-white font-semibold tabular-nums">
-                    {a.year ?? "-"}
-                  </div>
+              {sorted.map((e, i) => {
+                const medals = (e.medals ?? []).map((x) => x.trim()).filter(Boolean);
+                const trophies = (e.trophies ?? []).map((x) => x.trim()).filter(Boolean);
+                const note = (e.note ?? "").trim();
 
-                  {/* RIGHT: MEDAL (like image) */}
-                  <div className="flex items-center gap-2 text-sm font-semibold text-gray-200">
-                    {a.trophy ? (
-                      <>
-                        <span>👍</span>
-                        <span>{a.trophy}</span>
-                      </>
-                    ) : (
-                      <span>{medalText(a.medal)}</span>
-                    )}
+                return (
+                  <div
+                    key={`${comp}-${i}`}
+                    className="px-4 py-3 border-t border-white/10"
+                  >
+                    <div className="flex items-center justify-between gap-4">
+                      {/* LEFT: YEAR */}
+                      <div className="text-white font-semibold tabular-nums">
+                        {e.year ?? "-"}
+                      </div>
+
+                      {/* RIGHT: medals + trophies */}
+                      <div className="text-sm font-semibold text-gray-200  flex items-center gap-1">
+                        {medals.length > 0 ? (
+                          <div className="">
+                            {medals.map((m, idx) => (
+                              <span
+                                key={`m-${idx}`}
+                                className=" "
+                              >
+                                {m}
+                              </span>
+                            ))}
+                          </div>
+                        ) : (
+                          <div className="text-gray-400">—</div>
+                        )}
+
+                        {trophies.length > 0 ? (
+                          <div className="">
+                            {trophies.map((t, idx) => (
+                              <span
+                                key={`t-${idx}`}
+                                className=""
+                              >
+                                {t}
+                              </span>
+                            ))}
+                          </div>
+                        ) : null}
+                      </div>
+                    </div>
+
+                    {/* NOTE */}
+                    {note ? (
+                      <div className="mt-2 text-xs text-gray-400 border-t border-white/10 pt-2">
+                        {note}
+                      </div>
+                    ) : null}
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
-
-            {/* NOTE / TROPHY (optional) */}
-            {/* Хэрвээ хүсвэл доор нь жижиг тайлбар болгож гаргаж болно */}
-            {/* <div className="px-4 py-3 text-xs text-gray-400 border-t border-white/10">
-              {sorted.some(x=>x.note||x.trophy) ? "..." : null}
-            </div> */}
           </div>
         );
       })}

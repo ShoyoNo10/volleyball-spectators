@@ -47,38 +47,50 @@ interface PlayerForm {
   spikeHeight: number;
   blockHeight: number;
 
-  achievements: Achievement[];
+ achievements: AchievementGroupForm[];
 }
 
-interface Player {
-  _id: string;
-  teamId?: string;
-  number: number;
-  name: string;
-  position: string;
-  nationality?: string;
-  birthDate?: string;
-  height?: number;
-  avatarUrl?: string;
-  stats?: PlayerStats;
+// interface Player {
+//   _id: string;
+//   teamId?: string;
+//   number: number;
+//   name: string;
+//   position: string;
+//   nationality?: string;
+//   birthDate?: string;
+//   height?: number;
+//   avatarUrl?: string;
+//   stats?: PlayerStats;
 
-  // ✅ NEW
-  handedness?: "right" | "left";
-  nationalTeamFromYear?: number;
-  nationalTeamToYear?: number;
-  spikeHeight?: number;
-  blockHeight?: number;
-  achievements?: Partial<Achievement>[]; // API-аас mixed ирж болно
-}
+//   // ✅ NEW
+//   handedness?: "right" | "left";
+//   nationalTeamFromYear?: number;
+//   nationalTeamToYear?: number;
+//   spikeHeight?: number;
+//   blockHeight?: number;
+//   achievements?: Partial<Achievement>[]; // API-аас mixed ирж болно
+// }
 
 /* ================= SCHEMA (for reference) ================= */
 type Handedness = "" | "right" | "left";
 
+interface AchievementEntry {
+  year?: number | string;
+  medals?: string[];
+  trophies?: string[];
+  note?: string;
+}
+
+interface AchievementGroup {
+  competition?: string;
+  entries?: AchievementEntry[];
+}
+
 interface Achievement {
   year?: number | string;
   competition?: string;
-  medal?: string;
-  trophy?: string;
+  medals?: string[];
+  trophies?: string[];
   note?: string;
 }
 
@@ -102,12 +114,16 @@ interface Player {
   achievements?: Achievement[];
 }
 
-interface AchievementForm {
-  year: string; // input дээр string байхад хамгийн амар
-  competition: string;
-  medal: string;
-  trophy: string;
+interface AchievementEntryForm {
+  year: string;
+  medals: string[];
+  trophies: string[];
   note: string;
+}
+
+interface AchievementGroupForm {
+  competition: string;
+  entries: AchievementEntryForm[];
 }
 
 /* ================= HELPERS ================= */
@@ -124,17 +140,27 @@ function emptyStats(): PlayerStats {
   };
 }
 
-function emptyAchievement(): Achievement {
-  return { year: "", competition: "", medal: "", trophy: "", note: "" };
+function emptyEntry(): AchievementEntryForm {
+  return { year: "", medals: [], trophies: [], note: "" };
 }
 
-function toAchievementForm(a: Achievement): AchievementForm {
+function emptyGroup(): AchievementGroupForm {
+  return { competition: "", entries: [emptyEntry()] };
+}
+
+function toEntryForm(e: AchievementEntry): AchievementEntryForm {
   return {
-    year: a.year === undefined ? "" : String(a.year),
-    competition: a.competition ?? "",
-    medal: a.medal ?? "",
-    trophy: a.trophy ?? "",
-    note: a.note ?? "",
+    year: e.year === undefined ? "" : String(e.year),
+    medals: Array.isArray(e.medals) ? e.medals : [],
+    trophies: Array.isArray(e.trophies) ? e.trophies : [],
+    note: e.note ?? "",
+  };
+}
+
+function toGroupForm(g: AchievementGroup): AchievementGroupForm {
+  return {
+    competition: g.competition ?? "",
+    entries: Array.isArray(g.entries) ? g.entries.map(toEntryForm) : [],
   };
 }
 
@@ -156,21 +182,26 @@ function toForm(p?: Player): PlayerForm {
     nationalTeamToYear: p?.nationalTeamToYear ?? 0,
     spikeHeight: p?.spikeHeight ?? 0,
     blockHeight: p?.blockHeight ?? 0,
-
-    achievements: (p?.achievements ?? []).map(toAchievementForm),
+achievements: (p?.achievements ?? []).map(toGroupForm),
   };
 }
 
-type UploadRes = { url: string } | { secure_url: string } | { secureUrl: string };
+type UploadRes =
+  | { url: string }
+  | { secure_url: string }
+  | { secureUrl: string };
 
 function pickUploadUrl(data: unknown): string {
-  if (!data || typeof data !== "object") throw new Error("Upload response invalid");
+  if (!data || typeof data !== "object")
+    throw new Error("Upload response invalid");
   const obj = data as UploadRes;
 
   let url: string | undefined;
   if ("url" in obj && typeof obj.url === "string") url = obj.url;
-  else if ("secure_url" in obj && typeof obj.secure_url === "string") url = obj.secure_url;
-  else if ("secureUrl" in obj && typeof obj.secureUrl === "string") url = obj.secureUrl;
+  else if ("secure_url" in obj && typeof obj.secure_url === "string")
+    url = obj.secure_url;
+  else if ("secureUrl" in obj && typeof obj.secureUrl === "string")
+    url = obj.secureUrl;
 
   if (!url) throw new Error("Upload response missing url");
   return url;
@@ -209,7 +240,9 @@ export default function AdminPlayers() {
   /* ================= LOAD PLAYERS ================= */
 
   const loadPlayers = async (teamId: string) => {
-    const res = await fetch(`/api/players?teamId=${encodeURIComponent(teamId)}`);
+    const res = await fetch(
+      `/api/players?teamId=${encodeURIComponent(teamId)}`,
+    );
     const data = await res.json();
     setPlayers(Array.isArray(data) ? data : []);
   };
@@ -255,31 +288,47 @@ export default function AdminPlayers() {
         blockSuccess: Number(form.stats.blockSuccess || 0),
         servePoints: Number(form.stats.servePoints || 0),
       };
-const payload = {
-  ...form,
-  number: Number(form.number),
-  height: Number(form.height || 0),
-  avatarUrl,
-  stats,
+      const payload = {
+        ...form,
+        number: Number(form.number),
+        height: Number(form.height || 0),
+        avatarUrl,
+        stats,
 
-  handedness: form.handedness === "" ? undefined : form.handedness,
-  nationalTeamFromYear: form.nationalTeamFromYear ? Number(form.nationalTeamFromYear) : undefined,
-  nationalTeamToYear: form.nationalTeamToYear ? Number(form.nationalTeamToYear) : undefined,
-  spikeHeight: form.spikeHeight ? Number(form.spikeHeight) : undefined,
-  blockHeight: form.blockHeight ? Number(form.blockHeight) : undefined,
+        handedness: form.handedness === "" ? undefined : form.handedness,
+        nationalTeamFromYear: form.nationalTeamFromYear
+          ? Number(form.nationalTeamFromYear)
+          : undefined,
+        nationalTeamToYear: form.nationalTeamToYear
+          ? Number(form.nationalTeamToYear)
+          : undefined,
+        spikeHeight: form.spikeHeight ? Number(form.spikeHeight) : undefined,
+        blockHeight: form.blockHeight ? Number(form.blockHeight) : undefined,
 
-  achievements: (form.achievements || [])
-    .filter((a) => a.year || a.competition || a.medal || a.trophy || a.note)
-    .map((a): Achievement => ({
-      year: a.year
-        ? (Number.isFinite(Number(a.year)) ? Number(a.year) : a.year)
-        : undefined,
-      competition: a.competition || "",
-      medal: a.medal || "",
-      trophy: a.trophy || "",
-      note: a.note || "",
-    })),
-};
+achievements: form.achievements
+  .filter((g) => g.competition.trim().length > 0)
+  .map((g) => ({
+    competition: g.competition.trim(),
+    entries: g.entries
+      .filter(
+        (e) =>
+          e.year.trim().length > 0 ||
+          e.note.trim().length > 0 ||
+          e.medals.some((m) => m.trim().length > 0) ||
+          e.trophies.some((t) => t.trim().length > 0)
+      )
+      .map((e) => ({
+        year: e.year
+          ? Number.isFinite(Number(e.year))
+            ? Number(e.year)
+            : e.year
+          : undefined,
+        medals: e.medals.map((x) => x.trim()).filter((x) => x.length > 0),
+        trophies: e.trophies.map((x) => x.trim()).filter((x) => x.length > 0),
+        note: e.note.trim(),
+      })),
+  })),
+      };
 
       if (editingId) {
         await fetch("/api/players", {
@@ -326,20 +375,167 @@ const payload = {
 
   /* ================= ACHIEVEMENTS UI ================= */
 
-  const addAch = () =>
-    setForm((p) => ({ ...p, achievements: [...p.achievements, emptyAchievement()] }));
+  // ✅ GROUP add/remove
+const addGroup = () =>
+  setForm((p) => ({ ...p, achievements: [...p.achievements, emptyGroup()] }));
 
-  const updateAch = (idx: number, key: keyof Achievement, value: string) =>
-    setForm((p) => ({
-      ...p,
-      achievements: p.achievements.map((a, i) => (i === idx ? { ...a, [key]: value } : a)),
-    }));
+const removeGroup = (gIdx: number) =>
+  setForm((p) => ({
+    ...p,
+    achievements: p.achievements.filter((_, i) => i !== gIdx),
+  }));
 
-  const removeAch = (idx: number) =>
-    setForm((p) => ({
-      ...p,
-      achievements: p.achievements.filter((_, i) => i !== idx),
-    }));
+const updateCompetition = (gIdx: number, value: string) =>
+  setForm((p) => ({
+    ...p,
+    achievements: p.achievements.map((g, i) =>
+      i === gIdx ? { ...g, competition: value } : g
+    ),
+  }));
+
+// ✅ ENTRY add/remove
+const addEntry = (gIdx: number) =>
+  setForm((p) => ({
+    ...p,
+    achievements: p.achievements.map((g, i) =>
+      i === gIdx ? { ...g, entries: [...g.entries, emptyEntry()] } : g
+    ),
+  }));
+
+const removeEntry = (gIdx: number, eIdx: number) =>
+  setForm((p) => ({
+    ...p,
+    achievements: p.achievements.map((g, i) =>
+      i === gIdx
+        ? { ...g, entries: g.entries.filter((_, j) => j !== eIdx) }
+        : g
+    ),
+  }));
+
+const updateEntryField = (
+  gIdx: number,
+  eIdx: number,
+  key: keyof AchievementEntryForm,
+  value: string
+) =>
+  setForm((p) => ({
+    ...p,
+    achievements: p.achievements.map((g, i) =>
+      i === gIdx
+        ? {
+            ...g,
+            entries: g.entries.map((e, j) =>
+              j === eIdx ? { ...e, [key]: value } : e
+            ),
+          }
+        : g
+    ),
+  }));
+
+// ✅ medals/trophies arrays inside an entry
+const addMedal = (gIdx: number, eIdx: number) =>
+  setForm((p) => ({
+    ...p,
+    achievements: p.achievements.map((g, i) =>
+      i === gIdx
+        ? {
+            ...g,
+            entries: g.entries.map((e, j) =>
+              j === eIdx ? { ...e, medals: [...e.medals, ""] } : e
+            ),
+          }
+        : g
+    ),
+  }));
+
+const updateMedal = (gIdx: number, eIdx: number, mIdx: number, value: string) =>
+  setForm((p) => ({
+    ...p,
+    achievements: p.achievements.map((g, i) =>
+      i === gIdx
+        ? {
+            ...g,
+            entries: g.entries.map((e, j) =>
+              j === eIdx
+                ? {
+                    ...e,
+                    medals: e.medals.map((m, k) => (k === mIdx ? value : m)),
+                  }
+                : e
+            ),
+          }
+        : g
+    ),
+  }));
+
+const removeMedal = (gIdx: number, eIdx: number, mIdx: number) =>
+  setForm((p) => ({
+    ...p,
+    achievements: p.achievements.map((g, i) =>
+      i === gIdx
+        ? {
+            ...g,
+            entries: g.entries.map((e, j) =>
+              j === eIdx
+                ? { ...e, medals: e.medals.filter((_, k) => k !== mIdx) }
+                : e
+            ),
+          }
+        : g
+    ),
+  }));
+
+const addTrophy = (gIdx: number, eIdx: number) =>
+  setForm((p) => ({
+    ...p,
+    achievements: p.achievements.map((g, i) =>
+      i === gIdx
+        ? {
+            ...g,
+            entries: g.entries.map((e, j) =>
+              j === eIdx ? { ...e, trophies: [...e.trophies, ""] } : e
+            ),
+          }
+        : g
+    ),
+  }));
+
+const updateTrophy = (gIdx: number, eIdx: number, tIdx: number, value: string) =>
+  setForm((p) => ({
+    ...p,
+    achievements: p.achievements.map((g, i) =>
+      i === gIdx
+        ? {
+            ...g,
+            entries: g.entries.map((e, j) =>
+              j === eIdx
+                ? {
+                    ...e,
+                    trophies: e.trophies.map((t, k) => (k === tIdx ? value : t)),
+                  }
+                : e
+            ),
+          }
+        : g
+    ),
+  }));
+
+const removeTrophy = (gIdx: number, eIdx: number, tIdx: number) =>
+  setForm((p) => ({
+    ...p,
+    achievements: p.achievements.map((g, i) =>
+      i === gIdx
+        ? {
+            ...g,
+            entries: g.entries.map((e, j) =>
+              j === eIdx
+                ? { ...e, trophies: e.trophies.filter((_, k) => k !== tIdx) }
+                : e
+            ),
+          }
+        : g
+    ),
+  }));
 
   /* ================= UI STYLES ================= */
 
@@ -358,8 +554,12 @@ const payload = {
     <div className="min-h-screen bg-gray-100">
       <div className="p-6 max-w-6xl mx-auto space-y-5">
         <div>
-          <h1 className="text-3xl font-extrabold text-black">Admin — Players</h1>
-          <div className="text-sm text-gray-600">Team сонго → Player нэм/зас</div>
+          <h1 className="text-3xl font-extrabold text-black">
+            Admin — Players
+          </h1>
+          <div className="text-sm text-gray-600">
+            Team сонго → Player нэм/зас
+          </div>
         </div>
 
         {/* TEAM SELECT */}
@@ -382,7 +582,9 @@ const payload = {
               </option>
             ))}
           </select>
-          <div className={hint}>Team сонгосны дараа доор тоглогчдын list гарна.</div>
+          <div className={hint}>
+            Team сонгосны дараа доор тоглогчдын list гарна.
+          </div>
         </div>
 
         {/* FORM */}
@@ -397,7 +599,11 @@ const payload = {
                   Cancel
                 </button>
               )}
-              <button onClick={submit} disabled={uploading} className={btnPrimary}>
+              <button
+                onClick={submit}
+                disabled={uploading}
+                className={btnPrimary}
+              >
                 {uploading ? "Saving..." : editingId ? "Save" : "Add Player"}
               </button>
             </div>
@@ -411,7 +617,9 @@ const payload = {
                 type="number"
                 className={input}
                 value={form.number}
-                onChange={(e) => setForm((p) => ({ ...p, number: Number(e.target.value) }))}
+                onChange={(e) =>
+                  setForm((p) => ({ ...p, number: Number(e.target.value) }))
+                }
               />
             </div>
 
@@ -421,7 +629,9 @@ const payload = {
                 className={input}
                 placeholder="Yuki Ishikawa"
                 value={form.name}
-                onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))}
+                onChange={(e) =>
+                  setForm((p) => ({ ...p, name: e.target.value }))
+                }
               />
             </div>
 
@@ -438,7 +648,9 @@ const payload = {
                   }))
                 }
               />
-              <div className={hint}>OH=Outside, MB=Middle, S=Setter, L=Libero</div>
+              <div className={hint}>
+                OH=Outside, MB=Middle, S=Setter, L=Libero
+              </div>
             </div>
 
             <div>
@@ -447,7 +659,9 @@ const payload = {
                 className={input}
                 placeholder="JPN"
                 value={form.nationality}
-                onChange={(e) => setForm((p) => ({ ...p, nationality: e.target.value }))}
+                onChange={(e) =>
+                  setForm((p) => ({ ...p, nationality: e.target.value }))
+                }
               />
             </div>
 
@@ -457,7 +671,9 @@ const payload = {
                 className={input}
                 placeholder="YYYY-MM-DD"
                 value={form.birthDate}
-                onChange={(e) => setForm((p) => ({ ...p, birthDate: e.target.value }))}
+                onChange={(e) =>
+                  setForm((p) => ({ ...p, birthDate: e.target.value }))
+                }
               />
             </div>
 
@@ -467,7 +683,9 @@ const payload = {
                 type="number"
                 className={input}
                 value={form.height}
-                onChange={(e) => setForm((p) => ({ ...p, height: Number(e.target.value) }))}
+                onChange={(e) =>
+                  setForm((p) => ({ ...p, height: Number(e.target.value) }))
+                }
               />
             </div>
 
@@ -486,7 +704,9 @@ const payload = {
                     className={input}
                     placeholder="Avatar URL (эсвэл upload)"
                     value={form.avatarUrl}
-                    onChange={(e) => setForm((p) => ({ ...p, avatarUrl: e.target.value }))}
+                    onChange={(e) =>
+                      setForm((p) => ({ ...p, avatarUrl: e.target.value }))
+                    }
                   />
                   <input
                     type="file"
@@ -496,7 +716,8 @@ const payload = {
                     className="block w-full text-sm text-black"
                   />
                   <div className={hint}>
-                    Зураг сонговол upload хийгээд avatarUrl автоматаар шинэчлэгдэнэ.
+                    Зураг сонговол upload хийгээд avatarUrl автоматаар
+                    шинэчлэгдэнэ.
                   </div>
                 </div>
               </div>
@@ -505,8 +726,12 @@ const payload = {
 
           {/* ✅ GENERAL (NEW) */}
           <div className="pt-2">
-            <div className="text-lg font-extrabold text-black mb-1">Ерөнхий (шинэ)</div>
-            <div className={hint}>Баруун/зүүн гар + Шигшээ жилүүд + Өндрүүд</div>
+            <div className="text-lg font-extrabold text-black mb-1">
+              Ерөнхий (шинэ)
+            </div>
+            <div className={hint}>
+              Баруун/зүүн гар + Шигшээ жилүүд + Өндрүүд
+            </div>
 
             <div className="grid grid-cols-1 md:grid-cols-5 gap-3 mt-3">
               <div>
@@ -514,7 +739,12 @@ const payload = {
                 <select
                   className={input}
                   value={form.handedness}
-                  onChange={(e) => setForm((p) => ({ ...p, handedness: e.target.value as Handedness }))}
+                  onChange={(e) =>
+                    setForm((p) => ({
+                      ...p,
+                      handedness: e.target.value as Handedness,
+                    }))
+                  }
                 >
                   <option value="">—</option>
                   <option value="right">Баруун</option>
@@ -529,7 +759,10 @@ const payload = {
                   className={input}
                   value={form.nationalTeamFromYear}
                   onChange={(e) =>
-                    setForm((p) => ({ ...p, nationalTeamFromYear: Number(e.target.value) }))
+                    setForm((p) => ({
+                      ...p,
+                      nationalTeamFromYear: Number(e.target.value),
+                    }))
                   }
                 />
               </div>
@@ -541,7 +774,10 @@ const payload = {
                   className={input}
                   value={form.nationalTeamToYear}
                   onChange={(e) =>
-                    setForm((p) => ({ ...p, nationalTeamToYear: Number(e.target.value) }))
+                    setForm((p) => ({
+                      ...p,
+                      nationalTeamToYear: Number(e.target.value),
+                    }))
                   }
                 />
               </div>
@@ -552,7 +788,12 @@ const payload = {
                   type="number"
                   className={input}
                   value={form.spikeHeight}
-                  onChange={(e) => setForm((p) => ({ ...p, spikeHeight: Number(e.target.value) }))}
+                  onChange={(e) =>
+                    setForm((p) => ({
+                      ...p,
+                      spikeHeight: Number(e.target.value),
+                    }))
+                  }
                 />
               </div>
 
@@ -562,97 +803,199 @@ const payload = {
                   type="number"
                   className={input}
                   value={form.blockHeight}
-                  onChange={(e) => setForm((p) => ({ ...p, blockHeight: Number(e.target.value) }))}
+                  onChange={(e) =>
+                    setForm((p) => ({
+                      ...p,
+                      blockHeight: Number(e.target.value),
+                    }))
+                  }
                 />
               </div>
             </div>
           </div>
 
           {/* ✅ ACHIEVEMENTS (NEW) */}
-          <div className="pt-2">
-            <div className="flex items-center justify-between">
-              <div>
-                <div className="text-lg font-extrabold text-black mb-1">Амжилт (шинэ)</div>
-                <div className={hint}>Competition / он / медаль / trophy / тайлбар</div>
-              </div>
-              <button onClick={addAch} className={btnSoft} type="button">
-                ➕ Add
-              </button>
-            </div>
+          {/* ✅ ACHIEVEMENTS (NEW) */}
+<div className="pt-2">
+  <div className="flex items-center justify-between">
+    <div>
+      <div className="text-lg font-extrabold text-black mb-1">Амжилт (шинэ)</div>
+      <div className={hint}>Competition дээр олон жил нэмнэ</div>
+    </div>
+    <button onClick={addGroup} className={btnSoft} type="button">
+      ➕ Add competition
+    </button>
+  </div>
 
-            {form.achievements.length === 0 ? (
-              <div className="text-gray-600 mt-2">Амжилт нэмээгүй байна.</div>
-            ) : (
-              <div className="space-y-3 mt-3">
-                {form.achievements.map((a, idx) => (
-                  <div key={idx} className="bg-gray-50 border border-black/10 rounded-xl p-3">
-                    <div className="grid grid-cols-1 md:grid-cols-6 gap-3">
-                      <div>
-                        <div className="text-xs font-bold text-gray-600">Он</div>
-                        <input
-                          className="border p-2 rounded w-full"
-                          value={a.year}
-                          placeholder="2025"
-                          onChange={(e) => updateAch(idx, "year", e.target.value)}
-                        />
-                      </div>
-                      <div className="md:col-span-2">
-                        <div className="text-xs font-bold text-gray-600">Competition</div>
-                        <input
-                          className="border p-2 rounded w-full"
-                          value={a.competition}
-                          placeholder="VNL / Asia Cup..."
-                          onChange={(e) => updateAch(idx, "competition", e.target.value)}
-                        />
-                      </div>
-                      <div>
-                        <div className="text-xs font-bold text-gray-600">Медаль</div>
-                        <input
-                          className="border p-2 rounded w-full"
-                          value={a.medal}
-                          placeholder="🥇/🥈/🥉"
-                          onChange={(e) => updateAch(idx, "medal", e.target.value)}
-                        />
-                      </div>
-                      <div>
-                        <div className="text-xs font-bold text-gray-600">Trophy</div>
-                        <input
-                          className="border p-2 rounded w-full"
-                          value={a.trophy}
-                          placeholder="MVP / Best..."
-                          onChange={(e) => updateAch(idx, "trophy", e.target.value)}
-                        />
-                      </div>
-                      <div className="md:col-span-6">
-                        <div className="text-xs font-bold text-gray-600">Note</div>
-                        <div className="flex gap-2">
-                          <input
-                            className="border p-2 rounded w-full"
-                            value={a.note}
-                            placeholder="Тайлбар..."
-                            onChange={(e) => updateAch(idx, "note", e.target.value)}
-                          />
-                          <button onClick={() => removeAch(idx)} className={btnDanger} type="button">
-                            Delete
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
+  {form.achievements.length === 0 ? (
+    <div className="text-gray-600 mt-2">Амжилт нэмээгүй байна.</div>
+  ) : (
+    <div className="space-y-3 mt-3">
+      {form.achievements.map((g, gIdx) => (
+        <div key={gIdx} className="bg-gray-50 border border-black/10 rounded-xl p-3">
+          <div className="flex items-center justify-between gap-2 mb-3">
+            <div className="text-sm font-extrabold text-black">
+              {g.competition.trim() ? g.competition : `Competition #${gIdx + 1}`}
+            </div>
+            <button
+              onClick={() => removeGroup(gIdx)}
+              className="px-3 py-1.5 rounded-lg bg-red-600 text-white font-bold"
+              type="button"
+            >
+              Delete competition
+            </button>
           </div>
+
+          <div className="mb-3">
+            <div className="text-xs font-bold text-gray-600">Competition</div>
+            <input
+              className="border p-2 rounded w-full"
+              value={g.competition}
+              placeholder="VNL / Asia Cup..."
+              onChange={(e) => updateCompetition(gIdx, e.target.value)}
+            />
+          </div>
+
+          <div className="flex items-center justify-between">
+            <div className="text-sm font-bold text-black/70">Жилүүд</div>
+            <button onClick={() => addEntry(gIdx)} className={btnSoft} type="button">
+              ➕ Add year
+            </button>
+          </div>
+
+          <div className="space-y-3 mt-3">
+            {g.entries.map((e, eIdx) => (
+              <div key={eIdx} className="bg-white border border-black/10 rounded-xl p-3">
+                <div className="flex items-center justify-between mb-2">
+                  <div className="font-bold text-black">
+                    {e.year.trim() ? e.year : `Year #${eIdx + 1}`}
+                  </div>
+                  <button
+                    onClick={() => removeEntry(gIdx, eIdx)}
+                    className="px-3 py-1.5 rounded-lg bg-red-600 text-white font-bold"
+                    type="button"
+                  >
+                    Delete year
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-6 gap-3">
+                  <div>
+                    <div className="text-xs font-bold text-gray-600">Он</div>
+                    <input
+                      className="border p-2 rounded w-full"
+                      value={e.year}
+                      placeholder="2006"
+                      onChange={(ev) => updateEntryField(gIdx, eIdx, "year", ev.target.value)}
+                    />
+                  </div>
+
+                  <div className="md:col-span-5">
+                    <div className="text-xs font-bold text-gray-600">Note</div>
+                    <input
+                      className="border p-2 rounded w-full"
+                      value={e.note}
+                      placeholder="Тайлбар..."
+                      onChange={(ev) => updateEntryField(gIdx, eIdx, "note", ev.target.value)}
+                    />
+                  </div>
+
+                  <div className="md:col-span-3">
+                    <div className="flex items-center justify-between">
+                      <div className="text-xs font-bold text-gray-600">Медалиуд</div>
+                      <button
+                        type="button"
+                        className="text-xs font-bold underline text-red-500"
+                        onClick={() => addMedal(gIdx, eIdx)}
+                      >
+                        + Add medal
+                      </button>
+                    </div>
+
+                    {e.medals.length === 0 ? (
+                      <div className="text-xs text-gray-500 mt-1">Медаль алга</div>
+                    ) : (
+                      <div className="space-y-2 mt-2">
+                        {e.medals.map((m, mIdx) => (
+                          <div key={mIdx} className="flex gap-2">
+                            <input
+                              className="border p-2 rounded w-full"
+                              value={m}
+                              placeholder="gold / 🥇"
+                              onChange={(ev) => updateMedal(gIdx, eIdx, mIdx, ev.target.value)}
+                            />
+                            <button
+                              type="button"
+                              className="px-3 py-2 rounded bg-red-600 text-white font-bold"
+                              onClick={() => removeMedal(gIdx, eIdx, mIdx)}
+                            >
+                              X
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="md:col-span-3">
+                    <div className="flex items-center justify-between">
+                      <div className="text-xs font-bold text-gray-600">Trophies</div>
+                      <button
+                        type="button"
+                        className="text-xs font-bold underline text-red-500"
+                        onClick={() => addTrophy(gIdx, eIdx)}
+                      >
+                        + Add trophy
+                      </button>
+                    </div>
+
+                    {e.trophies.length === 0 ? (
+                      <div className="text-xs text-gray-500 mt-1">Trophy алга</div>
+                    ) : (
+                      <div className="space-y-2 mt-2">
+                        {e.trophies.map((t, tIdx) => (
+                          <div key={tIdx} className="flex gap-2">
+                            <input
+                              className="border p-2 rounded w-full"
+                              value={t}
+                              placeholder="MVP / Best..."
+                              onChange={(ev) => updateTrophy(gIdx, eIdx, tIdx, ev.target.value)}
+                            />
+                            <button
+                              type="button"
+                              className="px-3 py-2 rounded bg-red-600 text-white font-bold"
+                              onClick={() => removeTrophy(gIdx, eIdx, tIdx)}
+                            >
+                              X
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  )}
+</div>
 
           {/* STATS (EXISTING) */}
           <div className="pt-2">
             <div className="text-lg font-extrabold text-black mb-1">Stats</div>
-            <div className={hint}>Бүх утга тоо байх ёстой. Хоосон бол 0 гэж үзнэ.</div>
+            <div className={hint}>
+              Бүх утга тоо байх ёстой. Хоосон бол 0 гэж үзнэ.
+            </div>
 
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-3">
               {(Object.keys(form.stats) as (keyof PlayerStats)[]).map((k) => (
                 <div key={k} className="space-y-1">
-                  <div className="text-xs font-bold text-gray-600">{STATS_MN[k]}</div>
+                  <div className="text-xs font-bold text-gray-600">
+                    {STATS_MN[k]}
+                  </div>
                   <input
                     type="number"
                     className="border p-2 rounded w-full"
@@ -674,7 +1017,9 @@ const payload = {
         {/* LIST */}
         <div className={`${card} p-4`}>
           <div className="flex items-center justify-between mb-3">
-            <div className="text-lg font-extrabold text-black">Players list</div>
+            <div className="text-lg font-extrabold text-black">
+              Players list
+            </div>
             <div className={hint}>{players.length} хүн</div>
           </div>
 
