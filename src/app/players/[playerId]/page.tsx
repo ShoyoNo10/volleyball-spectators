@@ -51,7 +51,7 @@ interface Player {
   nationalTeamToYear?: number; // одоо хүртэл тоглож байвал хоосон байж болно
   spikeHeight?: number; // довтолгооны өндөр (cm)
   blockHeight?: number; // хаалтны өндөр (cm)
-achievements?: AchievementGroup[];
+  achievements?: AchievementGroup[];
 }
 
 /* ================= HELPERS ================= */
@@ -211,7 +211,7 @@ export default function PlayerPage() {
     }
   };
 
-const achievements = player.achievements ?? [];
+  const achievements = player.achievements ?? [];
 
   return (
     <div className="bg-[#0b0f19] text-white p-4 mb-15">
@@ -249,7 +249,6 @@ const achievements = player.achievements ?? [];
               lg:shadow-lg
             "
           />
-
 
           <div className="text-red-500 text-4xl font-bold mt-3">
             {player.number}
@@ -385,7 +384,7 @@ const achievements = player.achievements ?? [];
                   label="Хаалтны өндөр"
                   value={player.blockHeight ? `${player.blockHeight} cm` : "-"}
                 />
-                <Info label="Байрлал" value={player.position || "-"} />
+                {/* <Info label="Байрлал" value={player.position || "-"} /> */}
               </div>
             </div>
           )}
@@ -469,14 +468,21 @@ function Stat({
 //   note?: string;
 // };
 
-function AchievementGroups({ achievements }: { achievements: AchievementGroup[] }) {
+function AchievementGroups({
+  achievements,
+}: {
+  achievements: AchievementGroup[];
+}) {
   // group by competition
-  const groups = achievements.reduce<Record<string, AchievementEntry[]>>((acc, g) => {
-    const compKey = (g.competition?.trim() || "ТЭМЦЭЭН").toUpperCase();
-    const entries = Array.isArray(g.entries) ? g.entries : [];
-    (acc[compKey] ||= []).push(...entries);
-    return acc;
-  }, {});
+  const groups = achievements.reduce<Record<string, AchievementEntry[]>>(
+    (acc, g) => {
+      const compKey = (g.competition?.trim() || "ТЭМЦЭЭН").toUpperCase();
+      const entries = Array.isArray(g.entries) ? g.entries : [];
+      (acc[compKey] ||= []).push(...entries);
+      return acc;
+    },
+    {},
+  );
 
   const list = Object.entries(groups);
 
@@ -489,7 +495,9 @@ function AchievementGroups({ achievements }: { achievements: AchievementGroup[] 
   return (
     <div className="space-y-4">
       {list.map(([comp, entries]) => {
-        const sorted = [...entries].sort((a, b) => normalizeYear(b.year) - normalizeYear(a.year));
+        const sorted = [...entries].sort(
+          (a, b) => normalizeYear(b.year) - normalizeYear(a.year),
+        );
 
         return (
           <div
@@ -504,8 +512,12 @@ function AchievementGroups({ achievements }: { achievements: AchievementGroup[] 
             {/* ROWS */}
             <div>
               {sorted.map((e, i) => {
-                const medals = (e.medals ?? []).map((x) => x.trim()).filter(Boolean);
-                const trophies = (e.trophies ?? []).map((x) => x.trim()).filter(Boolean);
+                const medals = (e.medals ?? [])
+                  .map((x) => x.trim())
+                  .filter(Boolean);
+                const trophies = (e.trophies ?? [])
+                  .map((x) => x.trim())
+                  .filter(Boolean);
                 const note = (e.note ?? "").trim();
 
                 return (
@@ -524,10 +536,7 @@ function AchievementGroups({ achievements }: { achievements: AchievementGroup[] 
                         {medals.length > 0 ? (
                           <div className="">
                             {medals.map((m, idx) => (
-                              <span
-                                key={`m-${idx}`}
-                                className=" "
-                              >
+                              <span key={`m-${idx}`} className=" ">
                                 {m}
                               </span>
                             ))}
@@ -539,10 +548,7 @@ function AchievementGroups({ achievements }: { achievements: AchievementGroup[] 
                         {trophies.length > 0 ? (
                           <div className="">
                             {trophies.map((t, idx) => (
-                              <span
-                                key={`t-${idx}`}
-                                className=""
-                              >
+                              <span key={`t-${idx}`} className="">
                                 {t}
                               </span>
                             ))}
@@ -566,31 +572,4 @@ function AchievementGroups({ achievements }: { achievements: AchievementGroup[] 
       })}
     </div>
   );
-}
-
-function medalEmoji(medal?: string) {
-  const m = (medal || "").toLowerCase();
-
-  // already has emoji
-  if (medal?.includes("🥇") || medal?.includes("🥈") || medal?.includes("🥉"))
-    return "";
-
-  if (m.includes("алт") || m.includes("gold") || m.includes("1")) return "🥇";
-  if (m.includes("мөнгө") || m.includes("silver") || m.includes("2"))
-    return "🥈";
-  if (m.includes("хүрэл") || m.includes("bronze") || m.includes("3"))
-    return "🥉";
-
-  // default icon (like your screenshot used medal icon)
-  return "🏅";
-}
-
-function cleanMedalText(medal?: string) {
-  if (!medal) return "";
-  // remove emoji duplicates if user saved "🥉 Хүрэл медаль"
-  return medal
-    .replaceAll("🥇", "")
-    .replaceAll("🥈", "")
-    .replaceAll("🥉", "")
-    .trim();
 }

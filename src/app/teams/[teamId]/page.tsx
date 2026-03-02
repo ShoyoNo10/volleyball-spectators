@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useParams, useSearchParams } from "next/navigation";
-import Link from "next/link";
+import { Info } from 'lucide-react';
 
 /* ================= TYPES ================= */
 
@@ -57,6 +57,7 @@ interface TeamSchedule {
 /* ================= PAGE ================= */
 
 export default function TeamPage() {
+  const [openLegend, setOpenLegend] = useState(false);
   const params = useParams();
   const sp = useSearchParams();
   const teamNameFromQuery = sp.get("name");
@@ -175,10 +176,30 @@ export default function TeamPage() {
     <div className="min-h-screen bg-black px-4 py-6">
       <div className="max-w-3xl mx-auto">
         {/* HEADER */}
-        <h1 className="text-2xl font-bold mb-4 text-white tracking-wide">
-          {teamNameFromQuery || "Team"}
-        </h1>
+{/* HEADER */}
+<div className="flex items-center justify-between gap-3 mb-4">
+  <h1 className="text-2xl font-bold text-white tracking-wide truncate">
+    {teamNameFromQuery || "Team"}
+  </h1>
 
+  <button
+    onClick={() => setOpenLegend(true)}
+    className="
+      shrink-0
+      px-3 py-1.5
+      rounded-xl
+      text-xs font-extrabold tracking-wider
+      bg-white/10 text-white
+      border border-white/10
+      hover:bg-white/15
+      transition
+
+    "
+  >
+    <Info className="w-4 h-4 inline-block mr-1"/> 
+    Тайлбар
+  </button>
+</div>
         {/* TABS */}
         <div className="flex gap-2 mb-6">
           {tabs.map((t) => (
@@ -479,6 +500,56 @@ export default function TeamPage() {
           </div>
         )}
       </div>
+      {/* POSITION LEGEND POPUP */}
+{openLegend && (
+  <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+    {/* backdrop */}
+    <div
+      className="absolute inset-0 bg-black/70 backdrop-blur-sm"
+      onClick={() => setOpenLegend(false)}
+    />
+
+    {/* modal */}
+    <div className="relative w-full max-w-sm rounded-3xl border border-white/10 bg-[#060913] shadow-[0_20px_60px_rgba(0,0,0,0.7)] overflow-hidden">
+      {/* top */}
+      <div className="flex items-center justify-between px-4 py-3 border-b border-white/10 bg-white/5">
+        <div className="text-sm font-extrabold text-white tracking-wider">
+          Байрлалын тайлбар
+        </div>
+
+        <button
+          onClick={() => setOpenLegend(false)}
+          className="px-2 py-1 rounded-lg text-xs font-bold text-gray-300 hover:text-white hover:bg-white/10 transition"
+        >
+          ✕
+        </button>
+      </div>
+
+      {/* body */}
+      <div className="p-4 space-y-2">
+        {[
+          { code: "S", text: "Холбогч" },
+          { code: "OH", text: "Жигүүрийн довтлогч" },
+          { code: "MB", text: "Голын хаагч" },
+          { code: "OP", text: "Эсрэг довтлогч" },
+          { code: "L", text: "Чөлөөт хамгаалагч" },
+        ].map((x) => (
+          <div
+            key={x.code}
+            className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/5 px-3 py-2"
+          >
+            <div className="font-extrabold text-white">{x.code}</div>
+            <div className="text-sm text-gray-300 text-right">{x.text}</div>
+          </div>
+        ))}
+
+        <div className="pt-2 text-[11px] text-gray-400">
+          * Тоглогчийн “Байрлал” дээрх товчлолын утга.
+        </div>
+      </div>
+    </div>
+  </div>
+)}
     </div>
   );
 }

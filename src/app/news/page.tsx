@@ -102,6 +102,7 @@ export default function NewsPage() {
           gap-4 md:gap-6 pb-16
           lg:max-w-7xl lg:mx-auto
           items-start
+           content-start
         "
       >
         <CountdownBanner
