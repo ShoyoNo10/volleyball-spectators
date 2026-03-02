@@ -90,8 +90,8 @@ function calcAge(birthDate?: string): number | null {
 }
 
 function formatHand(h?: Handedness) {
-  if (h === "right") return "Баруун гар";
-  if (h === "left") return "Зүүн гар";
+  if (h === "right") return "Баруун";
+  if (h === "left") return "Зүүн";
   return "-";
 }
 

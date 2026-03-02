@@ -33,13 +33,13 @@ function isGender(x: unknown): x is Gender {
 export default function StatisticsPage() {
   const [gender, setGender] = useState<Gender>("men");
   const [cat, setCat] = useState<CategoryKey>("points");
-
   const [genericData, setGenericData] = useState<GenericStat[]>([]);
   const [loading, setLoading] = useState(false);
 
   const current = useMemo(() => CATEGORIES.find((c) => c.key === cat)!, [cat]);
 
-  const cols = "grid grid-cols-[0.5fr_3fr_1fr_1fr]";
+  const cols =
+    "grid grid-cols-[0.5fr_3fr_1fr_1fr] lg:grid-cols-[0.7fr_4.5fr_1.4fr_1.4fr]";
 
   const CATEGORY_IMG: Record<CategoryKey, string> = {
     points: "/icons/ptslogo.png",
@@ -54,10 +54,7 @@ export default function StatisticsPage() {
     const load = async () => {
       setLoading(true);
       try {
-        // ✅ бүгд адилхан gender query-тэй
-        const url = `${current.api}?gender=${gender}`;
-
-        const res = await fetch(url);
+        const res = await fetch(`${current.api}?gender=${gender}`);
         const data: unknown = await res.json();
 
         const safe = Array.isArray(data)
@@ -94,13 +91,13 @@ export default function StatisticsPage() {
   }, [genericData, gender]);
 
   return (
-    <div className=" bg-black text-white mb-15">
-      {/* top header */}
+    <div className="min-h-screen bg-black text-white">
+      {/* HEADER */}
       <div className="sticky top-0 z-10 bg-black/80 backdrop-blur border-b border-white/10">
-        <div className="max-w-md mx-auto px-4 pt-4 pb-3 space-y-3">
+        <div className="max-w-md mx-auto px-4 pt-4 pb-3 space-y-4 lg:max-w-5xl">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 relative">
+              <div className="w-10 h-10 relative lg:w-12 lg:h-12">
                 <Image
                   src={CATEGORY_IMG[current.key]}
                   alt="icon"
@@ -110,54 +107,48 @@ export default function StatisticsPage() {
               </div>
 
               <div>
-                <div className="text-xs text-gray-400">STATISTICS</div>
-                <div className="text-lg font-extrabold tracking-wide">
+                <div className="text-xs text-gray-400 lg:text-sm">
+                  STATISTICS
+                </div>
+                <div className="text-lg font-extrabold tracking-wide lg:text-2xl">
                   {current.label}
                 </div>
               </div>
             </div>
 
-            <div className="flex justify-center px-3">
-              <div className="flex w-full max-w-[320px] bg-black border border-white/10 rounded-full p-1">
-                {(["men", "women"] as const).map((g) => {
-                  const active = gender === g;
+            {/* Gender Toggle */}
+            <div className="flex w-full max-w-[320px] bg-black border border-white/10 rounded-full p-1 lg:max-w-[420px]">
+              {(["men", "women"] as const).map((g) => {
+                const active = gender === g;
 
-                  return (
-                    <button
-                      key={g}
-                      onClick={() => setGender(g)}
-                      className={`flex-1 py-2 rounded-full text-[10px] font-bold transition-all px-2 ${
+                return (
+                  <button
+                    key={g}
+                    onClick={() => setGender(g)}
+                    className={`flex-1 py-2 rounded-full text-[10px] font-bold transition-all px-2 
+                      lg:py-3 lg:text-sm lg:px-4 ${
                         active
-                          ? `
-        text-white
-        bg-gradient-to-r from-[#1e2a4a] via-[#2b3f74] to-[#3b4f9a]
-        border border-white/20
-        shadow-[0_0_18px_rgba(80,120,255,0.25)]
-      `
-                          : `
-     text-gray-400
-                  bg-transparent
-                  border-transparent
-      `
+                          ? "text-white bg-gradient-to-r from-[#1e2a4a] via-[#2b3f74] to-[#3b4f9a] border border-white/20 shadow-[0_0_18px_rgba(80,120,255,0.25)]"
+                          : "text-gray-400"
                       }`}
-                    >
-                      {g === "men" ? "ЭРЭГТЭЙ" : "ЭМЭГТЭЙ"}
-                    </button>
-                  );
-                })}
-              </div>
+                  >
+                    {g === "men" ? "ЭРЭГТЭЙ" : "ЭМЭГТЭЙ"}
+                  </button>
+                );
+              })}
             </div>
           </div>
 
-          {/* category tabs */}
-          <div className="grid grid-cols-3 gap-2">
+          {/* Category Tabs */}
+          <div className="grid grid-cols-3 gap-2 lg:grid-cols-6 lg:gap-3">
             {CATEGORIES.map((c) => (
               <button
                 key={c.key}
                 onClick={() => setCat(c.key)}
-                className={`py-2 rounded-xl text-xs font-bold border border-white/10 ${
-                  cat === c.key ? "bg-white text-black" : "bg-gray-900"
-                }`}
+                className={`py-2 rounded-xl text-xs font-bold border border-white/10
+                  lg:py-3 lg:text-sm lg:rounded-2xl ${
+                    cat === c.key ? "bg-white text-black" : "bg-gray-900"
+                  }`}
               >
                 {c.label}
               </button>
@@ -166,58 +157,58 @@ export default function StatisticsPage() {
         </div>
       </div>
 
+      {/* TABLE */}
       <div className="p-4">
         {loading ? (
-          <div className="max-w-md mx-auto bg-[#020617] border border-white/10 rounded-2xl p-6 text-center text-gray-400">
+          <div className="max-w-md mx-auto bg-[#020617] border border-white/10 rounded-2xl p-6 text-center text-gray-400 lg:max-w-5xl">
             Уншиж байна...
           </div>
         ) : (
-          <div className="max-w-md mx-auto bg-[#020617] rounded-2xl overflow-hidden border border-white/10">
-            {/* header */}
+          <div className="max-w-md mx-auto bg-[#020617] rounded-2xl overflow-hidden border border-white/10 lg:max-w-5xl">
             <div
-              className={`${cols} px-3 py-2 text-[11px] font-bold text-gray-400 border-b border-white/10`}
+              className={`${cols} px-3 py-2 text-[11px] font-bold text-gray-400 border-b border-white/10 lg:px-6 lg:py-3 lg:text-sm`}
             >
               <span>#</span>
               <span>Тоглогч</span>
-              <span className="">Баг</span>
-              <span className="">Оноо</span>
+              <span>Баг</span>
+              <span>Оноо</span>
             </div>
 
             {genericFiltered.length === 0 ? (
-              <div className="p-6 text-center text-gray-400">Мэдээлэл алга</div>
+              <div className="p-6 text-center text-gray-400">
+                Мэдээлэл алга
+              </div>
             ) : (
               genericFiltered.map((p, i) => (
                 <div
                   key={p._id}
-                  className={`${cols} px-3 py-2 text-sm border-b border-white/5 hover:bg-white/5 transition items-center bg-gradient-to-r from-[#020617] to-[#051a3a] mb-1`}
+                  className={`${cols} px-3 py-2 text-sm border-b border-white/5 hover:bg-white/5 transition items-center bg-gradient-to-r from-[#020617] to-[#051a3a] lg:px-6 lg:py-4 lg:text-base`}
                 >
-                  {/* rank */}
                   <span className="font-extrabold text-yellow-400 tabular-nums">
                     {i + 1}
                   </span>
 
-                  {/* player */}
-                  <div className="flex items-center gap-2 min-w-0">
-                    <div className="w-9 h-9 rounded-full overflow-hidden bg-white/5 border border-white/10 shrink-0">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-9 h-9 rounded-full overflow-hidden bg-white/5 border border-white/10 shrink-0 lg:w-12 lg:h-12">
                       <Image
                         src={p.avatar || "/user.png"}
                         alt={p.playerName}
-                        width={36}
-                        height={36}
+                        width={48}
+                        height={48}
                         className="object-cover"
                       />
                     </div>
 
-                    <div className="truncate font-semibold">{p.playerName}</div>
+                    <div className="truncate font-semibold">
+                      {p.playerName}
+                    </div>
                   </div>
 
-                  {/* team */}
-                  <span className=" font-bold text-cyan-400 tabular-nums">
+                  <span className="font-bold text-cyan-400 tabular-nums">
                     {p.teamCode}
                   </span>
 
-                  {/* score */}
-                  <span className=" font-extrabold tabular-nums">
+                  <span className="font-extrabold tabular-nums">
                     {p.score}
                   </span>
                 </div>
@@ -225,8 +216,6 @@ export default function StatisticsPage() {
             )}
           </div>
         )}
-
-        {/* small footer */}
       </div>
     </div>
   );

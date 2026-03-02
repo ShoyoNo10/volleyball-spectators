@@ -127,7 +127,6 @@ export default function NewsPage() {
                 transition cursor-pointer
                 hover:shadow-2xl hover:scale-[1.02]
                 lg:hover:scale-[1.03]
-
                 flex flex-col
                 self-start
               "
