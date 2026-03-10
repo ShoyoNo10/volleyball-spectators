@@ -12,6 +12,13 @@ export default function AdminLive() {
     const auth = localStorage.getItem("adminAuth");
     if (!auth) {
       router.push("/admin/login");
+    }
+  }, [router]);
+
+  useEffect(() => {
+    const auth = localStorage.getItem("adminAuth");
+    if (!auth) {
+      router.push("/admin/login");
       return;
     }
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 
 type Gender = "men" | "women";
 
@@ -27,6 +28,15 @@ export default function AdminRanking() {
     logo: "",
     score: 0,
   });
+
+    const router = useRouter();
+
+  useEffect(() => {
+    const auth = localStorage.getItem("adminAuth");
+    if (!auth) {
+      router.push("/admin/login");
+    }
+  }, [router]);
 
   /* ================= LOAD ================= */
 

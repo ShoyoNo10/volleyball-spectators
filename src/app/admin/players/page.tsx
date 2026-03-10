@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 
 /* ================= TYPES ================= */
 
@@ -228,6 +229,15 @@ export default function AdminPlayers() {
 
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState<PlayerForm>(toForm());
+
+    const router = useRouter();
+
+  useEffect(() => {
+    const auth = localStorage.getItem("adminAuth");
+    if (!auth) {
+      router.push("/admin/login");
+    }
+  }, [router]);
 
   /* ================= LOAD TEAMS ================= */
 

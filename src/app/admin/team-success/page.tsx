@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 
 interface Team {
   _id: string;
@@ -38,6 +39,14 @@ export default function AdminTeamSuccess() {
   const [bestTitle, setBestTitle] = useState("");
   const [bestYear, setBestYear] = useState("");
   const [bestResults, setBestResults] = useState<BestResult[]>([]);
+    const router = useRouter();
+
+  useEffect(() => {
+    const auth = localStorage.getItem("adminAuth");
+    if (!auth) {
+      router.push("/admin/login");
+    }
+  }, [router]);
 
   /* LOAD TEAMS */
   useEffect(() => {

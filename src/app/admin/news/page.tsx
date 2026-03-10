@@ -38,6 +38,13 @@ export default function AdminNews() {
   const [editing, setEditing] = useState<EditForm | null>(null);
   const [savingEdit, setSavingEdit] = useState(false);
 
+  useEffect(() => {
+    const auth = localStorage.getItem("adminAuth");
+    if (!auth) {
+      router.push("/admin/login");
+    }
+  }, [router]);
+
   const fetchNews = useCallback(async () => {
     const res = await fetch("/api/news");
     const data = await res.json();

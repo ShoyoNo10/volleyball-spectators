@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 
 type Gender = "men" | "women";
 
@@ -22,6 +23,14 @@ export default function AdminStandings() {
   const [logoFile, setLogoFile] = useState<File | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+    const router = useRouter();
+
+  useEffect(() => {
+    const auth = localStorage.getItem("adminAuth");
+    if (!auth) {
+      router.push("/admin/login");
+    }
+  }, [router]);
 
   const emptyForm: Omit<Standing, "_id"> = {
     gender: "men",

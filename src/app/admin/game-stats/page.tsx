@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { nanoid } from "nanoid";
+import { useRouter } from "next/navigation";
 
 /* ================= TYPES ================= */
 
@@ -64,6 +65,15 @@ export default function AdminGameStats() {
   const [teamB, setTeamB] = useState<TeamBlock | null>(null);
 
   const [saving, setSaving] = useState(false);
+
+    const router = useRouter();
+
+  useEffect(() => {
+    const auth = localStorage.getItem("adminAuth");
+    if (!auth) {
+      router.push("/admin/login");
+    }
+  }, [router]);
 
   /* LOAD GAMES */
   useEffect(() => {

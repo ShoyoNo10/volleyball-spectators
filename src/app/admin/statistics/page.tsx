@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 
 type Gender = "men" | "women";
 
@@ -61,6 +62,14 @@ export default function StatisticAdmin({
       setLoading(false);
     }
   };
+    const router = useRouter();
+
+  useEffect(() => {
+    const auth = localStorage.getItem("adminAuth");
+    if (!auth) {
+      router.push("/admin/login");
+    }
+  }, [router]);
 
   useEffect(() => {
     fetchRows();

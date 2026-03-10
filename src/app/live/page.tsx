@@ -460,6 +460,12 @@ function MatchRow({ match, isPro }: { match: Match; isPro: boolean }) {
   const isUpcoming = match.status === "upcoming";
   const isFinished = match.status === "finished";
 
+  const genderMN = (g: string) => {
+  if (g === "men") return "Эрэгтэй";
+  if (g === "women" || g === "woman") return "Эмэгтэй";
+  return g;
+};
+
   const handleClick = () => {
     if (!isPro) {
       setPopup(true);
@@ -517,7 +523,7 @@ function MatchRow({ match, isPro }: { match: Match; isPro: boolean }) {
 
         {/* TIME */}
         <div className="flex justify-between text-xs mb-2">
-          <span>{match.gender}</span>
+     <span>{genderMN(match.gender)}</span>
           <span className="font-bold">{match.time}</span>
         </div>
 

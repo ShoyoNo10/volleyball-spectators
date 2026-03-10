@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 
 interface Team {
   _id: string;
@@ -26,6 +27,14 @@ export default function AdminTeams() {
     gender: "men",
     flagUrl: "/flag.png",
   };
+    const router = useRouter();
+
+  useEffect(() => {
+    const auth = localStorage.getItem("adminAuth");
+    if (!auth) {
+      router.push("/admin/login");
+    }
+  }, [router]);
 
   const [form, setForm] = useState<Form>(emptyForm);
 

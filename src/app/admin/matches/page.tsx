@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 
 type MatchStatus = "live" | "upcoming" | "finished";
 
@@ -43,6 +44,15 @@ export default function AdminMatches() {
     liveUrl: "",
     competition: "VNL 2026",
   });
+
+    const router = useRouter();
+
+  useEffect(() => {
+    const auth = localStorage.getItem("adminAuth");
+    if (!auth) {
+      router.push("/admin/login");
+    }
+  }, [router]);
 
   /* LOAD */
   const load = useCallback(async () => {

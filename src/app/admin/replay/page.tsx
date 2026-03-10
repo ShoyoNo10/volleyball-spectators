@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 
 interface Competition {
   _id: string;
@@ -29,6 +30,15 @@ export default function AdminReplay() {
 
   const [thumbFile, setThumbFile] = useState<File | null>(null);
   const [editing, setEditing] = useState(false);
+
+    const router = useRouter();
+
+  useEffect(() => {
+    const auth = localStorage.getItem("adminAuth");
+    if (!auth) {
+      router.push("/admin/login");
+    }
+  }, [router]);
 
   const load = async () => {
     const c = await fetch("/api/competitions").then((r) => r.json());

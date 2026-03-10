@@ -10,7 +10,7 @@ export default function AdminLogin() {
 
   const handleLogin = () => {
     // Түр admin account
-    if (username === "admin" && password === "1234") {
+    if (username === "hishgee" && password === "hishgee1234") {
       localStorage.setItem("adminAuth", "true");
       router.push("/admin/dashboard");
     } else {

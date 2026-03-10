@@ -1,6 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+
+
 
 interface Competition {
   _id: string;
@@ -19,6 +22,15 @@ export default function AdminCompetitions() {
     const res = await fetch("/api/competitions");
     setData(await res.json());
   };
+
+    const router = useRouter();
+
+  useEffect(() => {
+    const auth = localStorage.getItem("adminAuth");
+    if (!auth) {
+      router.push("/admin/login");
+    }
+  }, [router]);
 
   useEffect(() => {
     load();
