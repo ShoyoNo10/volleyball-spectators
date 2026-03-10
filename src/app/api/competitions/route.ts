@@ -4,7 +4,7 @@ import Competition from "@/src/models/Competition";
 
 export async function GET() {
   await connectDB();
-  const data = await Competition.find().sort({ createdAt: -1 });
+  const data = await Competition.find().sort({ order: 1 });
   return NextResponse.json(data);
 }
 
@@ -23,6 +23,19 @@ export async function PATCH(req: Request) {
     ...(name && { name }),
     ...(logo && { logo }),
   });
+
+  return NextResponse.json({ success: true });
+}
+
+export async function PUT(req: Request) {
+  await connectDB();
+  const { items } = await req.json();
+
+  const updates = items.map((id: string, index: number) =>
+    Competition.findByIdAndUpdate(id, { order: index })
+  );
+
+  await Promise.all(updates);
 
   return NextResponse.json({ success: true });
 }

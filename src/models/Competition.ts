@@ -4,7 +4,9 @@ const CompetitionSchema = new mongoose.Schema(
   {
     name: { type: String, required: true },
     logo: { type: String, default: "" },
+    order: { type: Number, default: 0 },
     createdAt: { type: Date, default: Date.now },
+
   },
   { strict: false }
 );
