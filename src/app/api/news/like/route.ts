@@ -7,7 +7,7 @@ export async function POST(req: Request) {
   try {
     await connectDB();
 
-    const { id } = await req.json();
+const { id, liked } = await req.json();
 
     // 🔥 ID шалгалт
     if (!id || !mongoose.Types.ObjectId.isValid(id)) {
@@ -17,11 +17,11 @@ export async function POST(req: Request) {
       );
     }
 
-    const updated = await News.findByIdAndUpdate(
-      id,
-      { $inc: { likes: 1 } },
-      { new: true }
-    );
+const updated = await News.findByIdAndUpdate(
+  id,
+  { $inc: { likes: liked ? 1 : -1 } },
+  { new: true }
+);
 
     if (!updated) {
       return NextResponse.json(

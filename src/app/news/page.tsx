@@ -65,27 +65,52 @@ export default function NewsPage() {
 
   // 🔹 Like handler
   const handleLike = async (id: string) => {
-    if (likedMap[id]) return;
+    const isLiked = likedMap[id] === true;
+    const nextLiked = !isLiked;
 
-    setLikedMap((prev) => ({ ...prev, [id]: true }));
-    localStorage.setItem(`liked_${id}`, "true");
+    setLikedMap((prev) => ({ ...prev, [id]: nextLiked }));
+
+    if (nextLiked) {
+      localStorage.setItem(`liked_${id}`, "true");
+    } else {
+      localStorage.removeItem(`liked_${id}`);
+    }
+
+    setNews((prev) =>
+      prev.map((n) =>
+        n._id === id
+          ? { ...n, likes: Math.max(0, (n.likes || 0) + (nextLiked ? 1 : -1)) }
+          : n,
+      ),
+    );
+
+    setActivePost((prev) =>
+      prev && prev._id === id
+        ? {
+            ...prev,
+            likes: Math.max(0, (prev.likes || 0) + (nextLiked ? 1 : -1)),
+          }
+        : prev,
+    );
 
     try {
       const res = await fetch("/api/news/like", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id }),
+        body: JSON.stringify({ id, liked: nextLiked }),
       });
 
       const data = await res.json();
 
-      setNews((prev) =>
-        prev.map((n) => (n._id === id ? { ...n, likes: data.likes } : n)),
-      );
+      if (typeof data.likes === "number") {
+        setNews((prev) =>
+          prev.map((n) => (n._id === id ? { ...n, likes: data.likes } : n)),
+        );
 
-      setActivePost((prev) =>
-        prev && prev._id === id ? { ...prev, likes: data.likes } : prev,
-      );
+        setActivePost((prev) =>
+          prev && prev._id === id ? { ...prev, likes: data.likes } : prev,
+        );
+      }
     } catch (err) {
       console.error("Like failed", err);
     }
@@ -258,7 +283,11 @@ export default function NewsPage() {
                 <button
                   type="button"
                   onClick={() => handleLike(String(activePost._id))}
-                  className="text-red-500 hover:scale-110 transition"
+                  className={`transition ${
+                    likedMap[activePost._id]
+                      ? "text-red-500 scale-110"
+                      : "text-gray-400 hover:text-red-500"
+                  }`}
                 >
                   <Heart size={20} fill="currentColor" />
                 </button>
