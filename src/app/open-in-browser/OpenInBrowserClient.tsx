@@ -119,7 +119,7 @@ export default function OpenInBrowserClient() {
                 playsInline
                 className="w-full h-auto"
               >
-                <source src="/zaavar.mp4" type="video/mp4" />
+                <source src="/zaavar2.mov" type="video/mp4" />
                 Таны browser video дэмжихгүй байна.
               </video>
             </div>
