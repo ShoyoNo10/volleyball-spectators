@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { connectDB } from "@/src/lib/mongodb";
 import User from "@/src/models/User";
 import jwt from "jsonwebtoken";
-
+ 
 interface TokenPayload {
   userId: string;
 }
