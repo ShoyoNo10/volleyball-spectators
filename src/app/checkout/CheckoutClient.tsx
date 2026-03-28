@@ -182,11 +182,6 @@ export default function CheckoutClient() {
               <h1 className="text-2xl font-extrabold text-slate-900 sm:text-3xl">
                 Төлбөр төлөх
               </h1>
-
-              <p className="mt-2 break-all text-sm text-slate-500 sm:text-base">
-                Захиалгын ID: {data?.invoiceId || "Үүсгэж байна..."}
-              </p>
-
               <p className="mt-1 text-xs text-slate-400 sm:text-sm">
                 Багц: {packageLabel}
                 {typeof data?.amount === "number"

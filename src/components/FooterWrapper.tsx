@@ -3,7 +3,7 @@
 import { usePathname } from "next/navigation";
 import Footer from "./Footer";
 
-const HIDDEN_ROUTES = ["/admin"];
+const HIDDEN_ROUTES = ["/admin" , "/checkout"];
 
 export default function FooterWrapper() {
   const pathname = usePathname();

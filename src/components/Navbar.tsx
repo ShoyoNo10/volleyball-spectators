@@ -83,13 +83,17 @@ export default function Navbar() {
   return (
     <nav className="bg-vnl text-white px-4 py-3">
       <div className="flex justify-between items-center gap-2">
-        <Image
-          src="/volleylogo.png"
-          alt="VNL Logo"
-          width={120}
-          height={100}
-          className="object-contain"
-        />
+        <Link
+          href="/news"
+        >
+          <Image
+            src="/volleylogo.png"
+            alt="VNL Logo"
+            width={120}
+            height={100}
+            className="object-contain"
+          />
+        </Link>
         {/* <h1 className="font-bold text-lg md:text-xl shrink-0">VOLLEY LIVE</h1> */}
 
         {/* RIGHT AREA */}
