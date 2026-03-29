@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { getDeviceId } from "@/src/lib/device";
 import { Play } from "lucide-react";
-import { Lock, Gem } from "lucide-react";
+import { Gem } from "lucide-react";
 
 /* ================= TYPES ================= */
 
@@ -112,13 +112,6 @@ export default function LivePage() {
       .then((data: Competition[]) => setCompetitions(data));
   }, [tab]);
 
-  // useEffect(() => {
-  //   if (!selectedCompetition) return;
-  //   fetch(`/api/replay?competitionId=${selectedCompetition}`)
-  //     .then((r) => r.json())
-  //     .then((data: ReplayVideo[]) => setVideos(data));
-  // }, [selectedCompetition]);
-
   const pickCompetition = async (id: string) => {
     // өмнө нь тоглолтгүй гэж мэдэгдсэн бол даруулахгүй
     if (disabledComps[id]) return;
@@ -136,17 +129,6 @@ export default function LivePage() {
     setSelectedCompetition(id);
     setVideos(data);
   };
-
-  // const openReplay = (url: string) => {
-  //   if (loadingAccess) return; // хүсвэл loading үед дарж болохгүй болгоно
-
-  //   if (!isPro) {
-  //     setProPopup(true);
-  //     return;
-  //   }
-
-  //   window.open(url, "_blank");
-  // };
 
   const openReplay = (url: string, title: string) => {
     if (loadingAccess) return;

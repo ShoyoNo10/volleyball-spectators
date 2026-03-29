@@ -197,41 +197,7 @@ export default function CheckoutClient() {
             </div>
           </div>
 
-          <div className="rounded-[20px] sm:rounded-[24px] lg:rounded-[28px] border border-slate-200 bg-slate-50 px-3 py-4 sm:px-4 sm:py-5 lg:px-4 lg:py-6">
-            <div className="mb-4 text-center text-lg font-extrabold text-slate-700 sm:text-xl lg:text-2xl">
-              QR код уншуулж төлнө үү
-            </div>
-
-            <div className="flex justify-center">
-              <div className="rounded-[18px] sm:rounded-[20px] lg:rounded-[24px] border border-slate-200 bg-white p-2 sm:p-3 shadow-sm">
-                {loading ? (
-                  <div className="flex h-[220px] w-[220px] items-center justify-center text-sm text-slate-400 sm:h-[260px] sm:w-[260px] lg:h-[300px] lg:w-[300px]">
-                    QR үүсгэж байна...
-                  </div>
-                ) : data?.qrImage ? (
-                  <img
-                    src={`data:image/png;base64,${data.qrImage}`}
-                    alt="QPay QR"
-                    className="h-[220px] w-[220px] rounded-[14px] object-contain sm:h-[260px] sm:w-[260px] lg:h-[300px] lg:w-[300px] lg:rounded-[16px]"
-                  />
-                ) : (
-                  <div className="flex h-[220px] w-[220px] items-center justify-center text-sm text-slate-400 sm:h-[260px] sm:w-[260px] lg:h-[300px] lg:w-[300px]">
-                    QR олдсонгүй
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
-
           <div className="mt-4 space-y-3 sm:mt-5 sm:space-y-4 lg:mt-6">
-            <button
-              onClick={handleOpenQpay}
-              disabled={!data?.url}
-              className="w-full rounded-[16px] sm:rounded-[18px] lg:rounded-[20px] bg-gradient-to-r from-cyan-500 to-blue-600 px-4 py-3.5 text-base font-bold text-white shadow-lg transition hover:scale-[1.01] disabled:cursor-not-allowed disabled:opacity-50 sm:px-6 sm:py-4 sm:text-lg lg:py-5 lg:text-xl"
-            >
-              QPay линкээр төлөх
-            </button>
-
             <button
               onClick={handleCheckPayment}
               disabled={!data?.invoiceId || checking}
@@ -239,21 +205,21 @@ export default function CheckoutClient() {
             >
               {checking ? "Шалгаж байна..." : "Төлөв шалгах"}
             </button>
-
+{/* 
             <div className="rounded-[14px] sm:rounded-[16px] lg:rounded-[18px] border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-600 sm:px-5 sm:py-4 sm:text-base lg:text-lg">
               {message}
-            </div>
+            </div> */}
           </div>
         </section>
 
         <aside className="rounded-[24px] sm:rounded-[28px] lg:rounded-[32px] bg-white/95 p-4 sm:p-5 lg:p-6 shadow-2xl">
           <div className="mb-4 sm:mb-5 lg:mb-6">
-            <h2 className="text-2xl font-extrabold text-slate-900 sm:text-3xl">
+            {/* <h2 className="text-2xl font-extrabold text-slate-900 sm:text-3xl">
               Бусад төлбөрийн сувгууд
             </h2>
             <p className="mt-1.5 text-sm text-slate-500 sm:mt-2 sm:text-base">
               Доорх аппуудын аль нэгээр төлөх боломжтой
-            </p>
+            </p> */}
           </div>
 
           <div className="space-y-3 sm:space-y-4">
