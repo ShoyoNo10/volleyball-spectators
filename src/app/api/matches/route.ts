@@ -1,55 +1,3 @@
-import { NextResponse } from "next/server";
-import { connectDB } from "../../../lib/mongodb";
-import Match from "../../../models/Match";
-
-export async function GET() {
-  await connectDB();
-  const data = await Match.find().sort({ createdAt: -1 });
-  return NextResponse.json(data);
-}
-
-export async function POST(req: Request) {
-  await connectDB();
-  const body = await req.json();
-    console.log("API BODY:", body); 
-
-  // 🔥 competition орж ирэхгүй бол default өгнө
-  const created = await Match.create({
-    ...body,
-    competition: body.competition || "VNL",
-  });
-
-  return NextResponse.json(created);
-}
-
-export async function DELETE(req: Request) {
-  await connectDB();
-  const { id } = await req.json();
-  await Match.findByIdAndDelete(id);
-  return NextResponse.json({ success: true });
-}
-
-export async function PATCH(req: Request) {
-  await connectDB();
-  const { id, status, liveUrl, competition } = await req.json();
-
-  const update: {
-    status?: string;
-    liveUrl?: string;
-    competition?: string;
-  } = {};
-
-  if (status) update.status = status;
-  if (typeof liveUrl === "string") update.liveUrl = liveUrl;
-  if (typeof competition === "string")
-    update.competition = competition;
-
-  await Match.findByIdAndUpdate(id, update);
-  return NextResponse.json({ success: true });
-}
-
-
-
 // import { NextResponse } from "next/server";
 // import { connectDB } from "../../../lib/mongodb";
 // import Match from "../../../models/Match";
@@ -63,12 +11,12 @@ export async function PATCH(req: Request) {
 // export async function POST(req: Request) {
 //   await connectDB();
 //   const body = await req.json();
+//     console.log("API BODY:", body); 
 
+//   // 🔥 competition орж ирэхгүй бол default өгнө
 //   const created = await Match.create({
 //     ...body,
 //     competition: body.competition || "VNL",
-//     image: body.image || "",
-//     title: body.title || "",
 //   });
 
 //   return NextResponse.json(created);
@@ -83,30 +31,119 @@ export async function PATCH(req: Request) {
 
 // export async function PATCH(req: Request) {
 //   await connectDB();
-
-//   const { id, status, liveUrl, competition, image, title, gender, time, date } =
-//     await req.json();
+//   const { id, status, liveUrl, competition } = await req.json();
 
 //   const update: {
 //     status?: string;
 //     liveUrl?: string;
 //     competition?: string;
-//     image?: string;
-//     title?: string;
-//     gender?: string;
-//     time?: string;
-//     date?: string;
 //   } = {};
 
-//   if (typeof status === "string") update.status = status;
+//   if (status) update.status = status;
 //   if (typeof liveUrl === "string") update.liveUrl = liveUrl;
-//   if (typeof competition === "string") update.competition = competition;
-//   if (typeof image === "string") update.image = image;
-//   if (typeof title === "string") update.title = title;
-//   if (typeof gender === "string") update.gender = gender;
-//   if (typeof time === "string") update.time = time;
-//   if (typeof date === "string") update.date = date;
+//   if (typeof competition === "string")
+//     update.competition = competition;
 
 //   await Match.findByIdAndUpdate(id, update);
 //   return NextResponse.json({ success: true });
 // }
+
+
+
+import { NextResponse } from "next/server";
+import { connectDB } from "../../../lib/mongodb";
+import Match from "../../../models/Match";
+
+type MatchStatus = "live" | "upcoming" | "finished";
+
+type PatchBody = {
+  id?: string;
+  date?: string;
+  time?: string;
+  teamA?: string;
+  teamB?: string;
+  logoA?: string;
+  logoB?: string;
+  gender?: string;
+  status?: MatchStatus;
+  liveUrl?: string;
+  competition?: string;
+};
+
+export async function GET() {
+  await connectDB();
+  const data = await Match.find().sort({ createdAt: -1 });
+  return NextResponse.json(data);
+}
+
+export async function POST(req: Request) {
+  await connectDB();
+  const body = await req.json();
+
+  const created = await Match.create({
+    ...body,
+    competition: body.competition || "VNL",
+  });
+
+  return NextResponse.json(created);
+}
+
+export async function DELETE(req: Request) {
+  await connectDB();
+  const { id }: { id?: string } = await req.json();
+
+  if (!id) {
+    return NextResponse.json(
+      { success: false, message: "id required" },
+      { status: 400 }
+    );
+  }
+
+  await Match.findByIdAndDelete(id);
+  return NextResponse.json({ success: true });
+}
+
+export async function PATCH(req: Request) {
+  await connectDB();
+
+  const body: PatchBody = await req.json();
+  const { id } = body;
+
+  if (!id) {
+    return NextResponse.json(
+      { success: false, message: "id required" },
+      { status: 400 }
+    );
+  }
+
+  const update: {
+    date?: string;
+    time?: string;
+    teamA?: string;
+    teamB?: string;
+    logoA?: string;
+    logoB?: string;
+    gender?: string;
+    status?: MatchStatus;
+    liveUrl?: string;
+    competition?: string;
+  } = {};
+
+  if (typeof body.date === "string") update.date = body.date;
+  if (typeof body.time === "string") update.time = body.time;
+  if (typeof body.teamA === "string") update.teamA = body.teamA;
+  if (typeof body.teamB === "string") update.teamB = body.teamB;
+  if (typeof body.logoA === "string") update.logoA = body.logoA;
+  if (typeof body.logoB === "string") update.logoB = body.logoB;
+  if (typeof body.gender === "string") update.gender = body.gender;
+  if (typeof body.status === "string") update.status = body.status;
+  if (typeof body.liveUrl === "string") update.liveUrl = body.liveUrl;
+  if (typeof body.competition === "string") update.competition = body.competition;
+
+  const updated = await Match.findByIdAndUpdate(id, update, { new: true });
+
+  return NextResponse.json({
+    success: true,
+    data: updated,
+  });
+}
