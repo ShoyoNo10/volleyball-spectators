@@ -2,8 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { getDeviceId } from "@/src/lib/device";
-import { Play } from "lucide-react";
+import { Play, Globe, History } from "lucide-react";
 import { Gem } from "lucide-react";
+import { Hd } from "lucide-react";
 
 /* ================= TYPES ================= */
 
@@ -146,7 +147,7 @@ export default function LivePage() {
   };
 
   return (
-    <div className="min-h-screen bg-linear-to-b from-[#020617] via-[#020617] to-black flex items-start justify-center p-4 pt-8 mb-15">
+    <div className="min-h-screen bg-linear-to-b from-[#020617] via-[#020617] to-black flex-col items-start justify-center p-4 pt-8 mb-15">
       <div className="w-full max-w-md">
         {!isPro && !loadingAccess && (
           <div className="mb-6">
@@ -320,6 +321,31 @@ export default function LivePage() {
           </div>
         </div>
       </div>
+
+      <div className="mt-2 p-5 rounded-3xl flex justify-center ">
+        <div className="flex flex-col   text-xs text-gray-400">
+          <span className="flex items-center gap-2 px-4 py-1 rounded-full ">
+            <History className="w-4 h-4" />
+            24/7 Шууд дамжуулалт
+          </span>
+
+          <span className="flex items-center gap-2 px-4 py-1 rounded-full ">
+            <Hd className="w-4 h-4" />
+            1080p дүрсний чанар
+          </span>
+
+          <span className="flex items-center gap-2 px-4 py-1 rounded-full ">
+            <Play className="w-4 h-4" />
+            Нөхөж үзэх боломж
+          </span>
+
+          <span className="flex items-center gap-2 px-4 py-1 rounded-full">
+            <Globe className="w-4 h-4" />
+            Дэлхийн шилдэг лигүүд
+          </span>
+        </div>
+      </div>
+
       {proPopup && (
         <div className="fixed inset-0 bg-black/70 backdrop-blur flex items-center justify-center z-50">
           <div className="relative w-[320px]">

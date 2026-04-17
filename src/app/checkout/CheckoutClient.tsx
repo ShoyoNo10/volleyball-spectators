@@ -174,12 +174,12 @@ export default function CheckoutClient() {
       : "Хүлээгдэж байна";
 
   return (
-    <main className="min-h-screen bg-[radial-gradient(circle_at_top,#023a8a_0%,#001133_35%,#00091f_70%,#000814_100%)] px-3 py-4 sm:px-4 sm:py-6 lg:px-6 lg:py-8 text-slate-900">
-      <div className="mx-auto grid max-w-7xl gap-4 lg:gap-6 lg:grid-cols-[1.08fr_0.92fr]">
-        <section className="rounded-[24px] sm:rounded-[28px] lg:rounded-[32px] bg-white/95 p-4 sm:p-5 lg:p-6 shadow-2xl">
+    <main className="min-h-screen w-full bg-gradient-to-b from-[#020617] via-[#020617] to-black px-3 py-4 sm:px-4  sm:py-6 lg:px-6 lg:py-8 text-slate-900">
+      <div className="mx-auto grid max-w-7xl  lg:gap-6 lg:grid-cols-[1.08fr_0.92fr]">
+        <section className=" rounded-[24px] sm:rounded-[28px] border-gray lg:rounded-[32px] bg-gray-900  p-4 sm:p-5 lg:p-6 shadow-2xl">
           <div className="mb-4 flex flex-col gap-3 sm:mb-6 sm:flex-row sm:items-start sm:justify-between">
             <div className="min-w-0">
-              <h1 className="text-2xl font-extrabold text-slate-900 sm:text-3xl">
+              <h1 className="text-2xl font-extrabold text-white sm:text-3xl">
                 Төлбөр төлөх
               </h1>
               <p className="mt-1 text-xs text-slate-400 sm:text-sm">
@@ -212,7 +212,7 @@ export default function CheckoutClient() {
           </div>
         </section>
 
-        <aside className="rounded-[24px] sm:rounded-[28px] lg:rounded-[32px] bg-white/95 p-4 sm:p-5 lg:p-6 shadow-2xl">
+        <aside className="rounded-[24px] sm:rounded-[28px] lg:rounded-[32px] bg-gradient-to-b from-[#020617] via-[#020617] to-black p-4 sm:p-5 lg:p-6 shadow-2xl">
           <div className="mb-4 sm:mb-5 lg:mb-6">
             {/* <h2 className="text-2xl font-extrabold text-slate-900 sm:text-3xl">
               Бусад төлбөрийн сувгууд
@@ -227,9 +227,9 @@ export default function CheckoutClient() {
               <button
                 key={`${app.name || "app"}-${index}`}
                 onClick={() => handleOpenApp(app.link)}
-                className="flex w-full items-center gap-3 rounded-[18px] sm:gap-4 sm:rounded-[20px] lg:rounded-[22px] border border-slate-200 bg-slate-50 px-3 py-3 text-left transition hover:bg-slate-100 sm:px-4 sm:py-4"
+                className="flex w-full items-center gap-3 rounded-[18px] sm:gap-4 sm:rounded-[20px] lg:rounded-[22px]  bg-gray-900 px-3 py-3 text-left transition hover:bg-slate-100 sm:px-4 sm:py-4"
               >
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white shadow-sm sm:h-14 sm:w-14 sm:rounded-2xl lg:h-16 lg:w-16">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-gray-900 shadow-sm sm:h-14 sm:w-14 sm:rounded-2xl lg:h-16 lg:w-16">
                   {app.logo ? (
                     <img
                       src={app.logo}
@@ -242,7 +242,7 @@ export default function CheckoutClient() {
                 </div>
 
                 <div className="min-w-0 flex-1">
-                  <div className="truncate text-base font-bold leading-tight text-slate-900 sm:text-lg lg:text-2xl">
+                  <div className="truncate text-base font-bold leading-tight text-white sm:text-lg lg:text-2xl">
                     {app.name || "Төлбөрийн апп"}
                   </div>
                   <div className="mt-0.5 truncate text-sm text-slate-500 sm:text-[15px] lg:text-lg">
