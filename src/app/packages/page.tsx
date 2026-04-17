@@ -136,7 +136,7 @@
 //   return (
 //     <div
 //       onClick={onClick}
-//       className={`relative rounded-2xl p-5 cursor-pointer transition-all duration-300 
+//       className={`relative rounded-2xl p-5 cursor-pointer transition-all duration-300
 //         hover:scale-[1.03] hover:shadow-[0_0_40px_rgba(168,85,247,0.35)]
 //         ${
 //           highlight
@@ -214,11 +214,6 @@
 //   );
 // }
 
-
-
-
-
-
 "use client";
 
 import { getDeviceId } from "@/src/lib/device";
@@ -264,7 +259,8 @@ export default function Page() {
   };
 
   return (
-    <div className="min-h-[calc(100vh-120px)] flex items-center justify-center bg-gradient-to-b from-[#020617] via-[#020617] to-black text-white p-4 mb-[60px]">
+    // <div className="min-h-[calc(100vh-120px)] flex items-center justify-center bg-gradient-to-b from-[#020617] via-[#020617] to-black text-white p-4 mb-[60px]">
+    <div className="min-h-[calc(100vh-120px)] flex items-center justify-center bg-blue-950/30 text-white p-4 mb-[60px]">
       <div className="w-full max-w-md">
         <div className="text-center mb-6">
           <div className="text-xl font-bold mb-1">Pro хэрэглэгч болох</div>
@@ -364,7 +360,7 @@ function PackageCard({
             ? `
               border border-blue-400/60
           bg-gradient-to-b from-[#0a1f3e] to-[#030c1e]
-              shadow-[0_0_25px_rgba(168,85,247,0.35)]
+            shadow-[0_0_25px_rgba(6,182,212,0.35)]
             `
             : `
               border border-white/10
@@ -411,7 +407,7 @@ function PackageCard({
           {price}
         </div>
 
-        <div className="w-10 h-[2px] bg-violet-500/40 mx-auto mb-3 rounded-full" />
+        <div className="w-10 h-[2px] bg-blue-500/40 mx-auto mb-3 rounded-full" />
 
         <button
           className="
