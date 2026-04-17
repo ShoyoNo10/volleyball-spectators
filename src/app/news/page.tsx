@@ -173,9 +173,9 @@ export default function NewsPage() {
               "
               >
                 {/* addedd */}
-                <div className="absolute left-[-120px] top-[-120px] h-72 w-72 rounded-full bg-cyan-500/20 blur-3xl" />
-                <div className="absolute right-[-120px] top-32 h-80 w-80 rounded-full bg-blue-600/20 blur-3xl" />
-                <div className="absolute bottom-[-120px] left-1/2 h-80 w-80 -translate-x-1/2 rounded-full bg-indigo-500/20 blur-3xl" />
+              
+                <div className="absolute right-[-120px] top-32 h-80 w-80 rounded-full bg-blue-600/15 blur-3xl" />
+                <div className="absolute bottom-[-120px] left-1/2 h-80 w-80 -translate-x-1/2 rounded-full bg-indigo-500/10 blur-3xl" />
 
                 {/* addedd end */}
 
