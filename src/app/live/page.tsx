@@ -398,7 +398,7 @@ export default function LivePage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           {/* backdrop */}
           <div className="absolute inset-0 bg-black/75 backdrop-blur-md" />
-
+{/* modal */}
           {/* modal */}
           <div
             className="relative w-full max-w-3xl border border-cyan-400 rounded-[28px]"
