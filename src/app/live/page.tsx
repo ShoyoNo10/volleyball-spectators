@@ -147,7 +147,7 @@ export default function LivePage() {
   };
 
   return (
-    <div className="min-h-screen bg-linear-to-b from-[#020617] via-[#020617] to-black flex-col items-start justify-center p-4 pt-8 mb-15">
+    <div className="min-h-screen bg-linear-to-b from-[#020617] via-[#020617] to-black flex flex-col items-center justify-start p-4 pt-8 mb-15">
       <div className="w-full max-w-md">
         {!isPro && !loadingAccess && (
           <div className="mb-6">
@@ -175,7 +175,7 @@ export default function LivePage() {
         )}
 
         <div className="relative">
-          <div className="absolute -inset-1 rounded-3xl bg-linear-to-r from-purple-600 via-purple-600 to-purple-600 blur opacity-60 animate-pulseGlow" />
+          <div className=" absolute -inset-1 rounded-3xl bg-linear-to-r from-purple-600 via-purple-600 to-purple-600 blur opacity-60 animate-pulseGlow" />
 
           <div className="relative bg-[#020617] rounded-3xl border border-white/10 p-4 text-white">
             {/* TABS */}
