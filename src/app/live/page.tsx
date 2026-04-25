@@ -443,7 +443,7 @@ export default function LivePage() {
           <button
             onClick={() => {
               setReplayOpen(false);
-              setReplayUrl(null);
+              setReplayUrl("");
               setReplayTitle("");
             }}
             className="px-3 py-1.5 rounded-xl text-[11px] font-bold
