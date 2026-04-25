@@ -304,9 +304,11 @@ export default function SignupPage() {
   return (
     <div className="flex items-center justify-center min-h-[calc(80vh-100px)] bg-black text-white">
       <div className="relative w-[340px]">
-       <div className="absolute -inset-1 rounded-3xl bg-gradient-to-r from-purple-600 to-blue-800" />
+  <div className="absolute -inset-10 rounded-[40px] bg-purple-600/30 blur-3xl animate-pulse" />
+  <div className="absolute -inset-10 rounded-[40px] bg-blue-500/20 blur-3xl animate-pulse delay-300" />
 
-        <div className="relative bg-black border border-white/10 rounded-3xl p-6">
+  {/* card */}
+  <div className="relative bg-black border border-white/10 rounded-3xl p-6">
           {!success ? (
             <>
               <h1 className="text-center text-xl font-extrabold mb-5">
