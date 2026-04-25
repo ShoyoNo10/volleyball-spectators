@@ -170,6 +170,7 @@ export default function NewsPage() {
                 flex flex-col
                 self-start
                 relative
+                lg:h-[400px]
               "
               >
                 {/* addedd */}

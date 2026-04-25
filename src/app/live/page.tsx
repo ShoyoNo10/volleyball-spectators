@@ -394,65 +394,83 @@ export default function LivePage() {
           </div>
         </div>
       )}
-      {replayOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          {/* backdrop */}
-          <div className="absolute inset-0 bg-black/75 backdrop-blur-md" />
-{/* modal */}
-          {/* modal */}
-          <div
-            className="relative w-full max-w-3xl border border-cyan-400 rounded-[28px]"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="relative overflow-hidden rounded-[28px] border border-white/10 bg-[#050812] shadow-[0_0_40px_rgba(0,0,0,0.6)]">
-              {/* top bar */}
-              <div className="relative px-4 py-3 border-b border-white/10 bg-linear-to-r from-white/5 via-white/0 to-white/5">
-                <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.10),transparent_60%)]" />
+<div
+  className={`
+    fixed inset-0 z-50 flex items-center justify-center p-4
+    transition-all duration-300 ease-out
+    ${replayOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"}
+  `}
+>
+  {/* backdrop */}
+  <div
+    className={`
+      absolute inset-0 bg-black/75 backdrop-blur-md
+      transition-all duration-300
+      ${replayOpen ? "opacity-100" : "opacity-0"}
+    `}
 
-                <div className="relative flex items-center justify-between gap-3">
-                  <div className="min-w-0">
-                    <div className="text-[10px] uppercase tracking-[0.25em] text-cyan-300/80 font-bold">
-                      Нөхөж үзэх
-                    </div>
-                    <div className="text-sm font-extrabold text-white truncate">
-                      {replayTitle || "Нөхөж үзэх"}
-                    </div>
-                  </div>
+  />
 
-                  <button
-                    onClick={() => {
-                      setReplayOpen(false);
-                      setReplayUrl("");
-                      setReplayTitle("");
-                    }}
-                    className="px-3 py-1.5 rounded-xl text-[11px] font-bold
-                bg-red-600/90 text-white
-                hover:bg-red-500 active:scale-95 transition"
-                  >
-                    Хаах
-                  </button>
-                </div>
-              </div>
+  {/* modal */}
+  <div
+    className={`
+      relative w-full max-w-3xl border border-cyan-400 rounded-[28px] 
+      transition-all duration-300 ease-out
+      ${
+        replayOpen
+          ? "opacity-100 scale-100 translate-y-0"
+          : "opacity-0 scale-95 translate-y-6"
+      }
+    `}
+    onClick={(e) => e.stopPropagation()}
+  >
+    <div className="relative overflow-hidden rounded-[28px] border border-white/10 bg-[#050812] shadow-[0_0_40px_rgba(0,0,0,0.6)]">
+      
+      {/* top bar */}
+      <div className="relative px-4 py-3 border-b border-white/10 bg-linear-to-r from-white/5 via-white/0 to-white/5">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.10),transparent_60%)]" />
 
-              {/* player area */}
-              <div className="p-3 sm:p-4">
-                <div className="relative w-full aspect-video rounded-2xl overflow-hidden bg-black border border-white/10">
-                  <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_top_left,rgba(34,211,238,0.18),transparent_55%)]" />
-                  <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_bottom_right,rgba(168,85,247,0.18),transparent_55%)]" />
-
-                  <iframe
-                    src={replayUrl}
-                    className="absolute inset-0 w-full h-full"
-                    allow="autoplay; fullscreen; picture-in-picture"
-                    allowFullScreen
-                    title="Replay Player"
-                  />
-                </div>
-              </div>
+        <div className="relative flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <div className="text-[10px] uppercase tracking-[0.25em] text-cyan-300/80 font-bold">
+              Нөхөж үзэх
+            </div>
+            <div className="text-sm font-extrabold text-white truncate">
+              {replayTitle || "Нөхөж үзэх"}
             </div>
           </div>
+
+          <button
+            onClick={() => {
+              setReplayOpen(false);
+              setReplayUrl(null);
+              setReplayTitle("");
+            }}
+            className="px-3 py-1.5 rounded-xl text-[11px] font-bold
+            bg-red-600/90 text-white
+            hover:bg-red-500 active:scale-95 transition"
+          >
+            Хаах
+          </button>
         </div>
-      )}
+      </div>
+
+      {/* player */}
+      <div className="p-3 sm:p-4">
+        <div className="relative w-full aspect-video rounded-2xl overflow-hidden bg-black border border-white/10">
+   {replayUrl && (
+  <iframe
+    src={replayUrl}
+    className="absolute inset-0 w-full h-full"
+    allow="autoplay; fullscreen; picture-in-picture"
+    allowFullScreen
+  />
+)}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
     </div>
   );
 }

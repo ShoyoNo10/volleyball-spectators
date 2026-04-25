@@ -80,6 +80,8 @@ export default function Navbar() {
     router.replace("/login");
   };
 
+  
+
   return (
     <nav className="bg-vnl text-white px-4 py-3">
       <div className="flex justify-between items-center gap-2">
@@ -226,57 +228,63 @@ export default function Navbar() {
       </div>
 
       {/* Mobile menu (өөрчлөхгүй) */}
-      {open && (
-        <div className="flex flex-col mt-3 md:hidden">
-          <div className="flex flex-col space-y-2 ">
-            <Link
-              href="/ranking"
-              onClick={() => setOpen(false)}
-              className="flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-2 py-1"
-            >
-              <Globe size={18} />
-              Дэлхийн чансаа
-            </Link>
-            <Link
-              href="/contact"
-              onClick={() => setOpen(false)}
-              className="flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-2 py-1"
-            >
-              <Phone size={18} />
-              Холбогдох
-            </Link>
-          </div>
+<div
+  className={`
+    md:hidden overflow-hidden transition-all duration-300 ease-in-out
+    ${open ? "max-h-[500px] opacity-100 mt-3" : "max-h-0 opacity-0"}
+  `}
+>
+  <div className="flex flex-col">
+    <div className="flex flex-col space-y-2">
+      <Link
+        href="/ranking"
+        onClick={() => setOpen(false)}
+        className="flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-2"
+      >
+        <Globe size={18} />
+        Дэлхийн чансаа
+      </Link>
 
-          <div className="border-t border-white/20 my-3" />
+      <Link
+        href="/contact"
+        onClick={() => setOpen(false)}
+        className="flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-2"
+      >
+        <Phone size={18} />
+        Холбогдох
+      </Link>
+    </div>
 
-          {!me.user ? (
-            <div className="flex flex-col space-y-2">
-              <Link
-                href="/login"
-                onClick={() => setOpen(false)}
-                className="text-center py-2 rounded-md border border-white/20"
-              >
-                Нэвтрэх
-              </Link>
+    <div className="border-t border-white/20 my-3" />
 
-              <Link
-                href="/signup"
-                onClick={() => setOpen(false)}
-                className="text-center py-2 rounded-md bg-white text-black font-bold"
-              >
-                Бүртгүүлэх
-              </Link>
-            </div>
-          ) : (
-            <button
-              onClick={logout}
-              className="text-center py-2 rounded-md bg-red-500/20 border border-red-400/40"
-            >
-              Гарах
-            </button>
-          )}
-        </div>
-      )}
+    {!me.user ? (
+      <div className="flex flex-col space-y-2">
+        <Link
+          href="/login"
+          onClick={() => setOpen(false)}
+          className="text-center py-2 rounded-md border border-white/20"
+        >
+          Нэвтрэх
+        </Link>
+
+        <Link
+          href="/signup"
+          onClick={() => setOpen(false)}
+          className="text-center py-2 rounded-md bg-white text-black font-bold"
+        >
+          Бүртгүүлэх
+        </Link>
+      </div>
+    ) : (
+      <button
+        onClick={logout}
+        className="text-center py-2 rounded-md bg-red-500/20 border border-red-400/40"
+      >
+        Гарах
+      </button>
+    )}
+  </div>
+</div>
     </nav>
   );
 }
