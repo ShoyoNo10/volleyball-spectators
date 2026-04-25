@@ -165,8 +165,8 @@ export default function LoginPage() {
       <div className="relative w-[340px]">
 
         {/* 🔥 animated glow background */}
-        <div className="absolute -inset-10 rounded-[40px] bg-cyan-500/20 blur-3xl animate-[pulse_1.2s_ease-in-out_infinite]" />
-        <div className="absolute -inset-10 rounded-[40px] bg-blue-500/20 blur-3xl animate-[pulse_1.6s_ease-in-out_infinite]" />
+        <div className="absolute -inset-10 rounded-[40px] bg-blue-700/20 blur-3xl animate-[pulse_1.2s_ease-in-out_infinite]" />
+        <div className="absolute -inset-10 rounded-[40px] bg-blue-700/20 blur-3xl animate-[pulse_1.6s_ease-in-out_infinite]" />
 
         {/* card */}
         <div className="relative bg-black border border-white/10 rounded-3xl p-6">
@@ -207,7 +207,7 @@ export default function LoginPage() {
               <button
                 onClick={login}
                 disabled={loading}
-                className="w-full py-3 mt-4 rounded-xl bg-cyan-600 font-bold hover:bg-cyan-500 transition disabled:opacity-60"
+                className="w-full py-3 mt-4 rounded-xl bg-blue-700 font-bold hover:bg-cyan-500 transition disabled:opacity-60"
               >
                 {loading ? "..." : "Нэвтрэх"}
               </button>
