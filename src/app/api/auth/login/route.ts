@@ -32,9 +32,9 @@ export async function POST(req: Request) {
 
     // өөр device login
     if (user.activeDeviceId && user.activeDeviceId !== deviceId) {
-      if (user.switchCount >= 1) {
+      if (user.switchCount >= 3) {
         return NextResponse.json(
-          { error: "Өдөрт 1 төхөөрөмж л ашиглаж болно" },
+          { error: "Өдөрт 3 төхөөрөмж л ашиглаж болно" },
           { status: 400 }
         );
       }
