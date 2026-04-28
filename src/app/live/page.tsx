@@ -100,19 +100,18 @@ export default function LivePage() {
         return;
       }
 
-          if (!data.user) {
-      setIsLoggedIn(false);
-      setLoadingAccess(false);
-      return;
-    }
+      if (!data.user) {
+        setIsLoggedIn(false);
+        setLoadingAccess(false);
+        return;
+      }
 
-        if (!data.user) {
-      setIsLoggedIn(false);
-      setLoadingAccess(false);
-      return;
-    }
-setIsLoggedIn(true);
-
+      if (!data.user) {
+        setIsLoggedIn(false);
+        setLoadingAccess(false);
+        return;
+      }
+      setIsLoggedIn(true);
 
       setIsPro(data.isPro);
       setLoadingAccess(false);
@@ -147,25 +146,25 @@ setIsLoggedIn(true);
     setVideos(data);
   };
 
-const openReplay = (url: string, title: string) => {
-  if (loadingAccess) return;
+  const openReplay = (url: string, title: string) => {
+    if (loadingAccess) return;
 
-  if (!isLoggedIn) {
-    window.location.href = "/login";
-    return;
-  }
+    if (!isLoggedIn) {
+      window.location.href = "/login";
+      return;
+    }
 
-  if (!isPro) {
-    setProPopup(true);
-    return;
-  }
+    if (!isPro) {
+      setProPopup(true);
+      return;
+    }
 
-  if (!url) return;
+    if (!url) return;
 
-  setReplayTitle(title);
-  setReplayUrl(url);
-  setReplayOpen(true);
-};
+    setReplayTitle(title);
+    setReplayUrl(url);
+    setReplayOpen(true);
+  };
 
   return (
     <div className="min-h-screen bg-linear-to-b from-[#020617] via-[#020617] to-black flex flex-col items-center justify-start p-4 pt-8 mb-15">
@@ -255,11 +254,11 @@ const openReplay = (url: string, title: string) => {
                   })
                   .map((m) => (
                     <MatchRow
-  key={m._id}
-  match={m}
-  isPro={isPro}
-  isLoggedIn={isLoggedIn}
-/>
+                      key={m._id}
+                      match={m}
+                      isPro={isPro}
+                      isLoggedIn={isLoggedIn}
+                    />
                   ))}
               </div>
             )}
@@ -306,7 +305,7 @@ const openReplay = (url: string, title: string) => {
 
                 {selectedCompetition && (
                   <>
-                    <button
+                    {/* <button
                       onClick={() => {
                         setSelectedCompetition("");
                         setVideos([]);
@@ -314,7 +313,51 @@ const openReplay = (url: string, title: string) => {
                       className="text-xs text-cyan-400 mb-2"
                     >
                       ← Буцах
+                    </button> */}
+
+                    <button
+                      onClick={() => {
+                        setSelectedCompetition("");
+                        setVideos([]);
+                      }}
+                      className="
+    relative overflow-hidden
+    flex items-center gap-2
+    px-4 py-2
+    rounded-xl
+    bg-gradient-to-r from-[#0f172a] to-[#1e293b]
+    text-white text-sm font-semibold
+    shadow-lg
+    hover:shadow-cyan-500/20
+    transition-all duration-300
+    group
+  "
+                    >
+                      {/* Glow effect */}
+                      <span
+                        className="
+    absolute inset-0
+    bg-gradient-to-r from-cyan-500/0 via-cyan-400/20 to-cyan-500/0
+    opacity-0 group-hover:opacity-100
+    transition duration-500
+  "
+                      />
+
+                      {/* Arrow */}
+                      <span
+                        className="
+    z-10
+    transform group-hover:-translate-x-2 group-hover:scale-110
+    transition duration-300
+  "
+                      >
+                        ⟵
+                      </span>
+
+                      {/* Text */}
+                      <span className="z-10 tracking-wide">Буцах</span>
                     </button>
+
                     <div className="grid grid-cols-2 gap-3">
                       {videos.map((v) => (
                         <div
@@ -420,26 +463,25 @@ const openReplay = (url: string, title: string) => {
           </div>
         </div>
       )}
-<div
-  className={`
+      <div
+        className={`
     fixed inset-0 z-50 flex items-center justify-center p-4
     transition-all duration-300 ease-out
     ${replayOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"}
   `}
->
-  {/* backdrop */}
-  <div
-    className={`
+      >
+        {/* backdrop */}
+        <div
+          className={`
       absolute inset-0 bg-black/75 backdrop-blur-md
       transition-all duration-300
       ${replayOpen ? "opacity-100" : "opacity-0"}
     `}
+        />
 
-  />
-
-  {/* modal */}
-  <div
-    className={`
+        {/* modal */}
+        {/* <div
+          className={`
       relative w-full max-w-3xl border border-cyan-400 rounded-[28px] 
       transition-all duration-300 ease-out
       ${
@@ -448,55 +490,75 @@ const openReplay = (url: string, title: string) => {
           : "opacity-0 scale-95 translate-y-6"
       }
     `}
+          onClick={(e) => e.stopPropagation()}
+        > */}
+
+<div
+  className={`
+    relative w-full max-w-3xl
+    transition-all duration-300 ease-out
+    ${
+      replayOpen
+        ? "opacity-100 scale-100 translate-y-0"
+        : "opacity-0 scale-95 translate-y-6"
+    }
+  `}
+>
+  {/* Gradient border layer */}
+  <div className="absolute inset-0 rounded-[28px] bg-gradient-to-r from-cyan-400 via-blue-500 to-purple-500" />
+
+  {/* Inner content */}
+  <div
+    className="relative rounded-[28px] bg-[#0f172a] m-[1.5px]"
     onClick={(e) => e.stopPropagation()}
   >
-    <div className="relative overflow-hidden rounded-[28px] border border-white/10 bg-[#050812] shadow-[0_0_40px_rgba(0,0,0,0.6)]">
-      
-      {/* top bar */}
-      <div className="relative px-4 py-3 border-b border-white/10 bg-linear-to-r from-white/5 via-white/0 to-white/5">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.10),transparent_60%)]" />
+            <div className="relative overflow-hidden rounded-[28px] border border-white/10 bg-[#050812] shadow-[0_0_40px_rgba(0,0,0,0.6)]">
+              {/* top bar */}
+              <div className="relative px-4 py-3 border-b border-white/10 bg-linear-to-r from-white/5 via-white/0 to-white/5">
+                <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.10),transparent_60%)]" />
 
-        <div className="relative flex items-center justify-between gap-3">
-          <div className="min-w-0">
-            <div className="text-[10px] uppercase tracking-[0.25em] text-cyan-300/80 font-bold">
-              Нөхөж үзэх
-            </div>
-            <div className="text-sm font-extrabold text-white truncate">
-              {replayTitle || "Нөхөж үзэх"}
-            </div>
-          </div>
+                <div className="relative flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="text-[10px] uppercase tracking-[0.25em] text-cyan-300/80 font-bold">
+                      Нөхөж үзэх
+                    </div>
+                    <div className="text-sm font-extrabold text-white truncate">
+                      {replayTitle || "Нөхөж үзэх"}
+                    </div>
+                  </div>
 
-          <button
-            onClick={() => {
-              setReplayOpen(false);
-              setReplayUrl("");
-              setReplayTitle("");
-            }}
-            className="px-3 py-1.5 rounded-xl text-[11px] font-bold
+                  <button
+                    onClick={() => {
+                      setReplayOpen(false);
+                      setReplayUrl("");
+                      setReplayTitle("");
+                    }}
+                    className="px-3 py-1.5 rounded-xl text-[11px] font-bold
             bg-red-600/90 text-white
             hover:bg-red-500 active:scale-95 transition"
-          >
-            Хаах
-          </button>
-        </div>
-      </div>
+                  >
+                    Хаах
+                  </button>
+                </div>
+              </div>
 
-      {/* player */}
-      <div className="p-3 sm:p-4">
-        <div className="relative w-full aspect-video rounded-2xl overflow-hidden bg-black border border-white/10">
-   {replayUrl && (
-  <iframe
-    src={replayUrl}
-    className="absolute inset-0 w-full h-full"
-    allow="autoplay; fullscreen; picture-in-picture"
-    allowFullScreen
-  />
-)}
+              {/* player */}
+              <div className="p-3 sm:p-4">
+                <div className="relative w-full aspect-video rounded-2xl overflow-hidden bg-black border border-white/10">
+                  {replayUrl && (
+                    <iframe
+                      src={replayUrl}
+                      className="absolute inset-0 w-full h-full"
+                      allow="autoplay; fullscreen; picture-in-picture"
+                      allowFullScreen
+                    />
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
-    </div>
-  </div>
-</div>
     </div>
   );
 }
@@ -542,28 +604,28 @@ function MatchRow({
     return g;
   };
 
-const handleClick = () => {
-  // 1. Login шалгана
-  if (!isLoggedIn) {
-    window.location.href = "/login";
-    return;
-  }
+  const handleClick = () => {
+    // 1. Login шалгана
+    if (!isLoggedIn) {
+      window.location.href = "/login";
+      return;
+    }
 
-  // 2. Pro шалгана
-  if (!isPro) {
-    setPopup(true);
-    return;
-  }
+    // 2. Pro шалгана
+    if (!isPro) {
+      setPopup(true);
+      return;
+    }
 
-  // 3. Match status
-  if (isFinished) return;
+    // 3. Match status
+    if (isFinished) return;
 
-  // 4. Play
-  if (match.liveUrl) {
-    setPlayerUrl(match.liveUrl);
-    setPlayerOpen(true);
-  }
-};
+    // 4. Play
+    if (match.liveUrl) {
+      setPlayerUrl(match.liveUrl);
+      setPlayerOpen(true);
+    }
+  };
 
   return (
     <>
