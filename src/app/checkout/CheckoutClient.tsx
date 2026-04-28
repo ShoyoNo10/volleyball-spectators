@@ -168,10 +168,10 @@ export default function CheckoutClient() {
 
   const badgeText =
     status === "PAID"
-      ? "Төлөгдсөн"
+      ? "Төлбөр амжилттай"
       : status === "FAILED"
       ? "Амжилтгүй"
-      : "Хүлээгдэж байна";
+      : "Төлөгдөөгүй";
 
   return (
     <main className="min-h-screen w-full bg-gradient-to-b from-[#020617] via-[#020617] to-black px-3 py-4 sm:px-4  sm:py-6 lg:px-6 lg:py-8 text-slate-900">
