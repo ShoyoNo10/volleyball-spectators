@@ -62,6 +62,8 @@ export default function LivePage() {
     {},
   );
 
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+
   /* ================= LOAD MATCHES ================= */
 
   useEffect(() => {
@@ -98,6 +100,20 @@ export default function LivePage() {
         return;
       }
 
+          if (!data.user) {
+      setIsLoggedIn(false);
+      setLoadingAccess(false);
+      return;
+    }
+
+        if (!data.user) {
+      setIsLoggedIn(false);
+      setLoadingAccess(false);
+      return;
+    }
+setIsLoggedIn(true);
+
+
       setIsPro(data.isPro);
       setLoadingAccess(false);
     };
@@ -131,20 +147,25 @@ export default function LivePage() {
     setVideos(data);
   };
 
-  const openReplay = (url: string, title: string) => {
-    if (loadingAccess) return;
+const openReplay = (url: string, title: string) => {
+  if (loadingAccess) return;
 
-    if (!isPro) {
-      setProPopup(true);
-      return;
-    }
+  if (!isLoggedIn) {
+    window.location.href = "/login";
+    return;
+  }
 
-    if (!url) return;
+  if (!isPro) {
+    setProPopup(true);
+    return;
+  }
 
-    setReplayTitle(title);
-    setReplayUrl(url);
-    setReplayOpen(true);
-  };
+  if (!url) return;
+
+  setReplayTitle(title);
+  setReplayUrl(url);
+  setReplayOpen(true);
+};
 
   return (
     <div className="min-h-screen bg-linear-to-b from-[#020617] via-[#020617] to-black flex flex-col items-center justify-start p-4 pt-8 mb-15">
@@ -233,7 +254,12 @@ export default function LivePage() {
                     return toMin(a.time) - toMin(b.time);
                   })
                   .map((m) => (
-                    <MatchRow key={m._id} match={m} isPro={isPro} />
+                    <MatchRow
+  key={m._id}
+  match={m}
+  isPro={isPro}
+  isLoggedIn={isLoggedIn}
+/>
                   ))}
               </div>
             )}
@@ -493,7 +519,15 @@ function ScrollingName({ name }: { name: string }) {
 
 /* ================= MATCH ROW ================= */
 
-function MatchRow({ match, isPro }: { match: Match; isPro: boolean }) {
+function MatchRow({
+  match,
+  isPro,
+  isLoggedIn,
+}: {
+  match: Match;
+  isPro: boolean;
+  isLoggedIn: boolean;
+}) {
   const [popup, setPopup] = useState(false);
   const [playerOpen, setPlayerOpen] = useState(false);
   const [playerUrl, setPlayerUrl] = useState("");
@@ -508,19 +542,28 @@ function MatchRow({ match, isPro }: { match: Match; isPro: boolean }) {
     return g;
   };
 
-  const handleClick = () => {
-    if (!isPro) {
-      setPopup(true);
-      return;
-    }
+const handleClick = () => {
+  // 1. Login шалгана
+  if (!isLoggedIn) {
+    window.location.href = "/login";
+    return;
+  }
 
-    if (isFinished) return;
+  // 2. Pro шалгана
+  if (!isPro) {
+    setPopup(true);
+    return;
+  }
 
-    if (match.liveUrl) {
-      setPlayerUrl(match.liveUrl); // embed link-ээ шууд ашиглана
-      setPlayerOpen(true);
-    }
-  };
+  // 3. Match status
+  if (isFinished) return;
+
+  // 4. Play
+  if (match.liveUrl) {
+    setPlayerUrl(match.liveUrl);
+    setPlayerOpen(true);
+  }
+};
 
   return (
     <>
