@@ -129,7 +129,7 @@ export default function Navbar() {
 
                   <Gem
                     className="w-4 h-4 shrink-0"
-                    stroke="url(#proGem)"
+                    // stroke="url(#proGem)"
                     style={{
                       filter: `
           drop-shadow(0 0 6px rgba(168,85,247,0.9))

@@ -348,7 +348,7 @@ const openReplay = (url: string, title: string) => {
         </div>
       </div>
 
-      <div className="mt-2 p-5 rounded-3xl flex justify-center ">
+      {/* <div className="mt-2 p-5 rounded-3xl flex justify-center ">
         <div className="flex flex-col   text-xs text-gray-400">
           <span className="flex items-center gap-2 px-4 py-1 rounded-full ">
             <History className="w-4 h-4" />
@@ -370,7 +370,7 @@ const openReplay = (url: string, title: string) => {
             Дэлхийн шилдэг лигүүд
           </span>
         </div>
-      </div>
+      </div> */}
 
       {proPopup && (
         <div className="fixed inset-0 bg-black/70 backdrop-blur flex items-center justify-center z-50">
