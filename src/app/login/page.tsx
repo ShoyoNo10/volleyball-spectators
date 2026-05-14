@@ -11,8 +11,8 @@
 //   const [password, setPassword] = useState("");
 //   const [loading, setLoading] = useState(false);
 
-//   const [error, setError] = useState(""); // 🔴 error state
-//   const [success, setSuccess] = useState(false); // 🟢 success state
+//   const [error, setError] = useState("");
+//   const [success, setSuccess] = useState(false);
 
 //   const login = async () => {
 //     setError("");
@@ -34,7 +34,6 @@
 //       return;
 //     }
 
-//     // 🟢 SUCCESS MODE
 //     setSuccess(true);
 
 //     setTimeout(() => {
@@ -43,15 +42,21 @@
 //   };
 
 //   return (
-//     <div className="flex items-center justify-center min-h-[calc(80vh-120px)] bg-gradient-to-b from-[#020617] via-[#020617] to-black text-white">
+//     <div className="flex items-center justify-center min-h-[calc(80vh-120px)] bg-black text-white">
 //       <div className="relative w-[340px]">
-//         {/* glow */}
-//         <div className="absolute -inset-1 rounded-3xl bg-gradient-to-r from-cyan-500 via-cyan-500 to-cyan-500 blur opacity-50" />
 
-//         <div className="relative bg-[#020617] border border-white/10 rounded-3xl p-6">
+//         {/* 🔥 animated glow background */}
+//         <div className="absolute -inset-10 rounded-[40px] bg-blue-700/20 blur-3xl animate-[pulse_1.2s_ease-in-out_infinite]" />
+//         <div className="absolute -inset-10 rounded-[40px] bg-blue-700/20 blur-3xl animate-[pulse_1.6s_ease-in-out_infinite]" />
+
+//         {/* card */}
+//         <div className="relative bg-black border border-white/10 rounded-3xl p-6">
+
 //           {!success ? (
 //             <>
-//               <h1 className="text-center text-xl font-extrabold mb-5">Нэвтрэх</h1>
+//               <h1 className="text-center text-xl font-extrabold mb-5">
+//                 Нэвтрэх
+//               </h1>
 
 //               <input
 //                 placeholder="Нэвтрэх нэр"
@@ -74,7 +79,6 @@
 //                 className="w-full p-3 rounded-xl bg-[#121726] border border-white/10 focus:border-cyan-400 outline-none"
 //               />
 
-//               {/* 🔴 error */}
 //               {error && (
 //                 <div className="text-red-500 text-xs mt-2 font-semibold">
 //                   {error}
@@ -83,25 +87,25 @@
 
 //               <button
 //                 onClick={login}
-//                 className="w-full py-3 mt-4 rounded-xl bg-cyan-600 font-bold hover:bg-cyan-500 transition"
+//                 disabled={loading}
+//                 className="w-full py-3 mt-4 rounded-xl bg-blue-700 font-bold hover:bg-cyan-500 transition disabled:opacity-60"
 //               >
 //                 {loading ? "..." : "Нэвтрэх"}
 //               </button>
 
 //               <div
 //                 onClick={() => router.push("/signup")}
-//                 className="text-center mt-4 text-xs text-white cursor-pointer"
+//                 className="text-center mt-4 text-xs text-white cursor-pointer hover:text-cyan-300"
 //               >
 //                 Бүртгэл үүсгэх
 //               </div>
 //             </>
 //           ) : (
-//             // 🟢 SUCCESS VIEW
 //             <div className="text-center py-8">
 //               <div className="text-green-400 text-3xl mb-2">✓</div>
-
-//               <div className="font-bold text-lg mb-2">Амжилттай нэвтэрлээ</div>
-
+//               <div className="font-bold text-lg mb-2">
+//                 Амжилттай нэвтэрлээ
+//               </div>
 //               <div className="text-xs text-gray-400">
 //                 Шууд дамжуулалт руу орж байна...
 //               </div>
@@ -112,10 +116,6 @@
 //     </div>
 //   );
 // }
-
-
-
-
 
 "use client";
 
@@ -163,14 +163,12 @@ export default function LoginPage() {
   return (
     <div className="flex items-center justify-center min-h-[calc(80vh-120px)] bg-black text-white">
       <div className="relative w-[340px]">
-
         {/* 🔥 animated glow background */}
         <div className="absolute -inset-10 rounded-[40px] bg-blue-700/20 blur-3xl animate-[pulse_1.2s_ease-in-out_infinite]" />
         <div className="absolute -inset-10 rounded-[40px] bg-blue-700/20 blur-3xl animate-[pulse_1.6s_ease-in-out_infinite]" />
 
         {/* card */}
         <div className="relative bg-black border border-white/10 rounded-3xl p-6">
-
           {!success ? (
             <>
               <h1 className="text-center text-xl font-extrabold mb-5">
@@ -211,20 +209,26 @@ export default function LoginPage() {
               >
                 {loading ? "..." : "Нэвтрэх"}
               </button>
-
-              <div
-                onClick={() => router.push("/signup")}
-                className="text-center mt-4 text-xs text-white cursor-pointer hover:text-cyan-300"
-              >
-                Бүртгэл үүсгэх
+              <div className="w-fill flex items-center justify-between ">
+                {" "}
+                <div
+                  onClick={() => router.push("/signup")}
+                  className="text-center mt-4 text-xs text-white cursor-pointer hover:text-cyan-300"
+                >
+                  Бүртгэл үүсгэх
+                </div>
+                <div
+                  onClick={() => router.push("/forgot-password")}
+                  className="text-right mt-4 text-xs text-gray-400 cursor-pointer hover:text-cyan-300"
+                >
+                  Нууц үг мартсан?
+                </div>
               </div>
             </>
           ) : (
             <div className="text-center py-8">
               <div className="text-green-400 text-3xl mb-2">✓</div>
-              <div className="font-bold text-lg mb-2">
-                Амжилттай нэвтэрлээ
-              </div>
+              <div className="font-bold text-lg mb-2">Амжилттай нэвтэрлээ</div>
               <div className="text-xs text-gray-400">
                 Шууд дамжуулалт руу орж байна...
               </div>
