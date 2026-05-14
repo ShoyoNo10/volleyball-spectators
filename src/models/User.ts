@@ -23,6 +23,8 @@ const UserSchema = new mongoose.Schema(
     email: { type: String, unique: true, sparse: true },
     password: { type: String, required: true },
 
+    proExpires: Date,
+
     emailVerified: { type: Boolean, default: false },
 
     activeDeviceId: String,
