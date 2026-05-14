@@ -22,15 +22,12 @@
 //       );
 //     }
 
-//     // 🔥 string болгож авч байна
-//     const savedOtpRaw = await redis.get(`otp:signup:${email}`);
+//     const savedOtpRaw = await redis.get(
+//       `otp:signup:${email}`
+//     );
 
 //     const savedOtp = String(savedOtpRaw || "").trim();
 
-//     console.log("USER OTP:", otp);
-//     console.log("REDIS OTP:", savedOtp);
-
-//     // 🔥 compare
 //     if (savedOtp !== otp) {
 //       return NextResponse.json(
 //         { error: "OTP буруу эсвэл хугацаа дууссан" },
@@ -38,25 +35,53 @@
 //       );
 //     }
 
-//     await connectDB();
+//     // 🔥 temp signup data
+//     const tempRaw = await redis.get(
+//       `signup:temp:${email}`
+//     );
 
-//     const user = await User.findOne({ email });
-
-//     if (!user) {
+//     if (!tempRaw) {
 //       return NextResponse.json(
-//         { error: "User олдсонгүй" },
-//         { status: 404 }
+//         { error: "Signup session дууссан байна" },
+//         { status: 400 }
 //       );
 //     }
 
-//     user.emailVerified = true;
+//     const temp =
+//       typeof tempRaw === "string"
+//         ? JSON.parse(tempRaw)
+//         : tempRaw;
 
-//     await user.save();
+//     await connectDB();
 
-//     // 🔥 delete otp
+//     // 🔥 final check
+//     const exists = await User.findOne({
+//       email,
+//     });
+
+//     if (exists) {
+//       return NextResponse.json(
+//         { error: "Бүртгэлтэй байна" },
+//         { status: 400 }
+//       );
+//     }
+
+//     // 🔥 CREATE USER HERE
+//     await User.create({
+//       email,
+//       username: email,
+//       password: temp.password,
+//       emailVerified: true,
+//       activeDeviceId: temp.deviceId || "",
+//     });
+
+//     // cleanup
 //     await redis.del(`otp:signup:${email}`);
+//     await redis.del(`signup:temp:${email}`);
 
-//     return NextResponse.json({ ok: true });
+//     return NextResponse.json({
+//       ok: true,
+//     });
 
 //   } catch (err) {
 //     console.log("VERIFY OTP ERROR:", err);
@@ -67,7 +92,6 @@
 //     );
 //   }
 // }
-
 
 
 
@@ -108,7 +132,7 @@ export async function POST(req: Request) {
       );
     }
 
-    // 🔥 temp signup data
+    // 🔥 TEMP SIGNUP DATA
     const tempRaw = await redis.get(
       `signup:temp:${email}`
     );
@@ -127,9 +151,12 @@ export async function POST(req: Request) {
 
     await connectDB();
 
-    // 🔥 final check
+    // 🔥 FINAL CHECK
     const exists = await User.findOne({
-      email,
+      $or: [
+        { email },
+        { username: temp.username },
+      ],
     });
 
     if (exists) {
@@ -139,25 +166,40 @@ export async function POST(req: Request) {
       );
     }
 
-    // 🔥 CREATE USER HERE
+    // 🔥 CREATE USER
     await User.create({
-      email,
-      username: email,
+      username: temp.username,
+      email: temp.email,
       password: temp.password,
+
       emailVerified: true,
-      activeDeviceId: temp.deviceId || "",
+
+      activeDeviceId:
+        temp.deviceId || "",
+
+      pro: false,
+
+      proExpires: null,
     });
 
-    // cleanup
-    await redis.del(`otp:signup:${email}`);
-    await redis.del(`signup:temp:${email}`);
+    // 🔥 CLEANUP
+    await redis.del(
+      `otp:signup:${email}`
+    );
+
+    await redis.del(
+      `signup:temp:${email}`
+    );
 
     return NextResponse.json({
       ok: true,
     });
 
   } catch (err) {
-    console.log("VERIFY OTP ERROR:", err);
+    console.log(
+      "VERIFY OTP ERROR:",
+      err
+    );
 
     return NextResponse.json(
       { error: "server" },
