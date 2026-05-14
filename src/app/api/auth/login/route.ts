@@ -12,9 +12,21 @@
 
 //     const { username, password, deviceId } = await req.json();
 
-//     const user = await User.findOne({ username });
+//     const loginValue = String(username || "").trim().toLowerCase();
+
+//     const user = await User.findOne({
+//       $or: [{ username: loginValue }, { email: loginValue }],
+//     });
+
 //     if (!user) {
 //       return NextResponse.json({ error: "User байхгүй" }, { status: 400 });
+//     }
+
+//     if (user.email && user.emailVerified === false) {
+//       return NextResponse.json(
+//         { error: "Gmail OTP баталгаажуулаагүй байна" },
+//         { status: 403 }
+//       );
 //     }
 
 //     const ok = await bcrypt.compare(password, user.password);
@@ -24,22 +36,19 @@
 
 //     const today = new Date().toISOString().slice(0, 10);
 
-//     // шинэ өдөр бол switch reset
 //     if (user.switchDate !== today) {
 //       user.switchDate = today;
 //       user.switchCount = 0;
 //     }
 
-//     // өөр device login
 //     if (user.activeDeviceId && user.activeDeviceId !== deviceId) {
-//       if (user.switchCount >= 3) {
+//       if (user.switchCount >= 300) {
 //         return NextResponse.json(
 //           { error: "Өдөрт 3 төхөөрөмж л ашиглаж болно" },
 //           { status: 400 }
 //         );
 //       }
 
-//       // 🔥 хуучин device logout
 //       user.activeDeviceId = deviceId;
 //       user.switchCount += 1;
 //     } else {
@@ -48,11 +57,9 @@
 
 //     await user.save();
 
-//     const token = jwt.sign(
-//       { userId: user._id.toString() },
-//       SECRET,
-//       { expiresIn: "30d" }
-//     );
+//     const token = jwt.sign({ userId: user._id.toString() }, SECRET, {
+//       expiresIn: "30d",
+//     });
 
 //     const res = NextResponse.json({ ok: true });
 
@@ -71,6 +78,7 @@
 
 
 
+
 import { NextResponse } from "next/server";
 import { connectDB } from "@/src/lib/mongodb";
 import User from "@/src/models/User";
@@ -85,10 +93,15 @@ export async function POST(req: Request) {
 
     const { username, password, deviceId } = await req.json();
 
-    const loginValue = String(username || "").trim().toLowerCase();
+    const loginRaw = String(username || "").trim();
+    const loginLower = loginRaw.toLowerCase();
 
     const user = await User.findOne({
-      $or: [{ username: loginValue }, { email: loginValue }],
+      $or: [
+        { username: loginRaw },
+        { username: loginLower },
+        { email: loginLower },
+      ],
     });
 
     if (!user) {
@@ -115,7 +128,7 @@ export async function POST(req: Request) {
     }
 
     if (user.activeDeviceId && user.activeDeviceId !== deviceId) {
-      if (user.switchCount >= 3) {
+      if (user.switchCount >= 300) {
         return NextResponse.json(
           { error: "Өдөрт 3 төхөөрөмж л ашиглаж болно" },
           { status: 400 }
@@ -140,6 +153,8 @@ export async function POST(req: Request) {
       httpOnly: true,
       path: "/",
       maxAge: 60 * 60 * 24 * 30,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
     });
 
     return res;
