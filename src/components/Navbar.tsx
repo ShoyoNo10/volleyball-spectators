@@ -80,8 +80,6 @@
 //     router.replace("/login");
 //   };
 
-  
-
 //   return (
 //     <nav className="bg-vnl text-white px-4 py-3">
 //       <div className="flex justify-between items-center gap-2">
@@ -289,26 +287,13 @@
 //   );
 // }
 
-
-
-
 "use client";
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import {
-  Gem,
-  User2,
-  Globe,
-  Phone,
-  LogOut,
-  X,
-} from "lucide-react";
+import { Gem, User2, Globe, Phone, LogOut, X } from "lucide-react";
 
-import {
-  useRouter,
-  usePathname,
-} from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 
 import { getDeviceId } from "@/src/lib/device";
 
@@ -329,68 +314,49 @@ type MeResponse = {
 };
 
 export default function Navbar() {
-  const [open, setOpen] =
-    useState(false);
+  const [open, setOpen] = useState(false);
 
-  const [showProfile, setShowProfile] =
-    useState(false);
+  const [showProfile, setShowProfile] = useState(false);
 
-  const [gmail, setGmail] =
-    useState("");
+  const [gmail, setGmail] = useState("");
 
-  const [otp, setOtp] =
-    useState("");
+  const [otp, setOtp] = useState("");
 
-  const [otpSent, setOtpSent] =
-    useState(false);
+  const [otpSent, setOtpSent] = useState(false);
 
-  const [profileError, setProfileError] =
-    useState("");
+  const [profileError, setProfileError] = useState("");
 
-  const [loadingOtp, setLoadingOtp] =
-    useState(false);
+  const [loadingOtp, setLoadingOtp] = useState(false);
 
-  const [me, setMe] =
-    useState<MeResponse>({
-      user: null,
-      isPro: false,
-    });
+  const [me, setMe] = useState<MeResponse>({
+    user: null,
+    isPro: false,
+  });
 
-  const [loadingMe, setLoadingMe] =
-    useState(true);
+  const [loadingMe, setLoadingMe] = useState(true);
 
   const router = useRouter();
 
   const pathname = usePathname();
 
-  const redirectedRef =
-    useRef(false);
+  const redirectedRef = useRef(false);
 
   const fetchMe = async () => {
     try {
-      const deviceId =
-        getDeviceId();
+      const deviceId = getDeviceId();
 
-      const res = await fetch(
-        "/api/auth/me",
-        {
-          cache: "no-store",
-          headers: {
-            "cache-control":
-              "no-cache",
+      const res = await fetch("/api/auth/me", {
+        cache: "no-store",
+        headers: {
+          "cache-control": "no-cache",
 
-            "x-device-id":
-              deviceId,
-          },
-        }
-      );
+          "x-device-id": deviceId,
+        },
+      });
 
-      const data: MeResponse =
-        await res.json();
+      const data: MeResponse = await res.json();
 
-      const onAuthPage =
-        pathname === "/login" ||
-        pathname === "/signup";
+      const onAuthPage = pathname === "/login" || pathname === "/signup";
 
       if (data.forceLogout) {
         setMe({
@@ -398,10 +364,7 @@ export default function Navbar() {
           isPro: false,
         });
 
-        if (
-          !onAuthPage &&
-          !redirectedRef.current
-        ) {
+        if (!onAuthPage && !redirectedRef.current) {
           redirectedRef.current = true;
 
           router.replace("/login");
@@ -413,13 +376,11 @@ export default function Navbar() {
       redirectedRef.current = false;
 
       setMe(data);
-
     } catch {
       setMe({
         user: null,
         isPro: false,
       });
-
     } finally {
       setLoadingMe(false);
     }
@@ -428,49 +389,29 @@ export default function Navbar() {
   useEffect(() => {
     fetchMe();
 
-    const onFocus = () =>
-      fetchMe();
+    const onFocus = () => fetchMe();
 
     const onVisible = () => {
-      if (
-        document.visibilityState ===
-        "visible"
-      ) {
+      if (document.visibilityState === "visible") {
         fetchMe();
       }
     };
 
-    window.addEventListener(
-      "focus",
-      onFocus
-    );
+    window.addEventListener("focus", onFocus);
 
-    document.addEventListener(
-      "visibilitychange",
-      onVisible
-    );
+    document.addEventListener("visibilitychange", onVisible);
 
     return () => {
-      window.removeEventListener(
-        "focus",
-        onFocus
-      );
+      window.removeEventListener("focus", onFocus);
 
-      document.removeEventListener(
-        "visibilitychange",
-        onVisible
-      );
+      document.removeEventListener("visibilitychange", onVisible);
     };
-
   }, [pathname]);
 
   const logout = async () => {
-    await fetch(
-      "/api/auth/logout",
-      {
-        method: "POST",
-      }
-    );
+    await fetch("/api/auth/logout", {
+      method: "POST",
+    });
 
     setMe({
       user: null,
@@ -480,29 +421,21 @@ export default function Navbar() {
     router.replace("/login");
   };
 
-  const proDaysLeft =
-    me.proExpires
-      ? Math.max(
-          0,
+  const proDaysLeft = me.proExpires
+    ? Math.max(
+        0,
 
-          Math.ceil(
-            (new Date(
-              me.proExpires
-            ).getTime() -
-              Date.now()) /
-              (1000 *
-                60 *
-                60 *
-                24)
-          )
-        )
-      : 0;
+        Math.ceil(
+          (new Date(me.proExpires).getTime() - Date.now()) /
+            (1000 * 60 * 60 * 24),
+        ),
+      )
+    : 0;
 
   return (
     <>
       <nav className="bg-vnl text-white px-4 py-3">
         <div className="flex justify-between items-center gap-2">
-
           <Link href="/news">
             <Image
               src="/volleylogo.png"
@@ -514,14 +447,11 @@ export default function Navbar() {
           </Link>
 
           <div className="flex items-center gap-2 ml-auto">
-
             {loadingMe ? (
               <div className="w-20 h-9 rounded-full bg-white/10 animate-pulse" />
             ) : me.user ? (
               <button
-                onClick={() =>
-                  setShowProfile(true)
-                }
+                onClick={() => setShowProfile(true)}
                 className="flex items-center gap-2 px-3 py-2 rounded-full bg-white/10 border border-white/10 max-w-40 hover:bg-white/15 transition"
               >
                 <User2 className="w-4 h-4 opacity-80 shrink-0" />
@@ -554,17 +484,13 @@ drop-shadow(0 0 22px rgba(168,85,247,0.8))
 
             <button
               className="md:hidden text-2xl"
-              onClick={() =>
-                setOpen(!open)
-              }
+              onClick={() => setOpen(!open)}
             >
               ☰
             </button>
 
             <div className="hidden md:flex items-center gap-3 ml-4">
-
               <div className="flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-2 py-1">
-
                 <Link
                   href="/ranking"
                   className="group flex items-center gap-2 px-3 py-2 rounded-full text-sm font-semibold text-white/90 hover:text-white hover:bg-white/10 transition"
@@ -583,7 +509,6 @@ drop-shadow(0 0 22px rgba(168,85,247,0.8))
               </div>
 
               <div className="flex items-center gap-2 pl-2">
-
                 {!me.user ? (
                   <>
                     <Link
@@ -622,14 +547,23 @@ ${open ? "max-h-[500px] opacity-100 mt-3" : "max-h-0 opacity-0"}
 `}
         >
           <div className="flex flex-col">
-
             <div className="flex flex-col space-y-2">
+              {me.user && (
+                <button
+                  onClick={() => setShowProfile(true)}
+                  className="flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-2"
+                >
+                  <User2 className="w-4 h-4 opacity-80 group-hover:opacity-100" />
+                  <span className="relative">
+                    Profile
+                    <span className="absolute -bottom-1 left-0 h-[2px] w-0 bg-white/70 group-hover:w-full transition-all" />
+                  </span>
+                </button>
+              )}
 
               <Link
                 href="/ranking"
-                onClick={() =>
-                  setOpen(false)
-                }
+                onClick={() => setOpen(false)}
                 className="flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-2"
               >
                 <Globe size={18} />
@@ -638,9 +572,7 @@ ${open ? "max-h-[500px] opacity-100 mt-3" : "max-h-0 opacity-0"}
 
               <Link
                 href="/contact"
-                onClick={() =>
-                  setOpen(false)
-                }
+                onClick={() => setOpen(false)}
                 className="flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-2"
               >
                 <Phone size={18} />
@@ -652,12 +584,9 @@ ${open ? "max-h-[500px] opacity-100 mt-3" : "max-h-0 opacity-0"}
 
             {!me.user ? (
               <div className="flex flex-col space-y-2">
-
                 <Link
                   href="/login"
-                  onClick={() =>
-                    setOpen(false)
-                  }
+                  onClick={() => setOpen(false)}
                   className="text-center py-2 rounded-md border border-white/20"
                 >
                   Нэвтрэх
@@ -665,9 +594,7 @@ ${open ? "max-h-[500px] opacity-100 mt-3" : "max-h-0 opacity-0"}
 
                 <Link
                   href="/signup"
-                  onClick={() =>
-                    setOpen(false)
-                  }
+                  onClick={() => setOpen(false)}
                   className="text-center py-2 rounded-md bg-white text-black font-bold"
                 >
                   Бүртгүүлэх
@@ -686,215 +613,164 @@ ${open ? "max-h-[500px] opacity-100 mt-3" : "max-h-0 opacity-0"}
       </nav>
 
       {/* PROFILE MODAL */}
-      {showProfile && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+{/* PROFILE MODAL */}
+{showProfile && (
+  <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div
+      className="absolute inset-0 bg-black/80 backdrop-blur-md"
+      onClick={() => setShowProfile(false)}
+    />
 
-          <div
-            className="absolute inset-0 bg-black/70"
-            onClick={() =>
-              setShowProfile(false)
-            }
-          />
+    <div className="relative w-full max-w-[390px] overflow-hidden rounded-[32px] border border-white/10 bg-[#070b18] text-white shadow-[0_0_60px_rgba(124,58,237,0.35)]">
+      <div className="absolute -top-24 -left-24 h-56 w-56 rounded-full bg-purple-600/30 blur-3xl" />
+      <div className="absolute -bottom-24 -right-24 h-56 w-56 rounded-full bg-cyan-500/20 blur-3xl" />
 
-          <div className="relative w-full max-w-[360px] rounded-3xl border border-white/10 bg-[#0c1020] p-6 text-white">
+      <div className="relative p-6">
+        <button
+          onClick={() => setShowProfile(false)}
+          className="absolute right-4 top-4 rounded-full border border-white/10 bg-white/5 p-2 hover:bg-white/10 transition"
+        >
+          <X className="h-4 w-4" />
+        </button>
 
-            <button
-              onClick={() =>
-                setShowProfile(false)
-              }
-              className="absolute top-4 right-4"
-            >
-              <X className="w-5 h-5" />
-            </button>
+        <div className="mb-5 flex items-center gap-3">
+          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white/10 border border-white/10">
+            <User2 className="h-7 w-7 text-purple-200" />
+          </div>
 
-            <div className="text-xl font-black mb-5">
-              Profile
+          <div className="min-w-0">
+            <div className="text-xs text-white/50">Profile</div>
+            <div className="truncate text-xl font-black">{me.user}</div>
+          </div>
+        </div>
+
+        <div className="rounded-3xl border border-white/10 bg-white/[0.04] p-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <div className="text-xs text-white/50">Pro эрх</div>
+              <div className="mt-1 text-lg font-black text-purple-200">
+                {me.isPro ? `${proDaysLeft} хоног үлдсэн` : "Идэвхгүй"}
+              </div>
             </div>
 
-            <div className="space-y-4">
-
-              <div>
-                <div className="text-xs text-gray-400">
-                  Нэвтрэх нэр
-                </div>
-
-                <div className="font-bold">
-                  {me.user}
-                </div>
-              </div>
-
-              <div>
-                <div className="text-xs text-gray-400">
-                  Pro эрх
-                </div>
-
-                <div className="font-bold text-purple-300">
-                  {me.isPro
-                    ? `${proDaysLeft} хоног үлдсэн`
-                    : "Идэвхгүй"}
-                </div>
-              </div>
-
-              {me.hasEmail ? (
-                <div>
-                  <div className="text-xs text-gray-400">
-                    И-мэйл хаяг
-                  </div>
-
-                  <div className="font-bold break-all">
-                    {me.email}
-                  </div>
-                </div>
-              ) : (
-                <div className="border-t border-white/10 pt-4">
-
-                  <div className="font-bold mb-3">
-                    Gmail холбох
-                  </div>
-
-                  {!otpSent ? (
-                    <>
-                      <input
-                        placeholder="Gmail"
-                        value={gmail}
-                        onChange={(e) =>
-                          setGmail(
-                            e.target.value
-                          )
-                        }
-                        className="w-full p-3 rounded-xl bg-[#121726] border border-white/10 outline-none"
-                      />
-
-                      <button
-                        onClick={async () => {
-                          setProfileError("");
-
-                          setLoadingOtp(
-                            true
-                          );
-
-                          try {
-                            const res =
-                              await fetch(
-                                "/api/auth/link-gmail",
-                                {
-                                  method:
-                                    "POST",
-
-                                  headers:
-                                    {
-                                      "Content-Type":
-                                        "application/json",
-                                    },
-
-                                  body: JSON.stringify(
-                                    {
-                                      gmail,
-                                    }
-                                  ),
-                                }
-                              );
-
-                            const data =
-                              await res.json();
-
-                            if (
-                              !res.ok
-                            ) {
-                              setProfileError(
-                                data.error
-                              );
-
-                              return;
-                            }
-
-                            setOtpSent(
-                              true
-                            );
-
-                          } finally {
-                            setLoadingOtp(
-                              false
-                            );
-                          }
-                        }}
-                        className="w-full py-3 mt-3 rounded-xl bg-purple-600 font-bold"
-                      >
-                        {loadingOtp
-                          ? "..."
-                          : "Код авах"}
-                      </button>
-                    </>
-                  ) : (
-                    <>
-                      <input
-                        placeholder="OTP код"
-                        value={otp}
-                        onChange={(e) =>
-                          setOtp(
-                            e.target.value
-                          )
-                        }
-                        className="w-full p-3 rounded-xl bg-[#121726] border border-white/10 outline-none text-center tracking-[6px]"
-                      />
-
-                      <button
-                        onClick={async () => {
-                          const res =
-                            await fetch(
-                              "/api/auth/verify-link-gmail",
-                              {
-                                method:
-                                  "POST",
-
-                                headers:
-                                  {
-                                    "Content-Type":
-                                      "application/json",
-                                  },
-
-                                body: JSON.stringify(
-                                  {
-                                    gmail,
-                                    otp,
-                                  }
-                                ),
-                              }
-                            );
-
-                          const data =
-                            await res.json();
-
-                          if (
-                            !res.ok
-                          ) {
-                            setProfileError(
-                              data.error
-                            );
-
-                            return;
-                          }
-
-                          window.location.reload();
-                        }}
-                        className="w-full py-3 mt-3 rounded-xl bg-green-600 font-bold"
-                      >
-                        Баталгаажуулах
-                      </button>
-                    </>
-                  )}
-
-                  {profileError && (
-                    <div className="text-red-400 text-xs mt-2">
-                      {profileError}
-                    </div>
-                  )}
-                </div>
-              )}
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-purple-500/15 border border-purple-300/20">
+              <Gem className="h-6 w-6 text-purple-200 drop-shadow-[0_0_12px_rgba(216,180,254,0.9)]" />
             </div>
           </div>
         </div>
-      )}
+
+        <div className="mt-3 rounded-3xl border border-white/10 bg-white/[0.04] p-4">
+          <div className="text-xs text-white/50">И-мэйл хаяг</div>
+
+          {me.hasEmail ? (
+            <div className="mt-1 break-all font-bold text-white">
+              {me.email}
+            </div>
+          ) : (
+            <div className="mt-3">
+              <div className="mb-3 rounded-2xl border border-yellow-400/20 bg-yellow-400/10 p-3 text-xs text-yellow-100">
+                Gmail холбоогүй байна. Нууц үг сэргээх боломжтой болгохын тулд Gmail холбож баталгаажуулна уу.
+              </div>
+
+              {!otpSent ? (
+                <>
+                  <input
+                    placeholder="Gmail"
+                    value={gmail}
+                    onChange={(e) => {
+                      setGmail(e.target.value);
+                      setProfileError("");
+                    }}
+                    className="w-full rounded-2xl border border-white/10 bg-[#121726] p-3 outline-none focus:border-purple-300"
+                  />
+
+                  <button
+                    onClick={async () => {
+                      setProfileError("");
+                      setLoadingOtp(true);
+
+                      try {
+                        const res = await fetch("/api/auth/link-gmail", {
+                          method: "POST",
+                          headers: { "Content-Type": "application/json" },
+                          body: JSON.stringify({ gmail }),
+                        });
+
+                        const data = await res.json();
+
+                        if (!res.ok) {
+                          setProfileError(data.error || "Алдаа гарлаа");
+                          return;
+                        }
+
+                        setOtpSent(true);
+                      } finally {
+                        setLoadingOtp(false);
+                      }
+                    }}
+                    className="mt-3 w-full rounded-2xl bg-purple-600 py-3 font-black hover:bg-purple-500 transition disabled:opacity-60"
+                    disabled={loadingOtp}
+                  >
+                    {loadingOtp ? "..." : "Код авах"}
+                  </button>
+                </>
+              ) : (
+                <>
+                  <input
+                    placeholder="OTP код"
+                    value={otp}
+                    onChange={(e) => {
+                      setOtp(e.target.value);
+                      setProfileError("");
+                    }}
+                    className="w-full rounded-2xl border border-white/10 bg-[#121726] p-3 text-center tracking-[6px] outline-none focus:border-green-300"
+                  />
+
+                  <button
+                    onClick={async () => {
+                      setProfileError("");
+
+                      const res = await fetch("/api/auth/verify-link-gmail", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ gmail, otp }),
+                      });
+
+                      const data = await res.json();
+
+                      if (!res.ok) {
+                        setProfileError(data.error || "Алдаа гарлаа");
+                        return;
+                      }
+
+                      window.location.reload();
+                    }}
+                    className="mt-3 w-full rounded-2xl bg-green-600 py-3 font-black hover:bg-green-500 transition"
+                  >
+                    Баталгаажуулах
+                  </button>
+                </>
+              )}
+
+              {profileError && (
+                <div className="mt-3 rounded-2xl border border-red-400/20 bg-red-500/10 p-3 text-xs font-semibold text-red-300">
+                  {profileError}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+
+        <button
+          onClick={() => setShowProfile(false)}
+          className="mt-4 w-full rounded-2xl border border-white/10 bg-white/5 py-3 text-sm font-bold hover:bg-white/10 transition"
+        >
+          Хаах
+        </button>
+      </div>
+    </div>
+  </div>
+)}
     </>
   );
 }
