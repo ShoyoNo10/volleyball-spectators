@@ -649,7 +649,7 @@ ${open ? "max-h-[500px] opacity-100 mt-3" : "max-h-0 opacity-0"}
             <div>
               <div className="text-xs text-white/50">Pro эрх</div>
               <div className="mt-1 text-lg font-black text-purple-200">
-                {me.isPro ? `${proDaysLeft} хоног үлдсэн` : "Идэвхгүй"}
+                {me.isPro ? `${proDaysLeft} хоног үлдсэн` : "Идэвхигүй"}
               </div>
             </div>
 
