@@ -88,7 +88,7 @@ export default function ForgotPasswordPage() {
               {step === "email" ? (
                 <>
                   <input
-                    placeholder="Gmail"
+                    placeholder="И-мэйл"
                     value={email}
                     onChange={(e) => {
                       setEmail(e.target.value);
@@ -108,7 +108,7 @@ export default function ForgotPasswordPage() {
                     disabled={loading}
                     className="w-full py-3 mt-4 rounded-xl bg-blue-700 font-bold hover:bg-cyan-500 transition disabled:opacity-60"
                   >
-                    {loading ? "..." : "OTP авах"}
+                    {loading ? "..." : "Код авах"}
                   </button>
                 </>
               ) : (

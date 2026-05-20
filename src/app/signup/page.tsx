@@ -291,7 +291,7 @@ export default function SignupPage() {
                   >
                     {loading
                       ? "..."
-                      : "Код авах"}
+                      : "Бүртгүүлэх"}
                   </button>
                 </>
               ) : (
