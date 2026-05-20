@@ -11,6 +11,7 @@ interface Player {
   number: number;
   name: string;
   position: string;
+    isVisible?: boolean;
 }
 
 interface BestResult {
@@ -98,11 +99,13 @@ export default function TeamPage() {
 
         const data: unknown = await res.json();
 
-        if (Array.isArray(data)) {
-          setPlayers(data as Player[]);
-        } else {
-          setPlayers([]);
-        }
+if (Array.isArray(data)) {
+  setPlayers(
+    (data as Player[]).filter((p) => p.isVisible !== false)
+  );
+} else {
+  setPlayers([]);
+}
       } catch {
         setPlayers([]);
       } finally {

@@ -1,9 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { Heart } from "lucide-react";
-import Image from "next/image";
 
 /* ================= TYPES ================= */
 
@@ -145,14 +144,20 @@ export default function PlayerPage() {
           return;
         }
 
-        const data: unknown = await res.json();
-        setPlayer(data as Player);
+const data: unknown = await res.json();
 
-        const p = data as Player;
-        const deviceId = getDeviceId();
+if (!data) {
+  setPlayer(null);
+  return;
+}
 
-        setLikeCount(p.likes ?? 0);
-        setLiked((p.likedBy ?? []).includes(deviceId));
+const p = data as Player;
+setPlayer(p);
+
+const deviceId = getDeviceId();
+
+setLikeCount(p.likes ?? 0);
+setLiked((p.likedBy ?? []).includes(deviceId));
       } catch (err) {
         console.error("LOAD PLAYER ERROR:", err);
         setPlayer(null);
