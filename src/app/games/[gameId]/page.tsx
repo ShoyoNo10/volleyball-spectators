@@ -61,7 +61,13 @@ function topScorers(players: Player[], take = 2) {
 
 type ScoreVariant = "win" | "lose" | "tie";
 
-function ScorePill({ value, variant }: { value: number; variant: ScoreVariant }) {
+function ScorePill({
+  value,
+  variant,
+}: {
+  value: number;
+  variant: ScoreVariant;
+}) {
   const cls =
     variant === "win"
       ? "text-red-500"
@@ -158,9 +164,6 @@ function total(p: Player) {
   return p.attack + p.block + p.serve + (p.defense ?? 0) + (p.set ?? 0);
 }
 
-// function total(p: Player) {
-//   return p.attack + p.block + p.serve + (p.error ?? 0);
-// }
 /* ================= PAGE ================= */
 
 export default function GamePage() {
@@ -171,7 +174,18 @@ export default function GamePage() {
 
   const [activeTeam, setActiveTeam] = useState<"A" | "B">("A");
 
-  const [activeTab, setActiveTab] = useState<"general" | "players">("general");
+  // const [activeTab, setActiveTab] = useState<"general" | "players">("general");
+  const [activeTab, setActiveTab] = useState<"general" | "players" | "photos">(
+    "general",
+  );
+
+  const [photos, setPhotos] = useState<{ _id: string; imageUrl: string }[]>([]);
+
+  useEffect(() => {
+    fetch(`/api/game-photos?gameId=${gameId}`)
+      .then((r) => r.json())
+      .then(setPhotos);
+  }, [gameId]);
 
   // 🔹 Fetch STATS (existing API)
   useEffect(() => {
@@ -378,7 +392,8 @@ export default function GamePage() {
 
         {/* TOP TABS */}
         <div className="mt-3 flex bg-[#121726] rounded-xl p-1">
-          {["general", "players"].map((t) => (
+          {/* {["general", "players"].map((t) => ( */}
+          {["general", "players", "photos"].map((t) => (
             <button
               key={t}
               onClick={() => setActiveTab(t as "general" | "players")}
@@ -391,7 +406,12 @@ export default function GamePage() {
                   }
                 `}
             >
-              {t === "general" ? "ЕРӨНХИЙ" : "ТОГЛОГЧИД"}
+              {/* {t === "general" ? "ЕРӨНХИЙ" : "ТОГЛОГЧИД"} */}
+              {t === "general"
+                ? "ЕРӨНХИЙ"
+                : t === "players"
+                  ? "ТОГЛОГЧИД"
+                  : "ЗУРАГ"}
             </button>
           ))}
         </div>
@@ -680,6 +700,33 @@ export default function GamePage() {
               ))}
           </div>
         )}
+
+        {/* PHOTOS */}
+{activeTab === "photos" && (
+  <div className="space-y-3 mb-15">
+    {photos.length === 0 ? (
+      <div className="rounded-xl bg-[#121726] border border-white/10 p-6 text-center text-gray-400 text-sm">
+        Зураг байхгүй байна
+      </div>
+    ) : (
+      photos.map((photo) => (
+        <div
+          key={photo._id}
+          className="overflow-hidden rounded-2xl border border-white/10 bg-[#121726]"
+        >
+          <div className="relative w-full h-[220px] bg-black">
+            <Image
+              src={photo.imageUrl}
+              alt="game photo"
+              fill
+              className="object-cover"
+            />
+          </div>
+        </div>
+      ))
+    )}
+  </div>
+)}
       </div>
     </div>
   );

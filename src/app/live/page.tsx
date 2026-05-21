@@ -168,7 +168,7 @@ export default function LivePage() {
 
   return (
     <div className="min-h-screen bg-linear-to-b from-[#020617] via-[#020617] to-black flex flex-col items-center justify-start p-4 pt-8 mb-15">
-      <div className="w-full max-w-md">
+      <div className="w-full max-w-md ">
         {!isPro && !loadingAccess && (
           <div className="mb-6">
             <div

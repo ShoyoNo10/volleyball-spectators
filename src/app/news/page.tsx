@@ -118,7 +118,7 @@ export default function NewsPage() {
 
   return (
     <>
-      <div className="bg-black min-h-screen p-3 sm:p-4 md:p-8 pb-16">
+      <div className="bg-black min-h-screen p-3 sm:p-4 md:pb-16 md:p-8 pb-16">
         {/* ✅ DESKTOP ONLY — countdown тусдаа, дээрээ голд */}
         <div className="hidden lg:flex justify-center mb-6">
           <div className="w-full max-w-[420px]">
