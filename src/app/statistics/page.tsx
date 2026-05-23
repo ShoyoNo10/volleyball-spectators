@@ -125,7 +125,7 @@
 //                   <button
 //                     key={g}
 //                     onClick={() => setGender(g)}
-//                     className={`flex-1 py-2 rounded-full text-[10px] font-bold transition-all px-2 
+//                     className={`flex-1 py-2 rounded-full text-[10px] font-bold transition-all px-2
 //                       lg:py-3 lg:text-sm lg:px-4 ${
 //                         active
 //                           ? "text-white bg-gradient-to-r from-[#1e2a4a] via-[#2b3f74] to-[#3b4f9a] border border-white/20 shadow-[0_0_18px_rgba(80,120,255,0.25)]"
@@ -221,9 +221,6 @@
 //   );
 // }
 
-
-
-
 "use client";
 
 import Image from "next/image";
@@ -232,13 +229,7 @@ import { useEffect, useMemo, useState } from "react";
 
 type Gender = "men" | "women";
 
-type CategoryKey =
-  | "points"
-  | "block"
-  | "serve"
-  | "set"
-  | "defense"
-  | "receive";
+type CategoryKey = "points" | "block" | "serve" | "set" | "defense" | "receive";
 
 type Team = {
   _id: string;
@@ -311,13 +302,10 @@ export default function StatisticsPage() {
 
   const [loading, setLoading] = useState(false);
 
-  const current = useMemo(
-    () => CATEGORIES.find((c) => c.key === cat)!,
-    [cat]
-  );
+  const current = useMemo(() => CATEGORIES.find((c) => c.key === cat)!, [cat]);
 
   const cols =
-    "grid grid-cols-[0.5fr_3fr_1fr_1fr] lg:grid-cols-[0.7fr_4.5fr_1.4fr_1.4fr]";
+    "grid grid-cols-[0.3fr_3.1fr_1fr_0.5fr] lg:grid-cols-[0.7fr_4.5fr_1.4fr_1.4fr]";
 
   useEffect(() => {
     const load = async () => {
@@ -347,18 +335,14 @@ export default function StatisticsPage() {
   const genericFiltered = useMemo(() => {
     const mapped: GenericStat[] = players
       .map((p) => {
-        const team =
-          teams.find((t) => t._id === p.teamId) || p.team;
+        const team = teams.find((t) => t._id === p.teamId) || p.team;
 
-        const playerGender: Gender =
-          team?.gender === "women" ? "women" : "men";
+        const playerGender: Gender = team?.gender === "women" ? "women" : "men";
 
         const field = SCORE_FIELD[cat];
 
         const score =
-          Number(
-            (p.stats as Record<string, number | undefined>)?.[field]
-          ) || 0;
+          Number((p.stats as Record<string, number | undefined>)?.[field]) || 0;
 
         return {
           _id: p._id,
@@ -441,9 +425,7 @@ export default function StatisticsPage() {
                 onClick={() => setCat(c.key)}
                 className={`py-2 rounded-xl text-xs font-bold border border-white/10
                 lg:py-3 lg:text-sm lg:rounded-2xl ${
-                  cat === c.key
-                    ? "bg-white text-black"
-                    : "bg-gray-900"
+                  cat === c.key ? "bg-white text-black" : "bg-gray-900"
                 }`}
               >
                 {c.label}
@@ -471,9 +453,7 @@ export default function StatisticsPage() {
             </div>
 
             {genericFiltered.length === 0 ? (
-              <div className="p-6 text-center text-gray-400">
-                Мэдээлэл алга
-              </div>
+              <div className="p-6 text-center text-gray-400">Мэдээлэл алга</div>
             ) : (
               genericFiltered.map((p, i) => (
                 <div
@@ -496,18 +476,14 @@ export default function StatisticsPage() {
                       />
                     </div>
 
-                    <div className="truncate font-semibold">
-                      {p.playerName}
-                    </div>
+                    <div className="truncate font-semibold">{p.playerName}</div>
                   </div>
 
                   <span className="font-bold text-cyan-400 tabular-nums">
                     {p.teamCode}
                   </span>
 
-                  <span className="font-extrabold tabular-nums">
-                    {p.score}
-                  </span>
+                  <span className="font-extrabold tabular-nums flex justify-end">{p.score}</span>
                 </div>
               ))
             )}

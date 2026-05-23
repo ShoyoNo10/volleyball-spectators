@@ -143,7 +143,7 @@ export default function AdminGamePhotosPage() {
             <select
               value={selectedGameId}
               onChange={(e) => setSelectedGameId(e.target.value)}
-              className="w-full rounded-xl border px-4 py-3 text-sm outline-none focus:border-blue-500"
+              className="w-full rounded-xl text-black border px-4 py-3 text-sm outline-none focus:border-blue-500"
             >
               {games.map((game) => (
                 <option key={game._id} value={game._id}>
@@ -182,7 +182,7 @@ export default function AdminGamePhotosPage() {
       <div className="mt-8">
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-xl font-black">Оруулсан зургууд</h2>
-          <span className="rounded-full bg-gray-100 px-3 py-1 text-sm font-bold">
+          <span className="rounded-full bg-gray-100 px-3 py-1 text-sm font-bold text-black">
             {photos.length} зураг
           </span>
         </div>

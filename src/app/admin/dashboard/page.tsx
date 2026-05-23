@@ -55,7 +55,7 @@ export default function Dashboard() {
         >
           Manage Live Link
         </Link>
-                <Link
+        <Link
           href="/admin/competitions"
           className="bg-white p-6 rounded-xl shadow hover:scale-105 transition"
         >
@@ -79,6 +79,12 @@ export default function Dashboard() {
           className="bg-yellow-300 p-6 rounded-xl shadow hover:scale-105 transition"
         >
           Manage schedule stats
+        </Link>
+        <Link
+          href="/admin/game-photos"
+          className="bg-yellow-300 p-6 rounded-xl shadow hover:scale-105 transition"
+        >
+          Manage schedule photos
         </Link>
         <Link
           href="/admin/standings"
