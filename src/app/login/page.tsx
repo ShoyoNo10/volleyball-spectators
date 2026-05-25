@@ -44,14 +44,12 @@
 //   return (
 //     <div className="flex items-center justify-center min-h-[calc(80vh-120px)] bg-black text-white">
 //       <div className="relative w-[340px]">
-
 //         {/* 🔥 animated glow background */}
 //         <div className="absolute -inset-10 rounded-[40px] bg-blue-700/20 blur-3xl animate-[pulse_1.2s_ease-in-out_infinite]" />
 //         <div className="absolute -inset-10 rounded-[40px] bg-blue-700/20 blur-3xl animate-[pulse_1.6s_ease-in-out_infinite]" />
 
 //         {/* card */}
 //         <div className="relative bg-black border border-white/10 rounded-3xl p-6">
-
 //           {!success ? (
 //             <>
 //               <h1 className="text-center text-xl font-extrabold mb-5">
@@ -92,20 +90,26 @@
 //               >
 //                 {loading ? "..." : "Нэвтрэх"}
 //               </button>
-
-//               <div
-//                 onClick={() => router.push("/signup")}
-//                 className="text-center mt-4 text-xs text-white cursor-pointer hover:text-cyan-300"
-//               >
-//                 Бүртгэл үүсгэх
+//               <div className="w-fill flex items-center justify-between ">
+//                 {" "}
+//                 <div
+//                   onClick={() => router.push("/signup")}
+//                   className="text-center mt-4 text-xs text-white cursor-pointer hover:text-cyan-300"
+//                 >
+//                   Бүртгэл үүсгэх
+//                 </div>
+//                 <div
+//                   onClick={() => router.push("/forgot-password")}
+//                   className="text-right mt-4 text-xs text-gray-400 cursor-pointer hover:text-cyan-300"
+//                 >
+//                   Нууц үг мартсан?
+//                 </div>
 //               </div>
 //             </>
 //           ) : (
 //             <div className="text-center py-8">
 //               <div className="text-green-400 text-3xl mb-2">✓</div>
-//               <div className="font-bold text-lg mb-2">
-//                 Амжилттай нэвтэрлээ
-//               </div>
+//               <div className="font-bold text-lg mb-2">Амжилттай нэвтэрлээ</div>
 //               <div className="text-xs text-gray-400">
 //                 Шууд дамжуулалт руу орж байна...
 //               </div>
@@ -116,6 +120,11 @@
 //     </div>
 //   );
 // }
+
+
+
+
+
 
 "use client";
 
@@ -153,11 +162,13 @@ export default function LoginPage() {
       return;
     }
 
-    setSuccess(true);
+setSuccess(true);
 
-    setTimeout(() => {
-      router.push("/packages");
-    }, 1000);
+sessionStorage.setItem("showGmailProfileOnce", "1");
+
+setTimeout(() => {
+  router.push("/packages");
+}, 1000);
   };
 
   return (
