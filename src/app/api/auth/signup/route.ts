@@ -229,18 +229,31 @@ export async function POST(req: Request) {
 
     const hash = await bcrypt.hash(password, 10);
 
+    // await User.create({
+    //   username,
+    //   password: hash,
+
+    //   email: "",
+    //   emailVerified: false,
+
+    //   activeDeviceId: deviceId || "",
+
+    //   pro: false,
+    //   proExpires: null,
+    // });
+
+
     await User.create({
-      username,
-      password: hash,
+  username,
+  password: hash,
 
-      email: "",
-      emailVerified: false,
+  emailVerified: false,
 
-      activeDeviceId: deviceId || "",
+  activeDeviceId: deviceId || "",
 
-      pro: false,
-      proExpires: null,
-    });
+  pro: false,
+  proExpires: null,
+});
 
     return NextResponse.json({ ok: true });
   } catch (err) {
