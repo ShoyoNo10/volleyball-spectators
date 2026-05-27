@@ -162,9 +162,6 @@
 //   }
 // }
 
-
-
-
 import { NextResponse } from "next/server";
 import { connectDB } from "@/src/lib/mongodb";
 import User from "@/src/models/User";
@@ -190,40 +187,47 @@ export async function POST(req: Request) {
 
     if (!username || !password) {
       return NextResponse.json(
-        { error: "Username болон password оруулна уу" },
-        { status: 400 }
+        { error: "Нэр болон нууц үг оруулна уу" },
+        { status: 400 },
       );
     }
 
     if (username.length < 3) {
       return NextResponse.json(
-        { error: "Username хамгийн багадаа 3 тэмдэгт" },
-        { status: 400 }
+        { error: "Нэр хамгийн багадаа 3 тэмдэгт" },
+        { status: 400 },
+      );
+    }
+
+    if (/\s/.test(username)) {
+      return NextResponse.json(
+        { error: "Нэр дотор зай ашиглаж болохгүй" },
+        { status: 400 },
       );
     }
 
     if (!/^[a-zA-Z0-9_]+$/.test(username)) {
       return NextResponse.json(
-        { error: "Username зөвхөн үсэг, тоо, underscore ашиглана" },
-        { status: 400 }
+        { error: "Нэр зөвхөн үсэг, тоо, доогуур зураас ашиглана" },
+        { status: 400 },
       );
     }
 
     if (password.length < 8) {
       return NextResponse.json(
-        { error: "Password 8+ тэмдэгт" },
-        { status: 400 }
+        { error: "Нууц үг 8+ тэмдэгт" },
+        { status: 400 },
       );
     }
 
     await connectDB();
-
+ 
     const exists = await User.findOne({ username });
 
     if (exists) {
       return NextResponse.json(
-        { error: "Username давхцаж байна" },
-        { status: 400 }
+        { error: "Нэр давхцаж байна" },
+        { status: 400 },
       );
     }
 
@@ -242,26 +246,22 @@ export async function POST(req: Request) {
     //   proExpires: null,
     // });
 
-
     await User.create({
-  username,
-  password: hash,
+      username,
+      password: hash,
 
-  emailVerified: false,
+      emailVerified: false,
 
-  activeDeviceId: deviceId || "",
+      activeDeviceId: deviceId || "",
 
-  pro: false,
-  proExpires: null,
-});
+      pro: false,
+      proExpires: null,
+    });
 
     return NextResponse.json({ ok: true });
   } catch (err) {
     console.log("SIGNUP ERROR:", err);
 
-    return NextResponse.json(
-      { error: "server" },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "server" }, { status: 500 });
   }
 }

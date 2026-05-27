@@ -91,20 +91,29 @@
 
 
 
-import { NextResponse } from "next/server";
+// import { NextResponse } from "next/server";
 
-/**
- * QPay callback
- * ⚠️ Энд pro сунгахгүй
- * ⚠️ Давхар сунгалтаас хамгаална
- *
- * Pro эрхийг зөвхөн:
- * /api/qpay/check
- * route дээр сунгана
- */
+// /**
+//  * QPay callback
+//  * ⚠️ Энд pro сунгахгүй
+//  * ⚠️ Давхар сунгалтаас хамгаална
+//  *
+//  * Pro эрхийг зөвхөн:
+//  * /api/qpay/check
+//  * route дээр сунгана
+//  */
+
+// export async function GET() {
+//   console.log("🔥 QPAY CALLBACK HIT");
+
+//   return new NextResponse("SUCCESS");
+// }
+
+
+
+import { NextResponse } from "next/server";
 
 export async function GET() {
   console.log("🔥 QPAY CALLBACK HIT");
-
   return new NextResponse("SUCCESS");
 }

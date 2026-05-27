@@ -341,11 +341,10 @@ ${open ? "max-h-[500px] opacity-100 mt-3" : "max-h-0 opacity-0"}
             className="absolute inset-0 bg-black/80 backdrop-blur-md"
             onClick={() => setShowProfile(false)}
           />
-
+<div className=""></div>
           <div className="relative w-full max-w-[390px] overflow-hidden rounded-[32px] border border-white/10 bg-[#070b18] text-white shadow-[0_0_60px_rgba(124,58,237,0.35)]">
             <div className="absolute -top-24 -left-24 h-56 w-56 rounded-full bg-purple-600/30 blur-3xl" />
             <div className="absolute -bottom-24 -right-24 h-56 w-56 rounded-full bg-cyan-500/20 blur-3xl" />
-
             <div className="relative p-6">
               <button
                 onClick={() => setShowProfile(false)}
@@ -416,7 +415,7 @@ ${open ? "max-h-[500px] opacity-100 mt-3" : "max-h-0 opacity-0"}
                                 method: "POST",
                                 headers: { "Content-Type": "application/json" },
                                 body: JSON.stringify({ gmail }),
-                              });
+                              }); 
 
                               const data = await res.json();
 
