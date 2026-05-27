@@ -187,28 +187,28 @@ export async function POST(req: Request) {
 
     if (!username || !password) {
       return NextResponse.json(
-        { error: "Нэр болон нууц үг оруулна уу" },
+        { error: "Нэвтрэх нэр болон нууц үг оруулна уу" },
         { status: 400 },
       );
     }
 
     if (username.length < 3) {
       return NextResponse.json(
-        { error: "Нэр хамгийн багадаа 3 тэмдэгт" },
+        { error: "Нэвтрэх нэр хамгийн багадаа 3 тэмдэгт" },
         { status: 400 },
       );
     }
 
     if (/\s/.test(username)) {
       return NextResponse.json(
-        { error: "Нэр дотор зай ашиглаж болохгүй" },
+        { error: "Нэвтрэх нэр дотор зай ашиглаж болохгүй" },
         { status: 400 },
       );
     }
 
     if (!/^[a-zA-Z0-9_]+$/.test(username)) {
       return NextResponse.json(
-        { error: "Нэр зөвхөн үсэг, тоо, доогуур зураас ашиглана" },
+        { error: "Нэвтрэх нэр зөвхөн үсэг, тоо, доогуур зураас ашиглана" },
         { status: 400 },
       );
     }
@@ -226,7 +226,7 @@ export async function POST(req: Request) {
 
     if (exists) {
       return NextResponse.json(
-        { error: "Нэр давхцаж байна" },
+        { error: "Нэвтрэх нэр давхцаж байна" },
         { status: 400 },
       );
     }

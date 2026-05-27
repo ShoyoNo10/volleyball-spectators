@@ -548,7 +548,7 @@ export default function SignupPage() {
     }
 
     if (!/^[a-zA-Z0-9_]+$/.test(u)) {
-      return setError("Нэвтрэх нэр зөвхөн үсэг, тоо, underscore ашиглана");
+      return setError("Нэвтрэх нэр зөвхөн үсэг, тоо, доогуур зураас ашиглана");
     }
 
     const passError = validatePassword(password);

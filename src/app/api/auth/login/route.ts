@@ -105,7 +105,7 @@ export async function POST(req: Request) {
     });
 
     if (!user) {
-      return NextResponse.json({ error: "User байхгүй" }, { status: 400 });
+      return NextResponse.json({ error: "Нэвтрэх нэр буруу байна" }, { status: 400 });
     }
 
     if (user.email && user.emailVerified === false) {
@@ -117,7 +117,7 @@ export async function POST(req: Request) {
 
     const ok = await bcrypt.compare(password, user.password);
     if (!ok) {
-      return NextResponse.json({ error: "Password буруу" }, { status: 400 });
+      return NextResponse.json({ error: "Нууц үг буруу" }, { status: 400 });
     }
 
     const today = new Date().toISOString().slice(0, 10);
