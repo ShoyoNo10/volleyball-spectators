@@ -88,15 +88,14 @@ export default function Navbar() {
 
       setMe(data);
 
-  if (
-  data.user &&
-  data.hasEmail === false &&
-  sessionStorage.getItem("showGmailProfileOnce") === "1"
-) {
-  setShowProfile(true);
-  sessionStorage.removeItem("showGmailProfileOnce");
-}
-
+      if (
+        data.user &&
+        data.hasEmail === false &&
+        sessionStorage.getItem("showGmailProfileOnce") === "1"
+      ) {
+        setShowProfile(true);
+        sessionStorage.removeItem("showGmailProfileOnce");
+      }
     } catch {
       setMe({
         user: null,
@@ -276,7 +275,7 @@ ${open ? "max-h-[500px] opacity-100 mt-3" : "max-h-0 opacity-0"}
                 >
                   <User2 className="w-4 h-4 opacity-80 group-hover:opacity-100" />
                   <span className="relative">
-                    Profile
+                    Бүртгэл
                     <span className="absolute -bottom-1 left-0 h-[2px] w-0 bg-white/70 group-hover:w-full transition-all" />
                   </span>
                 </button>
@@ -334,14 +333,13 @@ ${open ? "max-h-[500px] opacity-100 mt-3" : "max-h-0 opacity-0"}
       </nav>
 
       {/* PROFILE MODAL */}
-      {/* PROFILE MODAL */}
       {showProfile && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div
             className="absolute inset-0 bg-black/80 backdrop-blur-md"
             onClick={() => setShowProfile(false)}
           />
-<div className=""></div>
+          <div className=""></div>
           <div className="relative w-full max-w-[390px] overflow-hidden rounded-[32px] border border-white/10 bg-[#070b18] text-white shadow-[0_0_60px_rgba(124,58,237,0.35)]">
             <div className="absolute -top-24 -left-24 h-56 w-56 rounded-full bg-purple-600/30 blur-3xl" />
             <div className="absolute -bottom-24 -right-24 h-56 w-56 rounded-full bg-cyan-500/20 blur-3xl" />
@@ -359,7 +357,7 @@ ${open ? "max-h-[500px] opacity-100 mt-3" : "max-h-0 opacity-0"}
                 </div>
 
                 <div className="min-w-0">
-                  <div className="text-xs text-white/50">Profile</div>
+                  <div className="text-xs text-white/50">Бүртгэл</div>
                   <div className="truncate text-xl font-black">{me.user}</div>
                 </div>
               </div>
@@ -415,7 +413,7 @@ ${open ? "max-h-[500px] opacity-100 mt-3" : "max-h-0 opacity-0"}
                                 method: "POST",
                                 headers: { "Content-Type": "application/json" },
                                 body: JSON.stringify({ gmail }),
-                              }); 
+                              });
 
                               const data = await res.json();
 
