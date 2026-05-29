@@ -92,6 +92,10 @@
 
 
 
+
+
+
+
 // "use client";
 
 // import { useEffect, useState } from "react";
@@ -122,11 +126,11 @@
 //     .sort((a, b) => b.score - a.score);
 
 //   return (
-//     <div className="min-h-screen  text-white px-4 pt-6 pb-24">
-//       <div className="max-w-md mx-auto">
-//         {/* TITLE */}
+//     <div className="min-h-screen bg-[#050505] text-white px-4 pt-6 pb-24">
+//       <div className="max-w-md mx-auto">  
+
 //         {/* TABS */}
-//         <div className="relative flex gap-2 mb-5 rounded-2xl bg-white/5 border border-white/10 p-1 shadow-lg shadow-black/30">
+//         <div className="grid grid-cols-2 gap-3 mb-5">
 //           {(["men", "women"] as const).map((g) => {
 //             const active = tab === g;
 
@@ -135,11 +139,11 @@
 //                 key={g}
 //                 onClick={() => setTab(g)}
 //                 className={`
-//                   flex-1 py-2.5 rounded-xl font-black text-sm transition-all duration-200
+//                   rounded-2xl py-3 font-black text-sm border transition-all duration-200
 //                   ${
 //                     active
-//                       ? "bg-white text-black shadow-md scale-[1.02]"
-//                       : "text-gray-400 hover:text-white hover:bg-white/5"
+//                       ? "bg-lime-400 text-black border-lime-300 shadow-[0_0_25px_rgba(163,230,53,0.35)]"
+//                       : "bg-[#111] text-gray-400 border-white/10 hover:border-white/30 hover:text-white"
 //                   }
 //                 `}
 //               >
@@ -149,82 +153,91 @@
 //           })}
 //         </div>
 
-//         {/* TABLE */}
-//         <div className="bg-[#020617]/95 rounded-3xl overflow-hidden border border-white/10 shadow-2xl shadow-black/40">
-//           {/* HEADER */}
-//           <div className="grid grid-cols-[52px_1fr_80px] px-4 py-3 text-[11px] font-black uppercase tracking-wider text-gray-400 bg-white/[0.03] border-b border-white/10">
-//             <span>#</span>
-//             <span>Баг</span>
-//             <span className="text-center">Оноо</span>
-//           </div>
-
-//           {filtered.map((t, i) => {
-//             const top = i < 3;
-
-//             return (
+//         {/* LIST */}
+//         <div className="space-y-3">
+//           {filtered.map((t, i) => (
+//             <div
+//               key={t._id}
+//               className="relative overflow-hidden rounded-2xl bg-[#101010] border border-white/10 p-3 hover:bg-[#151515] transition-all duration-200"
+//             >
+//               {/* LEFT GLOW LINE */}
 //               <div
-//                 key={t._id}
 //                 className={`
-//                   grid grid-cols-[52px_1fr_80px] items-center px-4 py-3 text-sm
-//                   border-b border-white/5 transition-all duration-200
-//                   hover:bg-white/[0.06]
-//                   ${top ? "bg-white/[0.025]" : ""}
+//                   absolute left-0 top-0 h-full w-1
+//                   ${
+//                     i === 0
+//                       ? "bg-yellow-400"
+//                       : i === 1
+//                       ? "bg-gray-300"
+//                       : i === 2
+//                       ? "bg-orange-500"
+//                       : "bg-lime-400"
+//                   }
 //                 `}
-//               >
-//                 <span
-//                   className={`
-//                     w-8 h-8 rounded-full flex items-center justify-center font-black
-//                     ${
-//                       i === 0
-//                         ? "bg-yellow-400 text-black"
-//                         : i === 1
-//                         ? "bg-gray-300 text-black"
-//                         : i === 2
-//                         ? "bg-orange-500 text-black"
-//                         : "bg-white/10 text-gray-300"
-//                     }
-//                   `}
-//                 >
-//                   {i + 1}
-//                 </span>
+//               />
 
-//                 <div className="flex items-center gap-3 min-w-0">
-//                   <div className="w-9 h-9 rounded-xl bg-white/10 border border-white/10 flex items-center justify-center overflow-hidden shrink-0">
-//                     {t.logo ? (
-//                       <img
-//                         src={t.logo}
-//                         alt={t.teamName}
-//                         className="w-7 h-7 object-contain"
-//                       />
-//                     ) : (
-//                       <span className="text-xs font-black text-gray-500">
-//                         {t.teamCode?.slice(0, 2)}
-//                       </span>
-//                     )}
-//                   </div>
-
-//                   <div className="min-w-0">
-//                     <p className="truncate font-black leading-tight">
-//                       {t.teamCode}
-//                     </p>
-//                     <p className="truncate text-[11px] text-gray-500">
-//                       {t.teamName}
-//                     </p>
-//                   </div>
+//               <div className="flex items-center gap-3">
+//                 {/* RANK */}
+//                 <div className="w-10 text-center shrink-0">
+//                   <p
+//                     className={`
+//                       text-lg font-black
+//                       ${
+//                         i === 0
+//                           ? "text-yellow-400"
+//                           : i === 1
+//                           ? "text-gray-300"
+//                           : i === 2
+//                           ? "text-orange-500"
+//                           : "text-lime-400"
+//                       }
+//                     `}
+//                   >
+//                     #{i + 1}
+//                   </p>
 //                 </div>
 
-//                 <span className="text-center">
-//                   <span className="inline-flex min-w-12 justify-center rounded-full bg-white/10 px-3 py-1 font-black">
-//                     {t.score}
-//                   </span>
-//                 </span>
+//                 {/* LOGO */}
+//                 <div className="w-12 h-12 rounded-2xl bg-white/10 border border-white/10 flex items-center justify-center overflow-hidden shrink-0">
+//                   {t.logo ? (
+//                     <img
+//                       src={t.logo}
+//                       alt={t.teamName}
+//                       className="w-9 h-9 object-contain"
+//                     />
+//                   ) : (
+//                     <span className="text-xs font-black text-gray-500">
+//                       {t.teamCode?.slice(0, 2)}
+//                     </span>
+//                   )}
+//                 </div>
+
+//                 {/* TEAM */}
+//                 <div className="min-w-0 flex-1">
+//                   <p className="truncate text-base font-black">
+//                     {t.teamCode}
+//                   </p>
+
+//                   <p className="truncate text-xs text-gray-500">
+//                     {t.teamName}
+//                   </p>
+//                 </div>
+
+//                 {/* SCORE */}
+//                 <div className="text-right shrink-0">
+//                   <p className="text-[10px] text-gray-500 font-bold">
+//                     ОНОО
+//                   </p>
+
+//                   <p className="text-xl font-black">{t.score}</p>
+//                 </div>
 //               </div>
-//             );
-//           })}
+//             </div>
+//           ))}
 
 //           {filtered.length === 0 && (
-//             <div className="py-10 text-center text-sm text-gray-500">
-//               Одоогоор баг алга байна
+//             <div className="text-center py-12 text-gray-500 text-sm">
+//               Одоогоор мэдээлэл алга
 //             </div>
 //           )}
 //         </div>
@@ -232,6 +245,7 @@
 //     </div>
 //   );
 // }
+
 
 
 
@@ -267,11 +281,10 @@ export default function RankingPage() {
     .sort((a, b) => b.score - a.score);
 
   return (
-    <div className="min-h-screen bg-[#050505] text-white px-4 pt-6 pb-24">
-      <div className="max-w-md mx-auto">  
-
+    <div className="min-h-screen bg-[#050505] text-white px-4 pb-24">
+      <div className="max-w-sm mx-auto">
         {/* TABS */}
-        <div className="grid grid-cols-2 gap-3 mb-5">
+        <div className="grid grid-cols-2 gap-2 mb-4">
           {(["men", "women"] as const).map((g) => {
             const active = tab === g;
 
@@ -280,10 +293,10 @@ export default function RankingPage() {
                 key={g}
                 onClick={() => setTab(g)}
                 className={`
-                  rounded-2xl py-3 font-black text-sm border transition-all duration-200
+                  rounded-xl py-2.5 font-black text-xs border transition-all duration-200
                   ${
                     active
-                      ? "bg-lime-400 text-black border-lime-300 shadow-[0_0_25px_rgba(163,230,53,0.35)]"
+                      ? "bg-white text-black border-white shadow-[0_0_18px_rgba(163,230,53,0.3)]"
                       : "bg-[#111] text-gray-400 border-white/10 hover:border-white/30 hover:text-white"
                   }
                 `}
@@ -295,16 +308,15 @@ export default function RankingPage() {
         </div>
 
         {/* LIST */}
-        <div className="space-y-3">
+        <div className="space-y-2">
           {filtered.map((t, i) => (
             <div
               key={t._id}
-              className="relative overflow-hidden rounded-2xl bg-[#101010] border border-white/10 p-3 hover:bg-[#151515] transition-all duration-200"
+              className="relative overflow-hidden rounded-xl bg-[#101010] border border-white/10 p-2.5 hover:bg-[#151515] transition-all duration-200"
             >
-              {/* LEFT GLOW LINE */}
               <div
                 className={`
-                  absolute left-0 top-0 h-full w-1
+                  absolute left-0 top-0 h-full w-[3px]
                   ${
                     i === 0
                       ? "bg-yellow-400"
@@ -317,12 +329,12 @@ export default function RankingPage() {
                 `}
               />
 
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2.5">
                 {/* RANK */}
-                <div className="w-10 text-center shrink-0">
+                <div className="w-8 text-center shrink-0">
                   <p
                     className={`
-                      text-lg font-black
+                      text-base font-black
                       ${
                         i === 0
                           ? "text-yellow-400"
@@ -339,15 +351,15 @@ export default function RankingPage() {
                 </div>
 
                 {/* LOGO */}
-                <div className="w-12 h-12 rounded-2xl bg-white/10 border border-white/10 flex items-center justify-center overflow-hidden shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-white/10 border border-white/10 flex items-center justify-center overflow-hidden shrink-0">
                   {t.logo ? (
                     <img
                       src={t.logo}
                       alt={t.teamName}
-                      className="w-9 h-9 object-contain"
+                      className="w-8 h-8 object-contain"
                     />
                   ) : (
-                    <span className="text-xs font-black text-gray-500">
+                    <span className="text-[10px] font-black text-gray-500">
                       {t.teamCode?.slice(0, 2)}
                     </span>
                   )}
@@ -355,29 +367,23 @@ export default function RankingPage() {
 
                 {/* TEAM */}
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-base font-black">
-                    {t.teamCode}
-                  </p>
-
-                  <p className="truncate text-xs text-gray-500">
+                  <p className="truncate text-sm font-black">{t.teamCode}</p>
+                  {/* <p className="truncate text-[10px] text-gray-500">
                     {t.teamName}
-                  </p>
+                  </p> */}
                 </div>
 
                 {/* SCORE */}
                 <div className="text-right shrink-0">
-                  <p className="text-[10px] text-gray-500 font-bold">
-                    ОНОО
-                  </p>
-
-                  <p className="text-xl font-black">{t.score}</p>
+                  <p className="text-[9px] text-gray-500 font-bold">ОНОО</p>
+                  <p className="text-base font-black">{t.score}</p>
                 </div>
               </div>
             </div>
           ))}
 
           {filtered.length === 0 && (
-            <div className="text-center py-12 text-gray-500 text-sm">
+            <div className="text-center py-10 text-gray-500 text-xs">
               Одоогоор мэдээлэл алга
             </div>
           )}
