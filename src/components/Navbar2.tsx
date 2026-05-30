@@ -67,7 +67,7 @@ export default function Navbar2() {
   ? `
       text-white
       bg-gradient-to-r from-[#173B7A] via-[#3346A3] to-[#7C3AED]
-      border border-white/30
+      
       shadow-[0_0_18px_rgba(80,120,255,0.35)]
     `
   : `
