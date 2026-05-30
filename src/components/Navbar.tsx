@@ -154,7 +154,7 @@ export default function Navbar() {
 
   return (
     <>
-      <nav className="bg-vnl text-white px-4 py-3">
+    <nav className="bg-gradient-to-r from-cyan-600 via-blue-700 to-violet-700 text-white px-4 py-3">
         <div className="flex justify-between items-center gap-2">
           <Link href="/news">
             <Image
