@@ -403,12 +403,22 @@ export default function StatisticsPage() {
                   <button
                     key={g}
                     onClick={() => setGender(g)}
-                    className={`flex-1 py-2 rounded-full text-[10px] font-bold transition-all px-2 
-                    lg:py-3 lg:text-sm lg:px-4 ${
-                      active
-                        ? "text-white bg-gradient-to-r from-[#1e2a4a] via-[#2b3f74] to-[#3b4f9a] border border-white/20 shadow-[0_0_18px_rgba(80,120,255,0.25)]"
-                        : "text-gray-400"
-                    }`}
+                    className={`flex-1 py-2 rounded-full text-[10px] font-bold transition-all duration-300 px-2
+  lg:py-3 lg:text-sm lg:px-4  ${
+    active
+      ? `
+        text-white
+        bg-gradient-to-r from-[#173B7A] via-[#3346A3] to-[#7C3AED]
+     
+        shadow-[0_0_18px_rgba(80,120,255,0.35)]
+      `
+      : `
+        text-gray-400
+        border-transparent
+        hover:text-white
+        hover:bg-white/5
+      `
+  }`}
                   >
                     {g === "men" ? "ЭРЭГТЭЙ" : "ЭМЭГТЭЙ"}
                   </button>
@@ -483,7 +493,9 @@ export default function StatisticsPage() {
                     {p.teamCode}
                   </span>
 
-                  <span className="font-extrabold tabular-nums flex justify-end">{p.score}</span>
+                  <span className="font-extrabold tabular-nums flex justify-end">
+                    {p.score}
+                  </span>
                 </div>
               ))
             )}

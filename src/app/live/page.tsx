@@ -184,7 +184,7 @@ export default function LivePage() {
     "
             >
               {/* subtle glow */}
-              <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(168,85,247,0.25),transparent_60%)]" />
+              {/* <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(168,85,247,0.25),transparent_60%)]" /> */}
 
               <span className="relative">
                 <Gem className="inline mr-1" size={12} /> Зөвхөн Pro эрхтэй

@@ -29,7 +29,7 @@ export default function TeamsPage() {
     <div className="p-4 max-w-6xl mx-auto mb-15">
       {/* GENDER TOGGLE */}
       <div className="flex justify-center gap-3 mb-6">
-        <button
+        {/* <button
           onClick={() => setGender("men")}
           className={`
     px-6 py-2 rounded-full text-sm font-semibold transition
@@ -75,7 +75,59 @@ export default function TeamsPage() {
   `}
         >
           Эмэгтэй
-        </button>
+        </button> */}
+
+        <button
+  onClick={() => setGender("men")}
+  className={`
+    px-6 py-2 rounded-full text-sm font-semibold transition-all duration-300
+    
+    ${
+      gender === "men"
+        ? `
+          text-white
+          bg-gradient-to-r from-[#173B7A] via-[#3346A3] to-[#7C3AED]
+          
+          shadow-[0_0_18px_rgba(80,120,255,0.35)]
+        `
+        : `
+          bg-[#0B0F16]
+          text-gray-300
+          border-white/10
+          hover:text-white
+          hover:bg-white/5
+        `
+    }
+  `}
+>
+  Эрэгтэй
+</button>
+
+<button
+  onClick={() => setGender("women")}
+  className={`
+    px-6 py-2 rounded-full text-sm font-semibold transition-all duration-300
+    border
+    ${
+      gender === "women"
+        ? `
+          text-white
+          bg-gradient-to-r from-[#173B7A] via-[#3346A3] to-[#7C3AED]
+         
+          shadow-[0_0_18px_rgba(80,120,255,0.35)]
+        `
+        : `
+          bg-[#0B0F16]
+          text-gray-300
+          border-white/10
+          hover:text-white
+          hover:bg-white/5
+        `
+    }
+  `}
+>
+  Эмэгтэй
+</button>
       </div>
 
       {/* TEAMS GRID */}
