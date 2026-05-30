@@ -63,19 +63,20 @@ export default function Navbar2() {
     transition
     truncate
     ${
-      active
-        ? `
-            text-white
-            bg-linear-to-r from-[#1e2a4a] via-[#2b3f74] to-[#3b4f9a]
-            border border-white/20
-            shadow-[0_0_18px_rgba(80,120,255,0.25)]
-          `
-        : `
-            text-gray-300
-            bg-transparent
-            border-transparent
-            hover:text-white
-          `
+     active
+  ? `
+      text-white
+      bg-gradient-to-r from-[#173B7A] via-[#3346A3] to-[#7C3AED]
+      border border-white/30
+      shadow-[0_0_18px_rgba(80,120,255,0.35)]
+    `
+  : `
+      text-gray-300
+      bg-transparent
+      border-transparent
+      hover:text-white
+      hover:bg-white/5
+    `
     }
   `}
                 title={item.label}
