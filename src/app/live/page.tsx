@@ -415,38 +415,34 @@ export default function LivePage() {
         </div>
       </div> */}
 
-{proPopup && (
-  <div className="fixed inset-0 bg-black/70 backdrop-blur-md flex items-center justify-center z-50">
-    <div className="relative w-[320px]">
-      
-      {/* OUTER GLOW */}
-      <div className="absolute -inset-1 rounded-[30px] bg-gradient-to-r from-violet-600 via-fuchsia-500 to-purple-600 blur-xl opacity-40" />
+      {proPopup && (
+        <div className="fixed inset-0 bg-black/70 backdrop-blur-md flex items-center justify-center z-50">
+          <div className="relative w-[320px]">
+            {/* OUTER GLOW */}
+            <div className="absolute -inset-1 rounded-[30px] bg-gradient-to-r from-violet-600 via-fuchsia-500 to-purple-600 blur-xl opacity-40" />
 
-      {/* CARD */}
-      <div className="relative overflow-hidden rounded-[30px] border border-white/10 bg-[#070b18] p-6 text-center text-white shadow-[0_0_60px_rgba(124,58,237,0.25)]">
-        
-        {/* LEFT PURPLE LIGHT */}
-        <div className="absolute -top-20 -left-20 h-52 w-52 rounded-full bg-purple-600/30 blur-3xl" />
+            {/* CARD */}
+            <div className="relative overflow-hidden rounded-[30px] border border-white/10 bg-[#070b18] p-6 text-center text-white shadow-[0_0_60px_rgba(124,58,237,0.25)]">
+              {/* LEFT PURPLE LIGHT */}
+              <div className="absolute -top-20 -left-20 h-52 w-52 rounded-full bg-purple-600/30 blur-3xl" />
 
-        {/* RIGHT BOTTOM GREEN LIGHT */}
-        <div className="absolute -bottom-24 -right-24 h-52 w-52 rounded-full bg-emerald-400/20 blur-3xl" />
+              {/* RIGHT BOTTOM GREEN LIGHT */}
+              <div className="absolute -bottom-24 -right-24 h-52 w-52 rounded-full bg-emerald-400/20 blur-3xl" />
 
-        {/* TOP LIGHT OVERLAY */}
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(168,85,247,0.18),transparent_60%)]" />
+              {/* TOP LIGHT OVERLAY */}
+              <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(168,85,247,0.18),transparent_60%)]" />
 
-        {/* CONTENT */}
-        <div className="relative">
-          <div className="text-2xl font-black">
-            Pro эрх шаардлагатай
-          </div>
+              {/* CONTENT */}
+              <div className="relative">
+                <div className="text-2xl font-black">Pro эрх шаардлагатай</div>
 
-          <div className="mt-2 text-sm text-white/60">
-            Нөхөж үзэхийн тулд эрх сунгана уу
-          </div>
+                <div className="mt-2 text-sm text-white/60">
+                  Нөхөж үзэхийн тулд эрх сунгана уу
+                </div>
 
-          <button
-            onClick={() => (window.location.href = "/packages")}
-            className="
+                <button
+                  onClick={() => (window.location.href = "/packages")}
+                  className="
               mt-5 w-full rounded-2xl
               bg-gradient-to-r from-violet-600 to-fuchsia-600
               py-3 font-black
@@ -456,21 +452,21 @@ export default function LivePage() {
               shadow-[0_0_30px_rgba(168,85,247,0.45)]
               active:scale-95
             "
-          >
-            Pro авах
-          </button>
+                >
+                  Pro авах
+                </button>
 
-          <button
-            onClick={() => setProPopup(false)}
-            className="mt-3 text-xs text-gray-400 hover:text-white transition"
-          >
-            Хаах
-          </button>
+                <button
+                  onClick={() => setProPopup(false)}
+                  className="mt-3 text-xs text-gray-400 hover:text-white transition"
+                >
+                  Хаах
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
-      </div>
-    </div>
-  </div>
-)}
+      )}
       <div
         className={`
     fixed inset-0 z-50 flex items-center justify-center p-4
@@ -501,8 +497,8 @@ export default function LivePage() {
           onClick={(e) => e.stopPropagation()}
         > */}
 
-<div
-  className={`
+        <div
+          className={`
     relative w-full max-w-3xl
     transition-all duration-300 ease-out
     ${
@@ -511,15 +507,15 @@ export default function LivePage() {
         : "opacity-0 scale-95 translate-y-6"
     }
   `}
->
-  {/* Gradient border layer */}
-  <div className="absolute inset-0 rounded-[28px] bg-gradient-to-r from-cyan-400 via-blue-500 to-purple-500" />
+        >
+          {/* Gradient border layer */}
+          <div className="absolute inset-0 rounded-[28px] bg-gradient-to-r from-cyan-400 via-blue-500 to-purple-500" />
 
-  {/* Inner content */}
-  <div
-    className="relative rounded-[28px] bg-[#0f172a] m-[1.5px]"
-    onClick={(e) => e.stopPropagation()}
-  >
+          {/* Inner content */}
+          <div
+            className="relative rounded-[28px] bg-[#0f172a] m-[1.5px]"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="relative overflow-hidden rounded-[28px] border border-white/10 bg-[#050812] shadow-[0_0_40px_rgba(0,0,0,0.6)]">
               {/* top bar */}
               <div className="relative px-4 py-3 border-b border-white/10 bg-linear-to-r from-white/5 via-white/0 to-white/5">
@@ -643,7 +639,7 @@ function MatchRow({
           isLive
             ? "bg-linear-to-r from-red-900/40 to-red-600/20 border border-red-500/40 cursor-pointer"
             : isUpcoming
-              ? "bg-linear-to-r from-yellow-900/30 to-yellow-600/10 border border-yellow-400/30 cursor-pointer"
+  ? "bg-gradient-to-r from-orange-900/50 via-amber-700/30 to-yellow-500/20 border border-amber-400/50 shadow-[0_0_20px_rgba(251,191,36,0.25)] cursor-pointer"
               : "bg-linear-to-r from-gray-800/40 to-gray-700/20 border border-gray-500/30 opacity-60 cursor-not-allowed"
         } ${!isFinished ? "hover:scale-[1.02]" : ""}`}
       >
@@ -672,8 +668,30 @@ function MatchRow({
 
         {/* competition center */}
         {match.competition && (
-          <div className="text-center text-[10px] font-bold tracking-widest text-blue-400 pt-3">
-            {match.competition}
+          <div className="flex justify-center pt-3">
+            {/* <div
+              className="
+      px-2 py-1
+      rounded-full
+      bg-gradient-to-r
+      from-[#00E5FF]
+      via-[#3B82F6]
+      to-[#7C3AED]
+      text-white
+      text-[8px]
+      font-extrabold
+      tracking-[0.3em]
+      uppercase
+      shadow-[0_0_20px_rgba(59,130,246,0.45)]
+    "
+            >
+              {match.competition}
+            </div> */}
+
+            <div className="text-center text-[10px] font-bold tracking-widest text-blue-400 pt-3">
+              {" "}
+              {match.competition}{" "}
+            </div>
           </div>
         )}
 
