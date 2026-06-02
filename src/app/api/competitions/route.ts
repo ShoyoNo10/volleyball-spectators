@@ -2,9 +2,20 @@ import { NextResponse } from "next/server";
 import { connectDB } from "@/src/lib/mongodb";
 import Competition from "@/src/models/Competition";
 
+// export async function GET() {
+//   await connectDB();
+//   const data = await Competition.find().sort({ order: 1 });
+//   return NextResponse.json(data);
+// }
+
 export async function GET() {
   await connectDB();
-  const data = await Competition.find().sort({ order: 1 });
+
+  const data = await Competition.find().sort({
+    order: 1,
+    createdAt: 1,
+  });
+
   return NextResponse.json(data);
 }
 
