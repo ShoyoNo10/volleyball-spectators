@@ -457,32 +457,37 @@ export default function GamePage() {
         {activeTab === "general" && (
           <div className="bg-[#121726] rounded-xl p-4 border border-white/10">
             {/* MATCH HEADER */}
+
+            {/* MATCH HEADER */}
+            {/* MATCH HEADER */}
             <div className="flex items-center justify-center gap-4 mb-4">
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 min-w-0">
                 <Image
                   src={gameInfo.teamA.logo}
                   alt={gameInfo.teamA.name}
-                  width={32}
-                  height={32}
-                  className="rounded-full bg-black border border-white/10"
+                  width={35}
+                  height={40}
+                  className="rounded-md border border-white/10 bg-black object-cover"
                 />
-                <span className="font-bold text-sm tracking-wide">
+
+                <span className="font-bold text-sm tracking-wide truncate">
                   {gameInfo.teamA.name}
                 </span>
               </div>
 
               <span className="text-gray-400 text-[18px] font-bold">-</span>
 
-              <div className="flex items-center gap-2">
-                <span className="font-bold text-sm tracking-wide">
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="font-bold text-sm tracking-wide truncate">
                   {gameInfo.teamB.name}
                 </span>
+
                 <Image
                   src={gameInfo.teamB.logo}
                   alt={gameInfo.teamB.name}
-                  width={32}
-                  height={32}
-                  className="rounded-full bg-black border border-white/10"
+                  width={35}
+                  height={40}
+                  className="rounded-md border border-white/10 bg-black object-cover"
                 />
               </div>
             </div>
@@ -659,7 +664,7 @@ export default function GamePage() {
 
         {/* PLAYERS */}
         {activeTab === "players" && (
-          <div className="bg-[#121726] rounded-xl overflow-hidden border border-white/10">
+          <div className="bg-[#121726] rounded-xl overflow-hidden border border-white/10 mb-15">
             {/* HEADER */}
             <div className="grid grid-cols-[0.8fr_2fr_1fr_1fr_1fr_1fr_1fr_1fr] px-1 py-2 text-[10px] font-bold text-gray-400 border-b border-white/10 tracking-wide">
               <span className="text-center">#</span>
@@ -702,31 +707,31 @@ export default function GamePage() {
         )}
 
         {/* PHOTOS */}
-{activeTab === "photos" && (
-  <div className="space-y-3 mb-15">
-    {photos.length === 0 ? (
-      <div className="rounded-xl bg-[#121726] border border-white/10 p-6 text-center text-gray-400 text-sm">
-        Зураг байхгүй байна
-      </div>
-    ) : (
-      photos.map((photo) => (
-        <div
-          key={photo._id}
-          className="overflow-hidden rounded-2xl border border-white/10 bg-[#121726]"
-        >
-          <div className="relative w-full h-[220px] bg-black">
-            <Image
-              src={photo.imageUrl}
-              alt="game photo"
-              fill
-              className="object-cover"
-            />
+        {activeTab === "photos" && (
+          <div className="space-y-3 mb-15">
+            {photos.length === 0 ? (
+              <div className="rounded-xl bg-[#121726] border border-white/10 p-6 text-center text-gray-400 text-sm">
+                Зураг байхгүй байна
+              </div>
+            ) : (
+              photos.map((photo) => (
+                <div
+                  key={photo._id}
+                  className="overflow-hidden rounded-2xl border border-white/10 bg-[#121726]"
+                >
+                  <div className="relative w-full h-[220px] bg-black">
+                    <Image
+                      src={photo.imageUrl}
+                      alt="game photo"
+                      fill
+                      className="object-cover"
+                    />
+                  </div>
+                </div>
+              ))
+            )}
           </div>
-        </div>
-      ))
-    )}
-  </div>
-)}
+        )}
       </div>
     </div>
   );
