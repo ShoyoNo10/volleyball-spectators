@@ -639,7 +639,7 @@ function MatchRow({
           isLive
             ? "bg-linear-to-r from-red-900/40 to-red-600/20 border border-red-500/40 cursor-pointer"
             : isUpcoming
-  ? "bg-gradient-to-r from-orange-900/50 via-amber-700/30 to-yellow-500/20 border border-amber-400/50 shadow-[0_0_20px_rgba(251,191,36,0.25)] cursor-pointer"
+              ? "bg-linear-to-r from-gray-800/40 to-gray-700/20 border border-amber-400/50 shadow-[0_0_20px_rgba(251,191,36,0.25)] cursor-pointer"
               : "bg-linear-to-r from-gray-800/40 to-gray-700/20 border border-gray-500/30 opacity-60 cursor-not-allowed"
         } ${!isFinished ? "hover:scale-[1.02]" : ""}`}
       >
@@ -688,7 +688,7 @@ function MatchRow({
               {match.competition}
             </div> */}
 
-            <div className="text-center text-[10px] font-bold tracking-widest text-blue-400 pt-3">
+            <div className="text-center text-[10px] font-bold tracking-widest text-white pt-3">
               {" "}
               {match.competition}{" "}
             </div>
