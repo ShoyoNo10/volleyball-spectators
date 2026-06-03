@@ -108,7 +108,7 @@
 
 import { Phone, Facebook, Instagram } from "lucide-react";
 
-const PHONE_NUMBER = "+97689251998";
+const PHONE_NUMBER = "";
 const FACEBOOK_URL = "https://www.facebook.com/profile.php?id=61574986497630&mibextid=wwXIfr&rdid=uX0HztH4V2lLE6AF&share_url=https%3A%2F%2Fwww.facebook.com%2Fshare%2F1DJ8E7gJN4%2F%3Fmibextid%3DwwXIfr#";
 const INSTAGRAM_URL = "https://www.instagram.com/clutchsports_mongolia?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw==";
 
@@ -151,7 +151,7 @@ export default function ContactPage() {
           <div className="space-y-4">
 
             {/* PHONE */}
-            <button
+            {/* <button
               onClick={handlePhoneClick}
               className="
                 flex items-center justify-center gap-3
@@ -162,7 +162,7 @@ export default function ContactPage() {
             >
               <Phone />
               <span>Утсаар холбогдох</span>
-            </button>
+            </button> */}
 
             {/* FACEBOOK */}
             <a
