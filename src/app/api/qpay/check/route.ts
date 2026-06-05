@@ -79,30 +79,49 @@
 //     const data = (await checkRes.json()) as QPayPaymentCheckResponse;
 //     const paymentStatus = getPaymentStatus(data);
 
-//     if (paymentStatus === "PAID" && !invoice.paid) {
-//       const user = await User.findById(invoice.userId);
+// if (paymentStatus === "PAID") {
+//   const lockedInvoice = await Invoice.findOneAndUpdate(
+//     {
+//       _id: invoice._id,
+//       paid: { $ne: true },
+//     },
+//     {
+//       $set: {
+//         paid: true,
+//         paidAt: new Date(),
+//       },
+//     },
+//     { new: true }
+//   );
 
-//       if (user) {
-//         const now = new Date();
-//         const current = user.proExpires ? new Date(user.proExpires) : null;
-//         const base = current && current > now ? current : now;
+//   // Хэрвээ null бол өмнө нь аль хэдийн сунгагдсан гэсэн үг
+//   if (!lockedInvoice) {
+//     return NextResponse.json({
+//       status: "PAID",
+//       paid: true,
+//       alreadyProcessed: true,
+//     });
+//   }
 
-//         const monthsToAdd =
-//           typeof invoice.months === "number" && invoice.months > 0
-//             ? invoice.months
-//             : 1;
+//   const user = await User.findById(lockedInvoice.userId);
 
-//         const next = new Date(base);
-//         next.setMonth(next.getMonth() + monthsToAdd);
+//   if (user) {
+//     const now = new Date();
+//     const current = user.proExpires ? new Date(user.proExpires) : null;
+//     const base = current && current > now ? current : now;
 
-//         user.proExpires = next;
-//         await user.save();
-//       }
+//     const monthsToAdd =
+//       typeof lockedInvoice.months === "number" && lockedInvoice.months > 0
+//         ? lockedInvoice.months
+//         : 1;
 
-//       invoice.paid = true;
-//       invoice.paidAt = new Date();
-//       await invoice.save();
-//     }
+//     const next = new Date(base);
+//     next.setMonth(next.getMonth() + monthsToAdd);
+
+//     user.proExpires = next;
+//     await user.save();
+//   }
+// }
 
 //     return NextResponse.json({
 //       status: paymentStatus,

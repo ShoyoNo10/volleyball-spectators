@@ -61,14 +61,75 @@ export default function SchedulePage() {
   const [selectedDate, setSelectedDate] = useState<string>("");
   const [page, setPage] = useState(0);
 
-  useEffect(() => {
-    fetch("/api/schedule")
-      .then((r) => r.json())
-      .then((data: Game[]) => {
-        setGames(data);
-        if (data.length > 0) setSelectedDate(data[0].date);
-      });
-  }, []);
+  // useEffect(() => {
+  //   fetch("/api/schedule")
+  //     .then((r) => r.json())
+  //     .then((data: Game[]) => {
+  //       setGames(data);
+  //       if (data.length > 0) setSelectedDate(data[0].date);
+  //     });
+  // }, []);
+
+
+//   useEffect(() => {
+//   fetch("/api/schedule")
+//     .then((r) => r.json())
+//     .then((data: Game[]) => {
+//       setGames(data);
+
+//       const sorted = [...data].sort(
+//         (a, b) =>
+//           new Date(a.date).getTime() - new Date(b.date).getTime()
+//       );
+
+//       const todayStr = new Date().toLocaleDateString("sv-SE");
+
+//       const nearest =
+//         sorted.find((g) => g.date >= todayStr) || sorted[0];
+
+//       if (nearest) {
+//         setSelectedDate(nearest.date);
+//       }
+//     });
+// }, []);
+
+
+useEffect(() => {
+  fetch("/api/schedule")
+    .then(async (r) => {
+      const text = await r.text();
+
+      if (!r.ok) {
+        throw new Error(text || "Schedule API error");
+      }
+
+      if (!text) {
+        return [];
+      }
+
+      return JSON.parse(text) as Game[];
+    })
+    .then((data: Game[]) => {
+      setGames(data);
+
+      const sorted = [...data].sort(
+        (a, b) =>
+          new Date(a.date).getTime() - new Date(b.date).getTime()
+      );
+
+      const todayStr = new Date().toLocaleDateString("sv-SE");
+
+      const nearest = sorted.find((g) => g.date >= todayStr) || sorted[0];
+
+      if (nearest) {
+        setSelectedDate(nearest.date);
+      }
+    })
+    .catch((err) => {
+      console.error("Schedule fetch error:", err);
+      setGames([]);
+    });
+}, []);
 
   const days = useMemo(() => {
     const map = new Map<string, Game>();
@@ -347,16 +408,35 @@ export default function SchedulePage() {
                       )}
 
                       {/* big score column (right) */}
-                      <div className="text-right flex flex-col justify-center h-[56px]">
-                        <div className="flex flex-col items-end gap-3">
-                          <div className="text-3xl font-extrabold leading-none tabular-nums text-gray-100">
-                            {m.score?.a ?? 0}
-                          </div>
-                          <div className="text-3xl font-extrabold leading-none tabular-nums text-gray-500">
-                            {m.score?.b ?? 0}
-                          </div>
-                        </div>
-                      </div>
+            {(() => {
+  const scoreA = m.score?.a ?? 0;
+  const scoreB = m.score?.b ?? 0;
+
+  const aWin = scoreA > scoreB;
+  const bWin = scoreB > scoreA;
+
+  return (
+    <div className="text-right flex flex-col justify-center h-[56px]">
+      <div className="flex flex-col items-end gap-3">
+        <div
+          className={`text-3xl font-extrabold leading-none tabular-nums ${
+            aWin ? "text-gray-100" : "text-gray-500"
+          }`}
+        >
+          {scoreA}
+        </div>
+
+        <div
+          className={`text-3xl font-extrabold leading-none tabular-nums ${
+            bWin ? "text-gray-100" : "text-gray-500"
+          }`}
+        >
+          {scoreB}
+        </div>
+      </div>
+    </div>
+  );
+})()}
                     </div>
                   ) : (
                     // UPCOMING: no sets/score (like screenshot)
