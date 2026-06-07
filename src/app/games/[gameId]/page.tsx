@@ -160,9 +160,14 @@ function normalizeSets(sets?: Array<string | SetScore>): string[] {
 
 /* ================= HELPERS ================= */
 
+// function total(p: Player) {
+//   return p.attack + p.block + p.serve + (p.defense ?? 0) + (p.set ?? 0);
+// }
+
 function total(p: Player) {
-  return p.attack + p.block + p.serve + (p.defense ?? 0) + (p.set ?? 0);
+  return p.attack + p.block + p.serve;
 }
+
 
 /* ================= PAGE ================= */
 
@@ -553,17 +558,17 @@ export default function GamePage() {
 
               {/* TOTAL */}
               {(() => {
-         const aTotal =
-  stats.teamA.stats.attack +
-  stats.teamA.stats.block +
-  stats.teamA.stats.serve +
-  Number(stats.teamA.stats.error ?? 0);
+                const aTotal =
+                  stats.teamA.stats.attack +
+                  stats.teamA.stats.block +
+                  stats.teamA.stats.serve +
+                  Number(stats.teamA.stats.error ?? 0);
 
-const bTotal =
-  stats.teamB.stats.attack +
-  stats.teamB.stats.block +
-  stats.teamB.stats.serve +
-  Number(stats.teamB.stats.error ?? 0);
+                const bTotal =
+                  stats.teamB.stats.attack +
+                  stats.teamB.stats.block +
+                  stats.teamB.stats.serve +
+                  Number(stats.teamB.stats.error ?? 0);
 
                 const aWin = aTotal > bTotal;
                 const bWin = bTotal > aTotal;
