@@ -32,30 +32,68 @@ export default function StandingsPage() {
       .then((d) => setData(d));
   }, []);
 
-  // const filtered = useMemo(() => {
-  //   return data
-  //     .filter((t) => t.gender === tab)
-  //     .sort((a, b) => {
-  //       if (b.points !== a.points) return b.points - a.points;
-  //       if (b.won !== a.won) return b.won - a.won;
-  //       return a.played - b.played;
-  //     });
-  // }, [data, tab]);
 
-  const filtered = useMemo(() => {
+const parseSet = (setText?: string) => {
+  if (!setText) return { won: 0, lost: 0, diff: 0 };
+
+  const [won, lost] = setText
+    .split("-")
+    .map((x) => Number(x.trim()));
+
+  return {
+    won: won || 0,
+    lost: lost || 0,
+    diff: (won || 0) - (lost || 0),
+  };
+};
+
+
+const filtered = useMemo(() => {
   const arr = data.filter((t) => t.gender === tab);
 
-  // ✅ Бүх багийн points = 0 бол mongo дарааллаар нь харуулна
   const allZero = arr.length > 0 && arr.every((x) => (x.points ?? 0) === 0);
   if (allZero) return arr;
 
-  // ✅ Оноо орсон үед л ranking sort
   return [...arr].sort((a, b) => {
+    // PTS
     if (b.points !== a.points) return b.points - a.points;
-    if (b.won !== a.won) return b.won - a.won;
+
+    // SET
+    const setA = parseSet(a.setText);
+    const setB = parseSet(b.setText);
+
+    if (setB.diff !== setA.diff) {
+      return setB.diff - setA.diff;
+    }
+
+    if (setB.won !== setA.won) {
+      return setB.won - setA.won;
+    }
+
+    // W
+    if (b.won !== a.won) {
+      return b.won - a.won;
+    }
+
     return a.played - b.played;
   });
 }, [data, tab]);
+
+
+//   const filtered = useMemo(() => {
+//   const arr = data.filter((t) => t.gender === tab);
+
+//   // ✅ Бүх багийн points = 0 бол mongo дарааллаар нь харуулна
+//   const allZero = arr.length > 0 && arr.every((x) => (x.points ?? 0) === 0);
+//   if (allZero) return arr;
+
+//   // ✅ Оноо орсон үед л ranking sort
+//   return [...arr].sort((a, b) => {
+//     if (b.points !== a.points) return b.points - a.points;
+//     if (b.won !== a.won) return b.won - a.won;
+//     return a.played - b.played;
+//   });
+// }, [data, tab]);
 
   const leader = filtered[0];
   const avgPts =

@@ -169,7 +169,7 @@ export default function CountdownBanner({
 
  <div className="text-center">
   <h2 className="bg-gradient-to-r from-blue-400 via-cyan-300 to-blue-500 bg-clip-text text-transparent text-sm sm:text-base font-extrabold tracking-wider animate-pulse">
-    Volleyball Nations League Opening Day
+    WEEK 1 DAY 5
   </h2>
 </div>
     </div>
