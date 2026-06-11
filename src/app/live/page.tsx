@@ -199,6 +199,18 @@ export default function LivePage() {
 
           <div className="relative bg-[#020617] rounded-3xl border border-white/10 p-4 text-white">
             {/* TABS */}
+
+          <div className="mb-4 rounded-2xl border border-red-500/20 bg-gradient-to-r from-red-950/40 via-[#121726] to-cyan-950/30 px-4 py-3 shadow-lg shadow-red-950/10">
+  <div className="flex items-start gap-3">
+    <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-red-600/20 text-red-400">
+      !
+    </div>
+
+    <p className="text-[12px] leading-5 text-white/85">
+      Шууд дамжуулалтны серверт бага зэрэг алдаа гарсан тул бид хамгийн хурданаараа засаж байна. Тоглолтууд бүгд нөхөгдөж орно.
+    </p>
+  </div>
+</div>
             <div className="flex gap-2 mb-3">
               <button
                 onClick={() => {
