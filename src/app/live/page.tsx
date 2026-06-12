@@ -5,6 +5,7 @@ import { getDeviceId } from "@/src/lib/device";
 import { Play, Globe, History } from "lucide-react";
 import { Gem } from "lucide-react";
 import { Hd } from "lucide-react";
+import HlsPlayer from "@/src/components/video/HlsPlayer";
 
 /* ================= TYPES ================= */
 
@@ -562,12 +563,13 @@ export default function LivePage() {
               <div className="p-3 sm:p-4">
                 <div className="relative w-full aspect-video rounded-2xl overflow-hidden bg-black border border-white/10">
                   {replayUrl && (
-                    <iframe
-                      src={replayUrl}
-                      className="absolute inset-0 w-full h-full"
-                      allow="autoplay; fullscreen; picture-in-picture"
-                      allowFullScreen
-                    />
+                    // <iframe
+                    //   src={replayUrl}
+                    //   className="absolute inset-0 w-full h-full"
+                    //   allow="autoplay; fullscreen; picture-in-picture"
+                    //   allowFullScreen
+                    // />
+                    <HlsPlayer src={replayUrl} title={replayTitle || "Replay Player"} />
                   )}
                 </div>
               </div>
@@ -845,13 +847,14 @@ function MatchRow({
                   <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_top_left,rgba(34,211,238,0.18),transparent_55%)]" />
                   <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_bottom_right,rgba(168,85,247,0.18),transparent_55%)]" />
 
-                  <iframe
+                  {/* <iframe
                     src={playerUrl}
                     className="absolute inset-0 w-full h-full"
                     allow="autoplay; fullscreen; picture-in-picture"
                     allowFullScreen
                     title="Live Player"
-                  />
+                  /> */}
+                  <HlsPlayer src={playerUrl} title="Live Player" />
                 </div>
 
                 <div className="mt-3 flex items-center justify-between text-[11px] text-gray-400">
