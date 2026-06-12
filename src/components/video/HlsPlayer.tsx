@@ -1,96 +1,3 @@
-// "use client";
-
-// import Hls from "hls.js";
-// import { useEffect, useRef } from "react";
-
-// type Props = {
-//   src: string;
-//   title?: string;
-// };
-
-// export default function HlsPlayer({
-//   src,
-//   title,
-// }: Props) {
-//   const ref =
-//     useRef<HTMLVideoElement>(null);
-
-//   useEffect(() => {
-//     const video = ref.current;
-
-//     if (!video || !src)
-//       return;
-
-//     if (
-//       src.endsWith(".mp4")
-//     ) {
-//       video.src = src;
-//       return;
-//     }
-
-//     if (
-//       Hls.isSupported()
-//     ) {
-//       const hls =
-//         new Hls({
-//           enableWorker: true,
-
-//           liveDurationInfinity:
-//             true,
-
-//           liveSyncDurationCount:
-//             1,
-
-//           liveMaxLatencyDurationCount:
-//             999,
-//         });
-
-//       hls.loadSource(src);
-
-//       hls.attachMedia(
-//         video
-//       );
-
-//       hls.on(
-//         Hls.Events.MANIFEST_PARSED,
-//         () => {
-//           video.play();
-//         }
-//       );
-
-//       return () => {
-//         hls.destroy();
-//       };
-//     }
-
-//     video.src = src;
-//   }, [src]);
-
-//   return (
-//     <video
-//       ref={ref}
-//       controls
-//       controlsList=""
-//       playsInline
-//       autoPlay
-//       preload="auto"
-//       className="
-// w-full
-// h-full
-// bg-black
-// "
-//       title={title}
-//     />
-//   );
-// }
-
-
-
-
-
-
-
-
 "use client";
 
 import Hls from "hls.js";
@@ -185,6 +92,36 @@ export default function HlsPlayer({ src, title }: Props) {
         title={title}
         className="absolute inset-0 w-full h-full bg-black"
       />
+
+      <div className="absolute bottom-16 left-3 right-3 z-20">
+        <input
+          type="range"
+          min={0}
+          max={100}
+          defaultValue={100}
+          onChange={(e) => {
+            const video = videoRef.current;
+
+            if (!video) return;
+
+            const ranges = video.seekable;
+
+            if (ranges.length === 0) return;
+
+            const start = ranges.start(0);
+
+            const end = ranges.end(ranges.length - 1);
+
+            const percent = Number(e.target.value);
+
+            video.currentTime = start + (end - start) * (percent / 100);
+          }}
+          className="
+w-full
+accent-red-600
+"
+        />
+      </div>
 
       {levels.length > 0 && (
         <select
