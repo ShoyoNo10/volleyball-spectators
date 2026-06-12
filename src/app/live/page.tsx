@@ -562,7 +562,7 @@ export default function LivePage() {
               {/* player */}
               <div className="p-3 sm:p-4">
                 <div className="relative w-full aspect-video rounded-2xl overflow-hidden bg-black border border-white/10">
-                  {replayUrl && (
+                  {/* {replayUrl && (
                     // <iframe
                     //   src={replayUrl}
                     //   className="absolute inset-0 w-full h-full"
@@ -570,7 +570,25 @@ export default function LivePage() {
                     //   allowFullScreen
                     // />
                     <HlsPlayer src={replayUrl} title={replayTitle || "Replay Player"} />
-                  )}
+                  )} */}
+                  {replayUrl && (
+  replayUrl.includes("rumble.com") ||
+  replayUrl.includes("livepush.io") ||
+  replayUrl.includes("iframe") ? (
+    <iframe
+      src={replayUrl}
+      className="absolute inset-0 w-full h-full"
+      allow="autoplay; fullscreen; picture-in-picture"
+      allowFullScreen
+      title={replayTitle || "Replay Player"}
+    />
+  ) : (
+    <HlsPlayer
+      src={replayUrl}
+      title={replayTitle || "Replay Player"}
+    />
+  )
+)}
                 </div>
               </div>
             </div>
