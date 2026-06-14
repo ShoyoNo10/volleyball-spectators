@@ -121,6 +121,42 @@ export default function LivePage() {
     check();
   }, []);
 
+  function getPlayerType(url: string): "iframe" | "hls" | "mp4" {
+    const u = url.toLowerCase();
+
+    if (
+      u.includes("livepush.io") ||
+      u.includes("rumble.com") ||
+      u.includes("/embed/") ||
+      u.includes("iframe")
+    ) {
+      return "iframe";
+    }
+
+    if (u.includes(".m3u8")) return "hls";
+    if (u.includes(".mp4")) return "mp4";
+
+    return "iframe";
+  }
+
+  function VideoRenderer({ url, title }: { url: string; title: string }) {
+    const type = getPlayerType(url);
+
+    if (type === "iframe") {
+      return (
+        <iframe
+          src={url}
+          className="absolute inset-0 w-full h-full"
+          allow="autoplay; fullscreen; picture-in-picture"
+          allowFullScreen
+          title={title}
+        />
+      );
+    }
+
+    return <HlsPlayer src={url} title={title} />;
+  }
+
   /* ================= REPLAY ================= */
   useEffect(() => {
     if (tab !== "replay") return;
@@ -201,8 +237,8 @@ export default function LivePage() {
           <div className="relative bg-[#020617] rounded-3xl border border-white/10 p-4 text-white">
             {/* TABS */}
 
-          <div className="mb-4 rounded-2xl border border-red-500/20 bg-gradient-to-r from-red-950/40 via-[#121726] to-cyan-950/30 px-4 py-3 shadow-lg shadow-red-950/10">
-  {/* <div className="flex items-start gap-3">
+            <div className="mb-4 rounded-2xl border border-red-500/20 bg-gradient-to-r from-red-950/40 via-[#121726] to-cyan-950/30 px-4 py-3 shadow-lg shadow-red-950/10">
+              {/* <div className="flex items-start gap-3">
     <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-red-600/20 text-red-400">
       !
     </div>
@@ -211,7 +247,7 @@ export default function LivePage() {
       Шууд дамжуулалтын серверт бага зэрэг алдаа гарсан тул бид хамгийн хурданаараа засаж байна. Тоглолтууд бүгд нөхөгдөж орно.
     </p>
   </div> */}
-</div>
+            </div>
             <div className="flex gap-2 mb-3">
               <button
                 onClick={() => {
@@ -571,24 +607,23 @@ export default function LivePage() {
                     // />
                     <HlsPlayer src={replayUrl} title={replayTitle || "Replay Player"} />
                   )} */}
-                  {replayUrl && (
-  replayUrl.includes("rumble.com") ||
-  replayUrl.includes("livepush.io") ||
-  replayUrl.includes("iframe") ? (
-    <iframe
-      src={replayUrl}
-      className="absolute inset-0 w-full h-full"
-      allow="autoplay; fullscreen; picture-in-picture"
-      allowFullScreen
-      title={replayTitle || "Replay Player"}
-    />
-  ) : (
-    <HlsPlayer
-      src={replayUrl}
-      title={replayTitle || "Replay Player"}
-    />
-  )
-)}
+                  {replayUrl &&
+                    (replayUrl.includes("rumble.com") ||
+                    replayUrl.includes("livepush.io") ||
+                    replayUrl.includes("iframe") ? (
+                      <iframe
+                        src={replayUrl}
+                        className="absolute inset-0 w-full h-full"
+                        allow="autoplay; fullscreen; picture-in-picture"
+                        allowFullScreen
+                        title={replayTitle || "Replay Player"}
+                      />
+                    ) : (
+                      <HlsPlayer
+                        src={replayUrl}
+                        title={replayTitle || "Replay Player"}
+                      />
+                    ))}
                 </div>
               </div>
             </div>
@@ -598,6 +633,46 @@ export default function LivePage() {
     </div>
   );
 }
+
+
+function getPlayerType(url: string): "iframe" | "hls" | "mp4" {
+  const u = url.toLowerCase();
+
+  if (
+    u.includes("livepush.io") ||
+    u.includes("rumble.com") ||
+    u.includes("/embed/") ||
+    u.includes("iframe")
+  ) {
+    return "iframe";
+  }
+
+  if (u.includes(".m3u8")) return "hls";
+  if (u.includes(".mp4")) return "mp4";
+
+  return "iframe";
+}
+
+function VideoRenderer({ url, title }: { url: string; title: string }) {
+  const type = getPlayerType(url);
+
+  if (type === "iframe") {
+    return (
+      <iframe
+        src={url}
+        className="absolute inset-0 w-full h-full"
+        allow="autoplay; fullscreen; picture-in-picture"
+        allowFullScreen
+        title={title}
+      />
+    );
+  }
+
+  return <HlsPlayer src={url} title={title} />;
+}
+
+
+
 
 function ScrollingName({ name }: { name: string }) {
   const shouldScroll = name.length > 9;
@@ -872,7 +947,15 @@ function MatchRow({
                     allowFullScreen
                     title="Live Player"
                   /> */}
-                  <HlsPlayer src={playerUrl} title="Live Player" />
+                  {/* <HlsPlayer src={playerUrl} title="Live Player" /> */}
+
+{playerUrl && (
+  <VideoRenderer
+    url={playerUrl}
+    title="Live Player"
+  />
+)}
+
                 </div>
 
                 <div className="mt-3 flex items-center justify-between text-[11px] text-gray-400">
