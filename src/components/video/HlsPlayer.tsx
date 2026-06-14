@@ -126,7 +126,7 @@ hls.on(Hls.Events.ERROR, (_, data) => {
         className="absolute inset-0 w-full h-full bg-black"
       />
 
-      {levels.length > 0 && (
+      {false && levels.length > 0 && (
         <select
           value={selectedLevel}
           onChange={(e) => changeQuality(Number(e.target.value))}
