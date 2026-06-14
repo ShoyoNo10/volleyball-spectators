@@ -113,7 +113,12 @@ const hls = new Hls({
       hls.on(Hls.Events.MANIFEST_PARSED, () => {
         const nextLevels: QualityLevel[] = hls.levels.map((level, index) => ({
           index,
-          label: level.height ? `${level.height}p` : `Quality ${index + 1}`,
+         label:
+level.height === 1080
+? "1080p"
+: level.height === 480
+? "480p"
+: `${level.height}p`,
         }));
 
         setLevels(nextLevels);
