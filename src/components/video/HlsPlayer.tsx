@@ -154,7 +154,7 @@ const hls = new Hls({
         title={title}
         className="absolute inset-0 w-full h-full bg-black"
       />
-      {false && levels.length > 0 && (
+    {levels.length > 0 && (
         <select
           value={selectedLevel}
           onChange={(e) => changeQuality(Number(e.target.value))}
