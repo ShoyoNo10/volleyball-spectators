@@ -65,25 +65,25 @@ export default function HlsPlayer({ src, title }: Props) {
       //   startLevel: 1,
       // });
 
-      const hls = new Hls({
-        enableWorker: true,
+const hls = new Hls({
+  enableWorker: true,
 
-        lowLatencyMode: true,
+  lowLatencyMode: false,
 
-        liveDurationInfinity: true,
+  liveDurationInfinity: true,
 
-        liveSyncDurationCount: 3,
+  liveSyncDurationCount: 2,
 
-        liveMaxLatencyDurationCount: 8,
+  liveMaxLatencyDurationCount: 4,
 
-        backBufferLength: 10,
+  maxBufferLength: 12,
 
-        maxBufferLength: 8,
+  maxMaxBufferLength: 20,
 
-        maxMaxBufferLength: 12,
+  backBufferLength: 0,
 
-        startLevel: 0,
-      });
+  startLevel: -1,
+});
 
       hlsRef.current = hls;
       hls.loadSource(src);
@@ -105,31 +105,6 @@ export default function HlsPlayer({ src, title }: Props) {
         setSelectedLevel(data.level);
       });
 
-      hls.on(Hls.Events.LEVEL_LOADED, (_, data) => {
-        if (!data.details.live) return;
-
-        const video = videoRef.current;
-        if (!video) return;
-
-        if (video.seekable.length > 0) {
-          const liveEdge = video.seekable.end(video.seekable.length - 1);
-          const behind = liveEdge - video.currentTime;
-
-          if (behind > 8) {
-            video.currentTime = liveEdge - 3;
-          }
-        }
-      });
-
-      hls.on(Hls.Events.ERROR, (_, data) => {
-        if (!data.fatal) return;
-
-        if (data.type === Hls.ErrorTypes.NETWORK_ERROR) {
-          hls.startLoad();
-        } else if (data.type === Hls.ErrorTypes.MEDIA_ERROR) {
-          hls.recoverMediaError();
-        }
-      });
 
       return () => {
         hls.destroy();
@@ -159,8 +134,7 @@ export default function HlsPlayer({ src, title }: Props) {
         title={title}
         className="absolute inset-0 w-full h-full bg-black"
       />
-
-      {false && levels.length > 0 && (
+{false && levels.length > 0 && (
         <select
           value={selectedLevel}
           onChange={(e) => changeQuality(Number(e.target.value))}
