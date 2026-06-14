@@ -46,19 +46,24 @@ export default function HlsPlayer({ src, title }: Props) {
       // });
 
 
-      const hls = new Hls({
+const hls = new Hls({
   enableWorker: true,
+
   lowLatencyMode: false,
 
-  liveSyncDurationCount: 3,
-  liveMaxLatencyDurationCount: 10,
+  liveDurationInfinity: false,
 
-  maxBufferLength: 20,
-  maxMaxBufferLength: 30,
-  backBufferLength: 30,
+  liveSyncDurationCount: 4,
+  liveMaxLatencyDurationCount: 8,
 
-  fragLoadingTimeOut: 20000,
-  manifestLoadingTimeOut: 20000,
+  maxBufferLength: 8,
+  maxMaxBufferLength: 12,
+  backBufferLength: 10,
+
+  manifestLoadingTimeOut: 10000,
+  fragLoadingTimeOut: 15000,
+
+  startLevel: 1,
 });
 
       hlsRef.current = hls;
@@ -82,14 +87,12 @@ export default function HlsPlayer({ src, title }: Props) {
 
 
 hls.on(Hls.Events.ERROR, (_, data) => {
-  if (data.fatal) {
-    if (data.type === Hls.ErrorTypes.NETWORK_ERROR) {
-      hls.startLoad();
-    } else if (data.type === Hls.ErrorTypes.MEDIA_ERROR) {
-      hls.recoverMediaError();
-    } else {
-      hls.destroy();
-    }
+  if (!data.fatal) return;
+
+  if (data.type === Hls.ErrorTypes.NETWORK_ERROR) {
+    hls.startLoad();
+  } else if (data.type === Hls.ErrorTypes.MEDIA_ERROR) {
+    hls.recoverMediaError();
   }
 });
 
