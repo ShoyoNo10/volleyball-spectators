@@ -634,7 +634,6 @@ export default function LivePage() {
   );
 }
 
-
 function getPlayerType(url: string): "iframe" | "hls" | "mp4" {
   const u = url.toLowerCase();
 
@@ -670,9 +669,6 @@ function VideoRenderer({ url, title }: { url: string; title: string }) {
 
   return <HlsPlayer src={url} title={title} />;
 }
-
-
-
 
 function ScrollingName({ name }: { name: string }) {
   const shouldScroll = name.length > 9;
@@ -949,13 +945,9 @@ function MatchRow({
                   /> */}
                   {/* <HlsPlayer src={playerUrl} title="Live Player" /> */}
 
-{playerUrl && (
-  <VideoRenderer
-    url={playerUrl}
-    title="Live Player"
-  />
-)}
-
+                  {playerUrl && (
+                    <VideoRenderer url={playerUrl} title="Live Player" />
+                  )}
                 </div>
 
                 <div className="mt-3 flex items-center justify-between text-[11px] text-gray-400">

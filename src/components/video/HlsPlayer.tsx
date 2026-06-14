@@ -65,6 +65,26 @@ export default function HlsPlayer({ src, title }: Props) {
       //   startLevel: 1,
       // });
 
+      // const hls = new Hls({
+      //   enableWorker: true,
+
+      //   lowLatencyMode: false,
+
+      //   liveDurationInfinity: true,
+
+      //   liveSyncDurationCount: 2,
+
+      //   liveMaxLatencyDurationCount: 4,
+
+      //   maxBufferLength: 12,
+
+      //   maxMaxBufferLength: 20,
+
+      //   backBufferLength: 0,
+
+      //   startLevel: -1,
+      // });
+
 const hls = new Hls({
   enableWorker: true,
 
@@ -72,18 +92,19 @@ const hls = new Hls({
 
   liveDurationInfinity: true,
 
-  liveSyncDurationCount: 2,
+  liveSyncDurationCount: 4,
 
-  liveMaxLatencyDurationCount: 4,
+  liveMaxLatencyDurationCount: 10,
 
-  maxBufferLength: 12,
+  maxBufferLength: 30,
 
-  maxMaxBufferLength: 20,
+  maxMaxBufferLength: 60,
 
   backBufferLength: 0,
 
   startLevel: -1,
 });
+
 
       hlsRef.current = hls;
       hls.loadSource(src);
@@ -104,7 +125,6 @@ const hls = new Hls({
       hls.on(Hls.Events.LEVEL_SWITCHED, (_, data: { level: number }) => {
         setSelectedLevel(data.level);
       });
-
 
       return () => {
         hls.destroy();
@@ -134,7 +154,7 @@ const hls = new Hls({
         title={title}
         className="absolute inset-0 w-full h-full bg-black"
       />
-{false && levels.length > 0 && (
+      {false && levels.length > 0 && (
         <select
           value={selectedLevel}
           onChange={(e) => changeQuality(Number(e.target.value))}
