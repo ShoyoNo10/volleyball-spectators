@@ -164,7 +164,7 @@ level.height === 1080
           value={selectedLevel}
           onChange={(e) => changeQuality(Number(e.target.value))}
           className="
-            absolute right-3 top-3 z-20
+            absolute right-16 top-3 z-20
             rounded-lg bg-black/70 px-2 py-1
             text-xs font-bold text-white
             border border-white/20
