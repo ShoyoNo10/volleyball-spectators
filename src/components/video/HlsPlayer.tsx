@@ -45,26 +45,45 @@ export default function HlsPlayer({ src, title }: Props) {
       //   liveMaxLatencyDurationCount: 999,
       // });
 
+      // const hls = new Hls({
+      //   enableWorker: true,
 
-const hls = new Hls({
-  enableWorker: true,
+      //   lowLatencyMode: true,
 
-  lowLatencyMode: false,
+      //   liveDurationInfinity: false,
 
-  liveDurationInfinity: false,
+      //   liveSyncDurationCount: 4,
+      //   liveMaxLatencyDurationCount: 8,
 
-  liveSyncDurationCount: 4,
-  liveMaxLatencyDurationCount: 8,
+      //   maxBufferLength: 8,
+      //   maxMaxBufferLength: 12,
+      //   backBufferLength: 10,
 
-  maxBufferLength: 8,
-  maxMaxBufferLength: 12,
-  backBufferLength: 10,
+      //   manifestLoadingTimeOut: 10000,
+      //   fragLoadingTimeOut: 15000,
 
-  manifestLoadingTimeOut: 10000,
-  fragLoadingTimeOut: 15000,
+      //   startLevel: 1,
+      // });
 
-  startLevel: 1,
-});
+      const hls = new Hls({
+        enableWorker: true,
+
+        lowLatencyMode: true,
+
+        liveDurationInfinity: true,
+
+        liveSyncDurationCount: 3,
+
+        liveMaxLatencyDurationCount: 8,
+
+        backBufferLength: 10,
+
+        maxBufferLength: 8,
+
+        maxMaxBufferLength: 12,
+
+        startLevel: 0,
+      });
 
       hlsRef.current = hls;
       hls.loadSource(src);
@@ -79,23 +98,38 @@ const hls = new Hls({
         setLevels(nextLevels);
         setSelectedLevel(hls.currentLevel);
         video.play().catch(() => undefined);
+        video.muted = true;
       });
 
       hls.on(Hls.Events.LEVEL_SWITCHED, (_, data: { level: number }) => {
         setSelectedLevel(data.level);
       });
 
+      hls.on(Hls.Events.LEVEL_LOADED, (_, data) => {
+        if (!data.details.live) return;
 
-hls.on(Hls.Events.ERROR, (_, data) => {
-  if (!data.fatal) return;
+        const video = videoRef.current;
+        if (!video) return;
 
-  if (data.type === Hls.ErrorTypes.NETWORK_ERROR) {
-    hls.startLoad();
-  } else if (data.type === Hls.ErrorTypes.MEDIA_ERROR) {
-    hls.recoverMediaError();
-  }
-});
+        if (video.seekable.length > 0) {
+          const liveEdge = video.seekable.end(video.seekable.length - 1);
+          const behind = liveEdge - video.currentTime;
 
+          if (behind > 8) {
+            video.currentTime = liveEdge - 3;
+          }
+        }
+      });
+
+      hls.on(Hls.Events.ERROR, (_, data) => {
+        if (!data.fatal) return;
+
+        if (data.type === Hls.ErrorTypes.NETWORK_ERROR) {
+          hls.startLoad();
+        } else if (data.type === Hls.ErrorTypes.MEDIA_ERROR) {
+          hls.recoverMediaError();
+        }
+      });
 
       return () => {
         hls.destroy();
