@@ -52,81 +52,163 @@ export default function Navbar() {
 
   const redirectedRef = useRef(false);
 
-  const fetchMe = async () => {
-    try {
-      const deviceId = getDeviceId();
+  // const fetchMe = async () => {
+  //   try {
+  //     const deviceId = getDeviceId();
 
-      const res = await fetch("/api/auth/me", {
-        cache: "no-store",
-        headers: {
-          "cache-control": "no-cache",
+  //     const res = await fetch("/api/auth/me", {
+  //       cache: "no-store",
+  //       headers: {
+  //         "cache-control": "no-cache",
 
-          "x-device-id": deviceId,
-        },
-      });
+  //         "x-device-id": deviceId,
+  //       },
+  //     });
 
-      const data: MeResponse = await res.json();
+  //     const data: MeResponse = await res.json();
 
-      const onAuthPage = pathname === "/login" || pathname === "/signup";
+  //     const onAuthPage = pathname === "/login" || pathname === "/signup";
 
-      if (data.forceLogout) {
-        setMe({
-          user: null,
-          isPro: false,
-        });
+  //     if (data.forceLogout) {
+  //       setMe({
+  //         user: null,
+  //         isPro: false,
+  //       });
 
-        if (!onAuthPage && !redirectedRef.current) {
-          redirectedRef.current = true;
+  //       if (!onAuthPage && !redirectedRef.current) {
+  //         redirectedRef.current = true;
 
-          router.replace("/login");
-        }
+  //         router.replace("/login");
+  //       }
 
+  //       return;
+  //     }
+
+  //     redirectedRef.current = false;
+
+  //     setMe(data);
+
+  //     if (
+  //       data.user &&
+  //       data.hasEmail === false &&
+  //       sessionStorage.getItem("showGmailProfileOnce") === "1"
+  //     ) {
+  //       setShowProfile(true);
+  //       sessionStorage.removeItem("showGmailProfileOnce");
+  //     }
+  //   } catch {
+  //     setMe({
+  //       user: null,
+  //       isPro: false,
+  //     });
+  //   } finally {
+  //     setLoadingMe(false);
+  //   }
+  // };
+
+
+  const fetchMe = async (force = false) => {
+  try {
+    if (!force) {
+      const cachedMe = sessionStorage.getItem("me_cache");
+      const cachedAt = Number(sessionStorage.getItem("me_cache_at") || 0);
+
+      if (cachedMe && Date.now() - cachedAt < 5 * 60 * 1000) {
+        setMe(JSON.parse(cachedMe));
+        setLoadingMe(false);
         return;
       }
+    }
 
-      redirectedRef.current = false;
+    const deviceId = getDeviceId();
 
-      setMe(data);
+    const res = await fetch("/api/auth/me", {
+      cache: "no-store",
+      headers: {
+        "x-device-id": deviceId,
+      },
+    });
 
-      if (
-        data.user &&
-        data.hasEmail === false &&
-        sessionStorage.getItem("showGmailProfileOnce") === "1"
-      ) {
-        setShowProfile(true);
-        sessionStorage.removeItem("showGmailProfileOnce");
-      }
-    } catch {
-      setMe({
-        user: null,
-        isPro: false,
-      });
-    } finally {
+    if (res.status === 503) {
       setLoadingMe(false);
+      return;
+    }
+
+    const data: MeResponse = await res.json();
+
+    const onAuthPage = pathname === "/login" || pathname === "/signup";
+
+    if (data.forceLogout) {
+      sessionStorage.removeItem("me_cache");
+      sessionStorage.removeItem("me_cache_at");
+
+      setMe({ user: null, isPro: false });
+
+      if (!onAuthPage && !redirectedRef.current) {
+        redirectedRef.current = true;
+        router.replace("/login");
+      }
+
+      return;
+    }
+
+    redirectedRef.current = false;
+
+    sessionStorage.setItem("me_cache", JSON.stringify(data));
+    sessionStorage.setItem("me_cache_at", String(Date.now()));
+
+    setMe(data);
+  } catch {
+    setLoadingMe(false);
+    return;
+  } finally {
+    setLoadingMe(false);
+  }
+};
+
+
+  // useEffect(() => {
+  //   fetchMe();
+
+  //   const onFocus = () => fetchMe();
+
+  //   const onVisible = () => {
+  //     if (document.visibilityState === "visible") {
+  //       fetchMe();
+  //     }
+  //   };
+
+  //   window.addEventListener("focus", onFocus);
+
+  //   document.addEventListener("visibilitychange", onVisible);
+
+  //   return () => {
+  //     window.removeEventListener("focus", onFocus);
+
+  //     document.removeEventListener("visibilitychange", onVisible);
+  //   };
+  // }, [pathname]);
+
+
+  useEffect(() => {
+  fetchMe();
+
+  const onFocus = () => fetchMe(true);
+
+  const onVisible = () => {
+    if (document.visibilityState === "visible") {
+      fetchMe(true);
     }
   };
 
-  useEffect(() => {
-    fetchMe();
+  window.addEventListener("focus", onFocus);
+  document.addEventListener("visibilitychange", onVisible);
 
-    const onFocus = () => fetchMe();
-
-    const onVisible = () => {
-      if (document.visibilityState === "visible") {
-        fetchMe();
-      }
-    };
-
-    window.addEventListener("focus", onFocus);
-
-    document.addEventListener("visibilitychange", onVisible);
-
-    return () => {
-      window.removeEventListener("focus", onFocus);
-
-      document.removeEventListener("visibilitychange", onVisible);
-    };
-  }, [pathname]);
+  return () => {
+    window.removeEventListener("focus", onFocus);
+    document.removeEventListener("visibilitychange", onVisible);
+  };
+}, []);
 
   const logout = async () => {
     await fetch("/api/auth/logout", {
