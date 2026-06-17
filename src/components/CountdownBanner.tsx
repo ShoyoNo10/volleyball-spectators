@@ -159,13 +159,13 @@ export default function CountdownBanner({
 }: OpeningBannerProps) {
   return (
     <div className="w-full rounded-xl border border-white/10 bg-gradient-to-r from-zinc-950 via-black to-zinc-950 px-4 py-3 flex items-center justify-center gap-3">
-      <Image
+      {/* <Image
         src={logoSrc}
         alt={logoAlt}
         width={46}
         height={46}
         className="object-contain"
-      />
+      /> */}
 
  <div className="text-center">
   <h2 className="bg-gradient-to-r from-blue-400 via-cyan-300 to-blue-500 bg-clip-text text-transparent text-sm sm:text-base font-extrabold tracking-wider animate-pulse">
