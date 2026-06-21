@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { getDeviceId } from "@/src/lib/device";
-import { Play, Globe, History } from "lucide-react";
+import { Play, Globe, History, RadioTower } from "lucide-react";
 import { Gem } from "lucide-react";
 import { Hd } from "lucide-react";
 import HlsPlayer from "@/src/components/video/HlsPlayer";
@@ -873,95 +873,72 @@ function MatchRow({
           </div>
         </div>
       )}
-      {playerOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          {/* backdrop (CLICK хийхэд хаагдахгүй) */}
-          <div className="absolute inset-0 bg-black/75 backdrop-blur-md" />
+{playerOpen && (
+  <div className="fixed inset-0 z-50 bg-[#05060b] text-white overflow-y-auto">
+    {/* CLOSE */}
+    <button
+      onClick={() => {
+        setPlayerOpen(false);
+        setPlayerUrl("");
+      }}
+      className="fixed top-4 right-4 z-[60] w-11 h-11 rounded-full bg-white/10 text-white text-xl font-black hover:bg-red-500 active:scale-95 transition shadow-lg"
+    >
+      ×
+    </button>
 
-          {/* modal */}
-          <div
-            className="relative w-full max-w-3xl border border-black rounded-[28px]"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div />
+    <div className="min-h-screen w-full max-w-6xl mx-auto px-4 pt-6 pb-8">
+      {/* HEADER */}
+      <div className="flex items-center gap-3 pr-14">
+        <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-red-500 to-pink-600 flex items-center justify-center shrink-0">
+          <RadioTower />
+        </div>
 
-            <div className="relative overflow-hidden rounded-[28px] border border-white/10 bg-[#050812] shadow-[0_0_40px_rgba(0,0,0,0.6)]">
-              {/* top bar */}
-              <div className="relative px-4 py-3 border-b border-white/10 bg-linear-to-r from-white/5 via-white/0 to-white/5">
-                <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.10),transparent_60%)]" />
+        <div className="min-w-0">
+          <div className="text-white text-xl font-black leading-tight">
+            VolleyLive
+          </div>
+          <div className="text-gray-500 text-sm">Streaming</div>
+        </div>
 
-                <div className="relative flex items-center justify-between gap-3">
-                  <div className="min-w-0">
-                    <div className="text-[10px] uppercase tracking-[0.25em] text-cyan-300/80 font-bold">
-                      Volley live
-                    </div>
-                    <div className="text-sm font-extrabold text-white truncate">
-                      {match.teamA} <span className="text-gray-400">vs</span>{" "}
-                      {match.teamB}
-                    </div>
-                  </div>
+        <div className="ml-auto flex items-center gap-2 px-3 py-2 rounded-xl border border-cyan-400/40 bg-cyan-400/10 text-cyan-300 font-black text-xs shrink-0">
+          <Gem size={14} />
+          <span>ЭРХТЭЙ</span>
+        </div>
+      </div>
 
-                  <button
-                    onClick={() => {
-                      setPlayerOpen(false);
-                      setPlayerUrl("");
-                    }}
-                    className="px-3 py-1.5 rounded-xl text-[11px] font-bold
-                bg-red-600/90 text-white
-                hover:bg-red-500 active:scale-95 transition"
-                  >
-                    Хаах
-                  </button>
-                </div>
-              </div>
+      {/* PLAYER */}
+      <div className="mt-6 rounded-[28px] overflow-hidden bg-black border border-white/10 shadow-[0_0_60px_rgba(0,0,0,0.8)]">
+        <div className="relative w-full aspect-video bg-black">
+          {playerUrl && (
+            <VideoRenderer url={playerUrl} title="Live Player" />
+          )}
+        </div>
+      </div>
 
-              {/* player area */}
-              <div className="p-3 sm:p-4">
-                <div className="relative w-full aspect-video rounded-2xl overflow-hidden bg-black border border-white/10">
-                  <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_top_left,rgba(34,211,238,0.18),transparent_55%)]" />
-                  <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_bottom_right,rgba(168,85,247,0.18),transparent_55%)]" />
+      {/* INFO */}
+      <div className="mt-5 rounded-[28px] bg-[#111219] border border-white/10 p-5 sm:p-6">
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="text-white text-2xl sm:text-4xl font-black leading-tight">
+            {match.teamA} vs {match.teamB}
+          </h2>
 
-                  {/* <iframe
-                    src={playerUrl}
-                    className="absolute inset-0 w-full h-full"
-                    allow="autoplay; fullscreen; picture-in-picture"
-                    allowFullScreen
-                    title="Live Player"
-                  /> */}
-                  {/* <HlsPlayer src={playerUrl} title="Live Player" /> */}
-
-                  {playerUrl && (
-                    <VideoRenderer url={playerUrl} title="Live Player" />
-                  )}
-                </div>
-
-                <div className="mt-3 flex items-center justify-between text-[11px] text-gray-400">
-                  <div className="flex items-center gap-2">
-                    <span
-                      className={`inline-flex items-center gap-1 rounded-full px-2 py-1 border ${
-                        match.status === "live"
-                          ? "border-red-500/40 text-red-300 bg-red-500/10"
-                          : "border-yellow-500/40 text-yellow-200 bg-yellow-500/10"
-                      }`}
-                    >
-                      <span
-                        className={`text-xs ${
-                          match.status === "live" ? "live-blink" : ""
-                        }`}
-                      >
-                        ●
-                      </span>
-                      {match.status === "live" ? "LIVE" : "UPCOMING"}
-                    </span>
-                  </div>
-
-                  <div className="font-mono text-gray-300/80">{match.time}</div>
-                </div>
-              </div>
-            </div>
+          <div className="shrink-0 px-4 py-2 rounded-full border border-pink-500/40 bg-pink-500/10 text-pink-400 font-black text-sm">
+            ● LIVE
           </div>
         </div>
-      )}
+
+        <p className="mt-4 text-gray-400 text-sm sm:text-base">
+          Stream {match.time} цагт эхэлнэ.
+        </p>
+
+        <p className="mt-2 text-gray-500 text-xs sm:text-sm">
+          {match.competition || "VolleyLive"} •{" "}
+          {match.gender === "men" ? "Эрэгтэй" : "Эмэгтэй"}
+        </p>
+      </div>
+    </div>
+  </div>
+)}
     </>
   );
 }
