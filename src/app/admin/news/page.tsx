@@ -60,14 +60,32 @@ export default function AdminNews() {
     fetchNews();
   }, [router, fetchNews]);
 
-  const uploadImage = async (f: File) => {
-    const formData = new FormData();
-    formData.append("file", f);
+  // const uploadImage = async (f: File) => {
+  //   const formData = new FormData();
+  //   formData.append("file", f);
 
-    const res = await fetch("/api/upload", { method: "POST", body: formData });
-    const data = await res.json();
-    return data.secure_url as string;
-  };
+  //   const res = await fetch("/api/upload", { method: "POST", body: formData });
+  //   const data = await res.json();
+  //   return data.secure_url as string;
+  // };
+
+  const uploadImage = async (f: File) => {
+  const formData = new FormData();
+  formData.append("file", f);
+
+  const res = await fetch("/api/upload", {
+    method: "POST",
+    body: formData,
+  });
+
+  const data = await res.json();
+
+  if (!res.ok || !data.url) {
+    throw new Error(data.error || "Upload failed");
+  }
+
+  return data.url as string;
+};
 
   const addNews = async () => {
     if (!title || !desc || !file || !author) {
