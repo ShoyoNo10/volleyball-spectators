@@ -331,66 +331,76 @@ export default function AdminStandings() {
         </div>
 
         {/* LIST */}
-        <div className={`${card} overflow-hidden`}>
-          <div className="px-4 py-3 border-b border-black/10 flex items-center justify-between">
-            <div className="text-lg font-extrabold text-black">Жагсаалт</div>
-            <div className="text-sm text-gray-600">{data.length} баг</div>
-          </div>
+  {/* LIST */}
+<div className={`${card} overflow-hidden`}>
+  <div className="px-4 py-3 border-b border-black/10 flex items-center justify-between">
+    <div className="text-lg font-extrabold text-black">Жагсаалт</div>
+    <div className="text-sm text-gray-600">{data.length} баг</div>
+  </div>
 
-          {/* table header */}
-          <div className="grid grid-cols-[.7fr_2fr_1fr_1fr_1fr_1fr_1.4fr] gap-2 px-4 py-2 bg-gray-50 text-xs font-extrabold text-gray-700 border-b border-black/10">
-            <span>LOGO</span>
-            <span>БАГ</span>
-            <span>P</span>
-            <span>W</span>
-            <span>L</span>
-            <span>ОНОО</span>
-            <span className="text-right">ACTIONS</span>
-          </div>
+  <div className="grid grid-cols-[.7fr_2fr_1fr_1fr_1fr_1fr_1.4fr] gap-2 px-4 py-2 bg-gray-50 text-xs font-extrabold text-gray-700 border-b border-black/10">
+    <span>LOGO</span>
+    <span>БАГ</span>
+    <span>P</span>
+    <span>W</span>
+    <span>L</span>
+    <span>ОНОО</span>
+    <span className="text-right">ACTIONS</span>
+  </div>
 
-          {data.length === 0 ? (
-            <div className="px-4 py-6 text-center text-gray-600">Мэдээлэл алга</div>
-          ) : (
-            data.map((t) => (
-              <div
-                key={t._id}
-                className="grid grid-cols-[.7fr_2fr_1fr_1fr_1fr_1fr_1.4fr] gap-2 px-4 py-2 items-center border-b border-black/5 hover:bg-gray-50/60 transition"
-              >
-                <div className="w-10 h-10 rounded-xl border border-black/10 bg-gray-50 overflow-hidden flex items-center justify-center">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={t.logo || "/user.png"}
-                    alt={t.teamCode}
-                    className="w-10 h-10 object-contain"
-                  />
-                </div>
-
-                <div className="min-w-0">
-                  <div className="font-extrabold text-black truncate">
-                    {t.teamCode} — {t.teamName}
-                  </div>
-                  <div className="text-xs text-gray-600">
-                    {t.gender === "women" ? "ЭМЭГТЭЙ" : "ЭРЭГТЭЙ"} • SET: {t.setText}
-                  </div>
-                </div>
-
-                <div className="font-bold text-black">{t.played}</div>
-                <div className="font-bold text-black">{t.won}</div>
-                <div className="font-bold text-black">{t.lost}</div>
-                <div className="font-extrabold text-black">{t.points}</div>
-
-                <div className="flex justify-end gap-2">
-                  <button onClick={() => edit(t)} className={btnSoft}>
-                    ✏️
-                  </button>
-                  <button onClick={() => remove(t._id)} className={btnDanger}>
-                    🗑
-                  </button>
-                </div>
-              </div>
-            ))
+  {data.length === 0 ? (
+    <div className="px-4 py-6 text-center text-gray-600">Мэдээлэл алга</div>
+  ) : (
+    data
+      .slice()
+      .sort((a, b) => {
+        if (a.gender !== b.gender) return a.gender === "men" ? -1 : 1;
+        return b.points - a.points;
+      })
+      .map((t, idx, arr) => (
+        <div key={t._id}>
+          {(idx === 0 || arr[idx - 1].gender !== t.gender) && (
+            <div className="px-4 py-2 bg-gray-100 border-y border-black/10 font-extrabold text-sm text-black">
+              {t.gender === "men" ? "🏐 ЭРЭГТЭЙ" : "🏐 ЭМЭГТЭЙ"}
+            </div>
           )}
+
+          <div className="grid grid-cols-[.7fr_2fr_1fr_1fr_1fr_1fr_1.4fr] gap-2 px-4 py-2 items-center border-b border-black/5 hover:bg-gray-50/60 transition">
+            <div className="w-10 h-10 rounded-xl border border-black/10 bg-gray-50 overflow-hidden flex items-center justify-center">
+              <img
+                src={t.logo || "/user.png"}
+                alt={t.teamCode}
+                className="w-10 h-10 object-contain"
+              />
+            </div>
+
+            <div className="min-w-0">
+              <div className="font-extrabold text-black truncate">
+                {t.teamCode} — {t.teamName}
+              </div>
+              <div className="text-xs text-gray-600">
+                {t.gender === "women" ? "ЭМЭГТЭЙ" : "ЭРЭГТЭЙ"} • SET: {t.setText}
+              </div>
+            </div>
+
+            <div className="font-bold text-black">{t.played}</div>
+            <div className="font-bold text-black">{t.won}</div>
+            <div className="font-bold text-black">{t.lost}</div>
+            <div className="font-extrabold text-black">{t.points}</div>
+
+            <div className="flex justify-end gap-2">
+              <button onClick={() => edit(t)} className={btnSoft}>
+                ✏️
+              </button>
+              <button onClick={() => remove(t._id)} className={btnDanger}>
+                🗑
+              </button>
+            </div>
+          </div>
         </div>
+      ))
+  )}
+</div>
       </div>
     </div>
   );

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 
 type Gender = "men" | "women";
@@ -313,55 +313,87 @@ export default function AdminRanking() {
             <span className="text-right">ACTIONS</span>
           </div>
 
-          {data.length === 0 ? (
-            <div className="px-4 py-6 text-center text-gray-600">Мэдээлэл алга</div>
-          ) : (
-            data
-              .slice()
-              .sort((a, b) => b.score - a.score)
-              .map((t, idx) => (
-                <div
-                  key={t._id}
-                  className="grid grid-cols-[.8fr_2fr_1fr_1fr_1.2fr] gap-2 px-4 py-2 items-center border-b border-black/5 hover:bg-gray-50/60 transition"
-                >
-                  <div className="w-10 h-10 rounded-xl border border-black/10 bg-gray-50 overflow-hidden flex items-center justify-center">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={t.logo || "/user.png"}
-                      alt={t.teamCode}
-                      className="w-10 h-10 object-contain"
-                    />
-                  </div>
+      {data.length === 0 ? (
+  <div className="px-4 py-6 text-center text-gray-600">
+    Мэдээлэл алга
+  </div>
+) : (
+  data
+    .slice()
+    .sort((a, b) => {
+      if (a.gender !== b.gender) {
+        return a.gender === "men" ? -1 : 1;
+      }
+      return b.score - a.score;
+    })
+    .map((t, idx, arr) => {
+      const rank =
+        arr
+          .filter((x) => x.gender === t.gender)
+          .findIndex((x) => x._id === t._id) + 1;
 
-                  <div className="min-w-0">
-                    <div className="font-extrabold text-black truncate">
-                      <span className="text-gray-500 mr-2">#{idx + 1}</span>
-                      {t.teamCode} — {t.teamName}
-                    </div>
-                    <div className="text-xs text-gray-600 truncate">
-                      (Ranking багц)
-                    </div>
-                  </div>
-
-                  <div className="text-sm font-bold text-black">
-                    {t.gender === "women" ? "ЭМЭГТЭЙ" : "ЭРЭГТЭЙ"}
-                  </div>
-
-                  <div className="text-right font-extrabold text-black">
-                    {t.score}
-                  </div>
-
-                  <div className="flex justify-end gap-2">
-                    <button onClick={() => edit(t)} className={btnSoft}>
-                      ✏️
-                    </button>
-                    <button onClick={() => remove(t._id)} className={btnDanger}>
-                      🗑
-                    </button>
-                  </div>
-                </div>
-              ))
+      return (
+        <Fragment key={t._id}>
+          {(idx === 0 || arr[idx - 1].gender !== t.gender) && (
+            <div className="px-4 py-2 bg-gray-100 border-y border-black/10 font-extrabold text-sm text-black">
+              {t.gender === "men"
+                ? "🏐 ЭРЭГТЭЙ"
+                : "🏐 ЭМЭГТЭЙ"}
+            </div>
           )}
+
+          <div className="grid grid-cols-[.8fr_2fr_1fr_1fr_1.2fr] gap-2 px-4 py-2 items-center border-b border-black/5 hover:bg-gray-50/60 transition">
+            <div className="w-10 h-10 rounded-xl border border-black/10 bg-gray-50 overflow-hidden flex items-center justify-center">
+              <img
+                src={t.logo || "/user.png"}
+                alt={t.teamCode}
+                className="w-10 h-10 object-contain"
+              />
+            </div>
+
+            <div className="min-w-0">
+              <div className="font-extrabold text-black truncate">
+                <span className="text-gray-500 mr-2">
+                  #{rank}
+                </span>
+                {t.teamCode} — {t.teamName}
+              </div>
+
+              <div className="text-xs text-gray-600 truncate">
+                (Ranking багц)
+              </div>
+            </div>
+
+            <div className="text-sm font-bold text-black">
+              {t.gender === "women"
+                ? "ЭМЭГТЭЙ"
+                : "ЭРЭГТЭЙ"}
+            </div>
+
+            <div className="text-right font-extrabold text-black">
+              {t.score}
+            </div>
+
+            <div className="flex justify-end gap-2">
+              <button
+                onClick={() => edit(t)}
+                className={btnSoft}
+              >
+                ✏️
+              </button>
+
+              <button
+                onClick={() => remove(t._id)}
+                className={btnDanger}
+              >
+                🗑
+              </button>
+            </div>
+          </div>
+        </Fragment>
+      );
+    })
+)}
         </div>
       </div>
     </div>
