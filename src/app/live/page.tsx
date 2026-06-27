@@ -296,13 +296,25 @@ export default function LivePage() {
                 )}
 
                 {[...matches]
-                  .sort((a, b) => {
-                    const toMin = (t: string) => {
-                      const [h, m] = t.split(":").map(Number);
-                      return h * 60 + m;
-                    };
-                    return toMin(a.time) - toMin(b.time);
-                  })
+  .sort((a, b) => {
+    const statusOrder = {
+      live: 0,
+      upcoming: 1,
+      finished: 2,
+    };
+
+    const statusDiff =
+      statusOrder[a.status] - statusOrder[b.status];
+
+    if (statusDiff !== 0) return statusDiff;
+
+    const toMin = (t: string) => {
+      const [h, m] = t.split(":").map(Number);
+      return h * 60 + m;
+    };
+
+    return toMin(a.time) - toMin(b.time);
+  })
                   .map((m) => (
                     <MatchRow
                       key={m._id}
