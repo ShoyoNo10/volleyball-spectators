@@ -338,17 +338,17 @@ const teamBPlayers = players.filter(
         {selectedGame && stats && (
           <>
             <div className="grid gap-4 md:grid-cols-2">
-              <TeamEditor
-                team="teamA"
-                title={selectedGame.teamA.name}
-                availablePlayers={teamAPlayers}
-              />
+           {TeamEditor({
+  team: "teamA",
+  title: selectedGame.teamA.name,
+  availablePlayers: teamAPlayers,
+})}
 
-              <TeamEditor
-                team="teamB"
-                title={selectedGame.teamB.name}
-                availablePlayers={teamBPlayers}
-              />
+          {TeamEditor({
+  team: "teamB",
+  title: selectedGame.teamB.name,
+  availablePlayers: teamBPlayers,
+})}
             </div>
 
             <button
