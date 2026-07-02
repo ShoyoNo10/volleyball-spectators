@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { connectDB } from "@/src/lib/mongodb";
 import Invoice from "@/src/models/Invoice";
-import User from "@/src/models/User";
 import { getQpayToken } from "@/src/lib/qpay";
+import { processPaidInvoice } from "@/src/lib/processPaidInvoice";
 
 type QPayPaymentStatus =
   | "PAID"
@@ -48,12 +48,20 @@ export async function GET(req: NextRequest) {
       );
     }
 
-    if (invoice.paid) {
-      return NextResponse.json({
-        status: "PAID",
-        paid: true,
-      });
-    }
+    // if (invoice.paid) {
+    //   return NextResponse.json({
+    //     status: "PAID",
+    //     paid: true,
+    //   });
+    // }
+
+    if (invoice.proGranted) {
+  return NextResponse.json({
+    status: "PAID",
+    paid: true,
+    alreadyProcessed: true,
+  });
+}
 
     const token = await getQpayToken();
 
@@ -79,48 +87,53 @@ export async function GET(req: NextRequest) {
     const data = (await checkRes.json()) as QPayPaymentCheckResponse;
     const paymentStatus = getPaymentStatus(data);
 
+// if (paymentStatus === "PAID") {
+//   const lockedInvoice = await Invoice.findOneAndUpdate(
+//     {
+//       _id: invoice._id,
+//       paid: { $ne: true },
+//     },
+//     {
+//       $set: {
+//         paid: true,
+//         paidAt: new Date(),
+//       },
+//     },
+//     { new: true }
+//   );
+
+//   // Хэрвээ null бол өмнө нь аль хэдийн сунгагдсан гэсэн үг
+//   if (!lockedInvoice) {
+//     return NextResponse.json({
+//       status: "PAID",
+//       paid: true,
+//       alreadyProcessed: true,
+//     });
+//   }
+
+//   const user = await User.findById(lockedInvoice.userId);
+
+//   if (user) {
+//     const now = new Date();
+//     const current = user.proExpires ? new Date(user.proExpires) : null;
+//     const base = current && current > now ? current : now;
+
+//     const monthsToAdd =
+//       typeof lockedInvoice.months === "number" && lockedInvoice.months > 0
+//         ? lockedInvoice.months
+//         : 1;
+
+//     const next = new Date(base);
+//     next.setMonth(next.getMonth() + monthsToAdd);
+
+//     user.proExpires = next;
+//     await user.save();
+//   }
+// }
+
+
 if (paymentStatus === "PAID") {
-  const lockedInvoice = await Invoice.findOneAndUpdate(
-    {
-      _id: invoice._id,
-      paid: { $ne: true },
-    },
-    {
-      $set: {
-        paid: true,
-        paidAt: new Date(),
-      },
-    },
-    { new: true }
-  );
-
-  // Хэрвээ null бол өмнө нь аль хэдийн сунгагдсан гэсэн үг
-  if (!lockedInvoice) {
-    return NextResponse.json({
-      status: "PAID",
-      paid: true,
-      alreadyProcessed: true,
-    });
-  }
-
-  const user = await User.findById(lockedInvoice.userId);
-
-  if (user) {
-    const now = new Date();
-    const current = user.proExpires ? new Date(user.proExpires) : null;
-    const base = current && current > now ? current : now;
-
-    const monthsToAdd =
-      typeof lockedInvoice.months === "number" && lockedInvoice.months > 0
-        ? lockedInvoice.months
-        : 1;
-
-    const next = new Date(base);
-    next.setMonth(next.getMonth() + monthsToAdd);
-
-    user.proExpires = next;
-    await user.save();
-  }
+  await processPaidInvoice(invoice.invoiceId);
 }
 
     return NextResponse.json({

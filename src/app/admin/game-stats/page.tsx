@@ -121,12 +121,12 @@ export default function AdminGameStatsPage() {
   // const teamBPlayers = players.filter((p) => p.teamId === selectedGame?.teamBId);
 
   const teamAPlayers = players.filter(
-  (p) => p.teamId === selectedGame?.teamAId && p.isVisible !== false,
-);
+    (p) => p.teamId === selectedGame?.teamAId && p.isVisible !== false,
+  );
 
-const teamBPlayers = players.filter(
-  (p) => p.teamId === selectedGame?.teamBId && p.isVisible !== false,
-);
+  const teamBPlayers = players.filter(
+    (p) => p.teamId === selectedGame?.teamBId && p.isVisible !== false,
+  );
 
   function addPlayer(team: "teamA" | "teamB", playerId: string) {
     const p = players.find((x) => x._id === playerId);
@@ -338,17 +338,17 @@ const teamBPlayers = players.filter(
         {selectedGame && stats && (
           <>
             <div className="grid gap-4 md:grid-cols-2">
-           {TeamEditor({
-  team: "teamA",
-  title: selectedGame.teamA.name,
-  availablePlayers: teamAPlayers,
-})}
+              {TeamEditor({
+                team: "teamA",
+                title: selectedGame.teamA.name,
+                availablePlayers: teamAPlayers,
+              })}
 
-          {TeamEditor({
-  team: "teamB",
-  title: selectedGame.teamB.name,
-  availablePlayers: teamBPlayers,
-})}
+              {TeamEditor({
+                team: "teamB",
+                title: selectedGame.teamB.name,
+                availablePlayers: teamBPlayers,
+              })}
             </div>
 
             <button

@@ -296,25 +296,25 @@ export default function LivePage() {
                 )}
 
                 {[...matches]
-  .sort((a, b) => {
-    const statusOrder = {
-      live: 0,
-      upcoming: 1,
-      finished: 2,
-    };
+                  .sort((a, b) => {
+                    const statusOrder = {
+                      live: 0,
+                      upcoming: 1,
+                      finished: 2,
+                    };
 
-    const statusDiff =
-      statusOrder[a.status] - statusOrder[b.status];
+                    const statusDiff =
+                      statusOrder[a.status] - statusOrder[b.status];
 
-    if (statusDiff !== 0) return statusDiff;
+                    if (statusDiff !== 0) return statusDiff;
 
-    const toMin = (t: string) => {
-      const [h, m] = t.split(":").map(Number);
-      return h * 60 + m;
-    };
+                    const toMin = (t: string) => {
+                      const [h, m] = t.split(":").map(Number);
+                      return h * 60 + m;
+                    };
 
-    return toMin(a.time) - toMin(b.time);
-  })
+                    return toMin(a.time) - toMin(b.time);
+                  })
                   .map((m) => (
                     <MatchRow
                       key={m._id}
@@ -885,72 +885,72 @@ function MatchRow({
           </div>
         </div>
       )}
-{playerOpen && (
-  <div className="fixed inset-0 z-50 bg-[#05060b] text-white overflow-y-auto">
-    {/* CLOSE */}
-    <button
-      onClick={() => {
-        setPlayerOpen(false);
-        setPlayerUrl("");
-      }}
-      className="fixed top-4 right-4 z-[60] w-11 h-11 rounded-full bg-white/10 text-white text-xl font-black hover:bg-red-500 active:scale-95 transition shadow-lg"
-    >
-      ×
-    </button>
+      {playerOpen && (
+        <div className="fixed inset-0 z-50 bg-[#05060b] text-white overflow-y-auto">
+          {/* CLOSE */}
+          <button
+            onClick={() => {
+              setPlayerOpen(false);
+              setPlayerUrl("");
+            }}
+            className="fixed top-4 right-4 z-[60] w-11 h-11 rounded-full bg-white/10 text-white text-xl font-black hover:bg-red-500 active:scale-95 transition shadow-lg"
+          >
+            ×
+          </button>
 
-    <div className="min-h-screen w-full max-w-6xl mx-auto px-4 pt-6 pb-8">
-      {/* HEADER */}
-      <div className="flex items-center gap-3 pr-14">
-        <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-red-500 to-pink-600 flex items-center justify-center shrink-0">
-          <RadioTower />
-        </div>
+          <div className="min-h-screen w-full max-w-6xl mx-auto px-4 pt-6 pb-8">
+            {/* HEADER */}
+            <div className="flex items-center gap-3 pr-14">
+              <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-red-500 to-pink-600 flex items-center justify-center shrink-0">
+                <RadioTower />
+              </div>
 
-        <div className="min-w-0">
-          <div className="text-white text-xl font-black leading-tight">
-            VolleyLive
+              <div className="min-w-0">
+                <div className="text-white text-xl font-black leading-tight">
+                  VolleyLive
+                </div>
+                <div className="text-gray-500 text-sm">Streaming</div>
+              </div>
+
+              <div className="ml-auto flex items-center gap-2 px-3 py-2 rounded-xl border border-cyan-400/40 bg-cyan-400/10 text-cyan-300 font-black text-xs shrink-0">
+                <Gem size={14} />
+                <span>ЭРХТЭЙ</span>
+              </div>
+            </div>
+
+            {/* PLAYER */}
+            <div className="mt-6 rounded-[28px] overflow-hidden bg-black border border-white/10 shadow-[0_0_60px_rgba(0,0,0,0.8)]">
+              <div className="relative w-full aspect-video bg-black">
+                {playerUrl && (
+                  <VideoRenderer url={playerUrl} title="Live Player" />
+                )}
+              </div>
+            </div>
+
+            {/* INFO */}
+            <div className="mt-5 rounded-[28px] bg-[#111219] border border-white/10 p-5 sm:p-6">
+              <div className="flex items-center justify-between gap-3">
+                <h2 className="text-white text-2xl sm:text-4xl font-black leading-tight">
+                  {match.teamA} vs {match.teamB}
+                </h2>
+
+                <div className="shrink-0 px-4 py-2 rounded-full border border-pink-500/40 bg-pink-500/10 text-pink-400 font-black text-sm">
+                  ● LIVE
+                </div>
+              </div>
+
+              <p className="mt-4 text-gray-400 text-sm sm:text-base">
+                Stream {match.time} цагт эхэлнэ.
+              </p>
+
+              <p className="mt-2 text-gray-500 text-xs sm:text-sm">
+                {match.competition || "VolleyLive"} •{" "}
+                {match.gender === "men" ? "Эрэгтэй" : "Эмэгтэй"}
+              </p>
+            </div>
           </div>
-          <div className="text-gray-500 text-sm">Streaming</div>
         </div>
-
-        <div className="ml-auto flex items-center gap-2 px-3 py-2 rounded-xl border border-cyan-400/40 bg-cyan-400/10 text-cyan-300 font-black text-xs shrink-0">
-          <Gem size={14} />
-          <span>ЭРХТЭЙ</span>
-        </div>
-      </div>
-
-      {/* PLAYER */}
-      <div className="mt-6 rounded-[28px] overflow-hidden bg-black border border-white/10 shadow-[0_0_60px_rgba(0,0,0,0.8)]">
-        <div className="relative w-full aspect-video bg-black">
-          {playerUrl && (
-            <VideoRenderer url={playerUrl} title="Live Player" />
-          )}
-        </div>
-      </div>
-
-      {/* INFO */}
-      <div className="mt-5 rounded-[28px] bg-[#111219] border border-white/10 p-5 sm:p-6">
-        <div className="flex items-center justify-between gap-3">
-          <h2 className="text-white text-2xl sm:text-4xl font-black leading-tight">
-            {match.teamA} vs {match.teamB}
-          </h2>
-
-          <div className="shrink-0 px-4 py-2 rounded-full border border-pink-500/40 bg-pink-500/10 text-pink-400 font-black text-sm">
-            ● LIVE
-          </div>
-        </div>
-
-        <p className="mt-4 text-gray-400 text-sm sm:text-base">
-          Stream {match.time} цагт эхэлнэ.
-        </p>
-
-        <p className="mt-2 text-gray-500 text-xs sm:text-sm">
-          {match.competition || "VolleyLive"} •{" "}
-          {match.gender === "men" ? "Эрэгтэй" : "Эмэгтэй"}
-        </p>
-      </div>
-    </div>
-  </div>
-)}
+      )}
     </>
   );
 }
