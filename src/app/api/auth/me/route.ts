@@ -10,124 +10,79 @@
 
 // const SECRET = process.env.JWT_SECRET as string;
 
+// const emptyMe = {
+//   user: null,
+//   email: null,
+//   hasEmail: false,
+//   isPro: false,
+//   proExpires: null,
+// };
+
 // export async function GET(req: Request) {
-//   await connectDB();
-
 //   const cookie = req.headers.get("cookie");
-
-//   if (!cookie) {
-//     return NextResponse.json({
-//       user: null,
-//       email: null,
-//       hasEmail: false,
-//       isPro: false,
-//       proExpires: null,
-//     });
-//   }
-
-//   const tokenMatch =
-//     cookie.match(/token=([^;]+)/);
+//   const tokenMatch = cookie?.match(/token=([^;]+)/);
 
 //   if (!tokenMatch) {
-//     return NextResponse.json({
-//       user: null,
-//       email: null,
-//       hasEmail: false,
-//       isPro: false,
-//       proExpires: null,
-//     });
+//     return NextResponse.json(emptyMe);
 //   }
 
 //   const token = tokenMatch[1];
 
 //   try {
-//     const decoded = jwt.verify(
-//       token,
-//       SECRET
-//     ) as TokenPayload;
+//     const decoded = jwt.verify(token, SECRET) as TokenPayload;
 
-//     const user = await User.findById(
-//       decoded.userId
-//     );
+//     await connectDB();
+
+//     const user = await User.findById(decoded.userId).lean();
 
 //     if (!user) {
-//       return NextResponse.json({
-//         user: null,
-//         email: null,
-//         hasEmail: false,
-//         isPro: false,
-//         proExpires: null,
-//       });
+//       return NextResponse.json(emptyMe);
 //     }
 
-//     // 🔥 CLIENT DEVICE ID
-//     const deviceId =
-//       req.headers.get("x-device-id");
+//     const deviceId = req.headers.get("x-device-id");
 
-//     // 🔥 FORCE LOGOUT
-//     if (
-//       user.activeDeviceId &&
-//       user.activeDeviceId !== deviceId
-//     ) {
+//     if (user.activeDeviceId && user.activeDeviceId !== deviceId) {
 //       return NextResponse.json({
-//         user: null,
-//         email: null,
-//         hasEmail: false,
-//         isPro: false,
-//         proExpires: null,
+//         ...emptyMe,
 //         forceLogout: true,
 //       });
 //     }
 
-//     // 🔥 PRO CHECK
 //     const isPro =
 //       user.proExpires &&
-//       new Date(
-//         user.proExpires
-//       ).getTime() > Date.now();
+//       new Date(user.proExpires).getTime() > Date.now();
 
 //     return NextResponse.json({
-//       // 🔥 USERNAME
 //       user: user.username,
-
-//       // 🔥 EMAIL
 //       email: user.email || null,
-
-//       // 🔥 EMAIL CONNECTED?
 //       hasEmail: !!user.email,
-
-//       // 🔥 PRO
 //       isPro: !!isPro,
-
-//       // 🔥 PRO EXPIRE DATE
-//       proExpires:
-//         user.proExpires || null,
+//       proExpires: user.proExpires || null,
 //     });
-
 //   } catch (err) {
 //     console.log("ME ERROR:", err);
 
-//     return NextResponse.json({
-//       user: null,
-//       email: null,
-//       hasEmail: false,
-//       isPro: false,
-//       proExpires: null,
-//     });
+//     return NextResponse.json(
+//       {
+//         ...emptyMe,
+//         temporaryError: true,
+//       },
+//       { status: 503 },
+//     );
 //   }
 // }
 
 
 
-
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { connectDB } from "@/src/lib/mongodb";
 import User from "@/src/models/User";
 import jwt from "jsonwebtoken";
 
+export const dynamic = "force-dynamic";
+
 interface TokenPayload {
   userId: string;
-  pro?: boolean;
 }
 
 const SECRET = process.env.JWT_SECRET as string;
@@ -140,56 +95,70 @@ const emptyMe = {
   proExpires: null,
 };
 
-export async function GET(req: Request) {
-  const cookie = req.headers.get("cookie");
-  const tokenMatch = cookie?.match(/token=([^;]+)/);
+function noStoreJson(data: unknown, status = 200) {
+  return NextResponse.json(data, {
+    status,
+    headers: {
+      "Cache-Control": "no-store, no-cache, must-revalidate",
+    },
+  });
+}
 
-  if (!tokenMatch) {
-    return NextResponse.json(emptyMe);
-  }
-
-  const token = tokenMatch[1];
-
+export async function GET(req: NextRequest) {
   try {
-    const decoded = jwt.verify(token, SECRET) as TokenPayload;
+    const token = req.cookies.get("token")?.value;
 
-    await connectDB();
+    if (!token) {
+      return noStoreJson(emptyMe);
+    }
 
-    const user = await User.findById(decoded.userId).lean();
+    let decoded: TokenPayload;
 
-    if (!user) {
-      return NextResponse.json(emptyMe);
+    try {
+      decoded = jwt.verify(token, SECRET) as TokenPayload;
+    } catch {
+      return noStoreJson(emptyMe);
     }
 
     const deviceId = req.headers.get("x-device-id");
 
+    await connectDB();
+
+    const user = await User.findById(decoded.userId)
+      .select("username email proExpires activeDeviceId")
+      .lean();
+
+    if (!user) {
+      return noStoreJson(emptyMe);
+    }
+
     if (user.activeDeviceId && user.activeDeviceId !== deviceId) {
-      return NextResponse.json({
+      return noStoreJson({
         ...emptyMe,
         forceLogout: true,
       });
     }
 
     const isPro =
-      user.proExpires &&
+      !!user.proExpires &&
       new Date(user.proExpires).getTime() > Date.now();
 
-    return NextResponse.json({
+    return noStoreJson({
       user: user.username,
       email: user.email || null,
       hasEmail: !!user.email,
-      isPro: !!isPro,
+      isPro,
       proExpires: user.proExpires || null,
     });
   } catch (err) {
     console.log("ME ERROR:", err);
 
-    return NextResponse.json(
+    return noStoreJson(
       {
         ...emptyMe,
         temporaryError: true,
       },
-      { status: 503 },
+      503
     );
   }
 }

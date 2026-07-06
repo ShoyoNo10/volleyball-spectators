@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { getDeviceId } from "@/src/lib/device";
+import { Eye, EyeOff } from "lucide-react";
 
 type ApiError = {
   error?: string;
@@ -13,7 +14,7 @@ export default function SignupPage() {
 
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
-
+const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
@@ -109,7 +110,7 @@ const validatePassword = (pass: string) => {
                 className="w-full mb-3 p-3 rounded-xl bg-[#121726] border border-white/10 focus:border-cyan-400 outline-none"
               />
 
-              <input
+              {/* <input
                 type="password"
                 placeholder="Нууц үг"
                 value={password}
@@ -118,7 +119,28 @@ const validatePassword = (pass: string) => {
                   setError("");
                 }}
                 className="w-full p-3 rounded-xl bg-[#121726] border border-white/10 focus:border-cyan-400 outline-none"
-              />
+              /> */}
+
+              <div className="relative">
+  <input
+    type={showPassword ? "text" : "password"}
+    placeholder="Нууц үг"
+    value={password}
+    onChange={(e) => {
+      setPassword(e.target.value);
+      setError("");
+    }}
+    className="w-full p-3 pr-11 rounded-xl bg-[#121726] border border-white/10 focus:border-cyan-400 outline-none"
+  />
+
+  <button
+    type="button"
+    onClick={() => setShowPassword((v) => !v)}
+    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white"
+  >
+    {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+  </button>
+</div>
 
               {password && (
                 <div className="text-[11px] mt-2 text-gray-400">

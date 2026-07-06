@@ -52,61 +52,6 @@ export default function Navbar() {
 
   const redirectedRef = useRef(false);
 
-  // const fetchMe = async () => {
-  //   try {
-  //     const deviceId = getDeviceId();
-
-  //     const res = await fetch("/api/auth/me", {
-  //       cache: "no-store",
-  //       headers: {
-  //         "cache-control": "no-cache",
-
-  //         "x-device-id": deviceId,
-  //       },
-  //     });
-
-  //     const data: MeResponse = await res.json();
-
-  //     const onAuthPage = pathname === "/login" || pathname === "/signup";
-
-  //     if (data.forceLogout) {
-  //       setMe({
-  //         user: null,
-  //         isPro: false,
-  //       });
-
-  //       if (!onAuthPage && !redirectedRef.current) {
-  //         redirectedRef.current = true;
-
-  //         router.replace("/login");
-  //       }
-
-  //       return;
-  //     }
-
-  //     redirectedRef.current = false;
-
-  //     setMe(data);
-
-  //     if (
-  //       data.user &&
-  //       data.hasEmail === false &&
-  //       sessionStorage.getItem("showGmailProfileOnce") === "1"
-  //     ) {
-  //       setShowProfile(true);
-  //       sessionStorage.removeItem("showGmailProfileOnce");
-  //     }
-  //   } catch {
-  //     setMe({
-  //       user: null,
-  //       isPro: false,
-  //     });
-  //   } finally {
-  //     setLoadingMe(false);
-  //   }
-  // };
-
-
   const fetchMe = async (force = false) => {
   try {
     if (!force) {
@@ -167,30 +112,29 @@ export default function Navbar() {
 };
 
 
-  // useEffect(() => {
-  //   fetchMe();
+//   useEffect(() => {
+//   fetchMe();
 
-  //   const onFocus = () => fetchMe();
+//   const onFocus = () => fetchMe(true);
 
-  //   const onVisible = () => {
-  //     if (document.visibilityState === "visible") {
-  //       fetchMe();
-  //     }
-  //   };
+//   const onVisible = () => {
+//     if (document.visibilityState === "visible") {
+//       fetchMe(true);
+//     }
+//   };
 
-  //   window.addEventListener("focus", onFocus);
+//   window.addEventListener("focus", onFocus);
+//   document.addEventListener("visibilitychange", onVisible);
 
-  //   document.addEventListener("visibilitychange", onVisible);
-
-  //   return () => {
-  //     window.removeEventListener("focus", onFocus);
-
-  //     document.removeEventListener("visibilitychange", onVisible);
-  //   };
-  // }, [pathname]);
+//   return () => {
+//     window.removeEventListener("focus", onFocus);
+//     document.removeEventListener("visibilitychange", onVisible);
+//   };
+// }, []);
 
 
-  useEffect(() => {
+
+useEffect(() => {
   fetchMe();
 
   const onFocus = () => fetchMe(true);
@@ -201,14 +145,23 @@ export default function Navbar() {
     }
   };
 
+  const onAuthChanged = () => fetchMe(true);
+
   window.addEventListener("focus", onFocus);
   document.addEventListener("visibilitychange", onVisible);
+  window.addEventListener("auth-changed", onAuthChanged);
 
   return () => {
     window.removeEventListener("focus", onFocus);
     document.removeEventListener("visibilitychange", onVisible);
+    window.removeEventListener("auth-changed", onAuthChanged);
   };
 }, []);
+
+
+
+
+
 
   const logout = async () => {
     await fetch("/api/auth/logout", {
