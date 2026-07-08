@@ -140,10 +140,6 @@
 //   );
 // }
 
-
-
-
-
 "use client";
 
 import Image from "next/image";
@@ -167,11 +163,11 @@ export default function CountdownBanner({
         className="object-contain"
       /> */}
 
- <div className="text-center">
-  <h2 className="bg-gradient-to-r from-blue-400 via-cyan-300 to-blue-500 bg-clip-text text-transparent text-sm sm:text-base font-extrabold tracking-wider animate-pulse">
-    WEEK 2 DAY 1
-  </h2>
-</div>
+      <div className="text-center">
+        <h2 className="bg-gradient-to-r from-purple-400 via-purple-300 to-purple-500 bg-clip-text text-transparent text-sm sm:text-base font-extrabold tracking-wider animate-pulse">
+          Манай сайт socialpay апп-д нэмэгдлээ
+        </h2>
+      </div>
     </div>
   );
 }
