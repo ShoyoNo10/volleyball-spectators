@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import VolleyballLoader from "@/src/components/PremiumVolleyballLoader";
 
 type Gender = "men" | "women";
 
@@ -60,38 +61,7 @@ export default function SchedulePage() {
   const [games, setGames] = useState<Game[]>([]);
   const [selectedDate, setSelectedDate] = useState<string>("");
   const [page, setPage] = useState(0);
-
-  // useEffect(() => {
-  //   fetch("/api/schedule")
-  //     .then((r) => r.json())
-  //     .then((data: Game[]) => {
-  //       setGames(data);
-  //       if (data.length > 0) setSelectedDate(data[0].date);
-  //     });
-  // }, []);
-
-
-//   useEffect(() => {
-//   fetch("/api/schedule")
-//     .then((r) => r.json())
-//     .then((data: Game[]) => {
-//       setGames(data);
-
-//       const sorted = [...data].sort(
-//         (a, b) =>
-//           new Date(a.date).getTime() - new Date(b.date).getTime()
-//       );
-
-//       const todayStr = new Date().toLocaleDateString("sv-SE");
-
-//       const nearest =
-//         sorted.find((g) => g.date >= todayStr) || sorted[0];
-
-//       if (nearest) {
-//         setSelectedDate(nearest.date);
-//       }
-//     });
-// }, []);
+  const [loading, setLoading] = useState(true);
 
 
 useEffect(() => {
@@ -125,10 +95,13 @@ useEffect(() => {
         setSelectedDate(nearest.date);
       }
     })
-    .catch((err) => {
-      console.error("Schedule fetch error:", err);
-      setGames([]);
-    });
+.catch((err) => {
+  console.error("Schedule fetch error:", err);
+  setGames([]);
+})
+.finally(() => {
+  setLoading(false);
+});
 }, []);
 
   const days = useMemo(() => {
@@ -244,14 +217,21 @@ useEffect(() => {
       </div>
 
       {/* MATCH LIST */}
-      <div className="px-4 mt-4 space-y-3 pb-16">
-        {filteredGames.length === 0 && (
-          <div className="text-center text-sm text-gray-500 mt-10">
-            Энэ өдөр тоглолт байхгүй
-          </div>
-        )}
+    <div className="px-4 mt-4 space-y-3 pb-16">
 
-        {filteredGames.map((m) => {
+  {loading && (
+    <div className="py-20">
+      <VolleyballLoader />
+    </div>
+  )}
+
+  {!loading && filteredGames.length === 0 && (
+    <div className="text-center text-sm text-gray-500 mt-10">
+      Энэ өдөр тоглолт байхгүй
+    </div>
+  )}
+
+  {!loading && filteredGames.map((m) => {
           return (
             <Link
               key={m._id}

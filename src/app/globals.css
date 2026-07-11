@@ -112,3 +112,82 @@ html, body {
   min-width: max-content;
   animation: marquee-left 8s linear infinite;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+@keyframes ballBounce {
+  0%,100%{
+    transform:translateY(0) rotate(0deg);
+  }
+
+  50%{
+    transform:translateY(-80px) rotate(180deg);
+  }
+}
+
+@keyframes shadow {
+
+  0%,100%{
+    transform:translateX(-50%) scale(1);
+    opacity:.35;
+  }
+
+  50%{
+    transform:translateX(-50%) scale(.55);
+    opacity:.12;
+  }
+
+}
+
+@keyframes dot {
+
+  0%,80%,100%{
+    transform:scale(.4);
+    opacity:.3;
+  }
+
+  40%{
+    transform:scale(1);
+    opacity:1;
+  }
+
+}
+
+.loader-ball{
+    animation:ballBounce 1.4s ease-in-out infinite;
+}
+
+.loader-shadow{
+    left:50%;
+    width:90px;
+    height:14px;
+    border-radius:9999px;
+    background:black;
+    filter:blur(8px);
+    animation:shadow 1.4s ease-in-out infinite;
+}
+
+.loader-dot{
+    width:12px;
+    height:12px;
+    border-radius:9999px;
+    background:white;
+    animation:dot 1.2s infinite;
+}
+
+.delay-200{
+    animation-delay:.2s;
+}
+
+.delay-500{
+    animation-delay:.5s;
+}

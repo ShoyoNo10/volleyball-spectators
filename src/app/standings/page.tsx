@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { Info } from "lucide-react";
+import VolleyballLoader from "@/src/components/PremiumVolleyballLoader";
 
 type Gender = "men" | "women";
 
@@ -25,13 +26,28 @@ export default function StandingsPage() {
   const [showInfo, setShowInfo] = useState(false);
   const [data, setData] = useState<Standing[]>([]);
   const [tab, setTab] = useState<Gender>("men");
+  const [loading, setLoading] = useState(true);
+
+  // useEffect(() => {
+  //   fetch("/api/standings")
+  //     .then((r) => r.json())
+  //     .then((d) => setData(d));
+  // }, []);
+
+
 
   useEffect(() => {
-    fetch("/api/standings")
-      .then((r) => r.json())
-      .then((d) => setData(d));
-  }, []);
-
+  fetch("/api/standings")
+    .then((r) => r.json())
+    .then((d) => setData(d))
+    .catch((err) => {
+      console.error("Standings fetch error:", err);
+      setData([]);
+    })
+    .finally(() => {
+      setLoading(false);
+    });
+}, []);
 
 const parseSet = (setText?: string) => {
   if (!setText) return { won: 0, lost: 0, diff: 0 };
@@ -171,13 +187,32 @@ const filtered = useMemo(() => {
                 <span className="text-center">PTS</span>
               </div>
 
-              {filtered.length === 0 ? (
-                <div className="p-6 text-center text-gray-400">Мэдээлэл алга</div>
-              ) : (
+       {loading ? (
+  <div className="py-20">
+    <VolleyballLoader />
+  </div>
+) : filtered.length === 0 ? (
+  <div className="p-6 text-center text-gray-400">
+    Мэдээлэл алга
+  </div>
+) : (
                 <div className="lg:divide-y lg:divide-white/10">
                   {filtered.map((t, i) => {
-                    const isLast = i === filtered.length - 1;
-                    const isTop = i === 0;
+                   const isLast = i === filtered.length - 1;
+const isTop = i === 0;
+
+const isTop7 = i < 7;
+
+const isChina =
+  t.teamName === "Хятад" ||
+  t.teamCode === "ХЯТАД";
+
+const isHighlighted = isTop7 || isChina;
+
+
+
+
+                    
 
                     return (
                       <div
@@ -185,13 +220,27 @@ const filtered = useMemo(() => {
                         className={`
                           my-1 lg:my-0 rounded-xl lg:rounded-none
                           border lg:border-0
-                          ${isLast ? "border-red-500/50" : "border-[#0f2747]"}
-                          ${isLast
-                            ? "bg-gradient-to-r from-red-950/40 to-[#051a3a]"
-                            : "bg-gradient-to-r from-[#020617] to-[#051a3a]"}
-                          ${isLast
-                            ? "hover:from-red-900/40 hover:to-[#07224d]"
-                            : "hover:from-[#04122b] hover:to-[#07224d]"}
+                     ${
+  isLast
+    ? "border-red-500/50"
+    : isHighlighted
+    ? "border-emerald-500/50"
+    : "border-[#0f2747]"
+}
+                         ${
+  isLast
+    ? "bg-gradient-to-r from-red-950/40 to-[#051a3a]"
+    : isHighlighted
+    ? "bg-gradient-to-r from-emerald-950/40 to-[#051a3a]"
+    : "bg-gradient-to-r from-[#020617] to-[#051a3a]"
+}
+                  ${
+  isLast
+    ? "hover:from-red-900/40 hover:to-[#07224d]"
+    : isHighlighted
+    ? "hover:from-emerald-900/40 hover:to-[#07224d]"
+    : "hover:from-[#04122b] hover:to-[#07224d]"
+}
                           transition
                           lg:hover:bg-white/[0.03]
                         `}
@@ -206,7 +255,13 @@ const filtered = useMemo(() => {
                           <span
                             className={`
                               font-extrabold
-                              ${isLast ? "text-red-400" : "text-red-500"}
+                            ${
+  isLast
+    ? "text-red-400"
+    : isHighlighted
+    ? "text-emerald-400"
+    : "text-red-500"
+}
                               ${isTop ? "lg:text-emerald-300" : ""}
                             `}
                           >
@@ -230,7 +285,13 @@ const filtered = useMemo(() => {
                               <div
                                 className={`
                                   font-extrabold leading-tight line-clamp-2
-                                  ${isLast ? "text-red-100" : "text-white"}
+                                 ${
+  isLast
+    ? "text-red-100"
+    : isHighlighted
+    ? "text-emerald-100"
+    : "text-white"
+}
                                 `}
                               >
                                 {t.teamName}

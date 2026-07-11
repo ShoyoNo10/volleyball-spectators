@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import { Heart } from "lucide-react";
 import CountdownBanner from "@/src/components/CountdownBanner";
+import VolleyballLoader from "@/src/components/PremiumVolleyballLoader";
 
 /* ================= TYPES ================= */
 
@@ -37,6 +38,7 @@ export default function NewsPage() {
   const [news, setNews] = useState<News[]>([]);
   const [likedMap, setLikedMap] = useState<Record<string, boolean>>({});
   const [activePost, setActivePost] = useState<News | null>(null);
+  const [loading, setLoading] = useState(true);
 
   // 🔒 BODY SCROLL LOCK
   useEffect(() => {
@@ -49,19 +51,42 @@ export default function NewsPage() {
   }, [activePost]);
 
   // 🔹 Fetch news
-  useEffect(() => {
-    fetch("/api/news")
-      .then((res) => res.json())
-      .then((data: News[]) => {
-        setNews(data);
+  // useEffect(() => {
+  //   fetch("/api/news")
+  //     .then((res) => res.json())
+  //     .then((data: News[]) => {
+  //       setNews(data);
 
-        const map: Record<string, boolean> = {};
-        data.forEach((n) => {
-          map[n._id] = Boolean(localStorage.getItem(`liked_${n._id}`));
-        });
-        setLikedMap(map);
+  //       const map: Record<string, boolean> = {};
+  //       data.forEach((n) => {
+  //         map[n._id] = Boolean(localStorage.getItem(`liked_${n._id}`));
+  //       });
+  //       setLikedMap(map);
+  //     });
+  // }, []);
+
+
+
+  useEffect(() => {
+  fetch("/api/news")
+    .then((res) => res.json())
+    .then((data: News[]) => {
+      setNews(data);
+
+      const map: Record<string, boolean> = {};
+      data.forEach((n) => {
+        map[n._id] = Boolean(localStorage.getItem(`liked_${n._id}`));
       });
-  }, []);
+
+      setLikedMap(map);
+    })
+    .catch((err) => {
+      console.error(err);
+    })
+    .finally(() => {
+      setLoading(false);
+    });
+}, []);
 
   // 🔹 Like handler
   const handleLike = async (id: string) => {
@@ -142,7 +167,15 @@ export default function NewsPage() {
             </div>
           </div>
 
-          {news.length === 0 && <p className="text-gray-500">Уншиж байна...</p>}
+          {loading && (
+  <div className="col-span-full">
+    <VolleyballLoader />
+  </div>
+)}
+
+{!loading && news.length === 0 && (
+  <p className="text-gray-500">Мэдээ олдсонгүй</p>
+)}
 
           {news.map((n) => {
             const liked = likedMap[n._id];
