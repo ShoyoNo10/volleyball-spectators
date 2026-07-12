@@ -112,27 +112,6 @@ export default function Navbar() {
 };
 
 
-//   useEffect(() => {
-//   fetchMe();
-
-//   const onFocus = () => fetchMe(true);
-
-//   const onVisible = () => {
-//     if (document.visibilityState === "visible") {
-//       fetchMe(true);
-//     }
-//   };
-
-//   window.addEventListener("focus", onFocus);
-//   document.addEventListener("visibilitychange", onVisible);
-
-//   return () => {
-//     window.removeEventListener("focus", onFocus);
-//     document.removeEventListener("visibilitychange", onVisible);
-//   };
-// }, []);
-
-
 
 useEffect(() => {
   fetchMe();
@@ -157,6 +136,22 @@ useEffect(() => {
     window.removeEventListener("auth-changed", onAuthChanged);
   };
 }, []);
+
+
+
+
+useEffect(() => {
+  if (!loadingMe && me.user && !me.hasEmail) {
+    const key = `gmail-popup-${me.user}`;
+
+    const alreadyShown = sessionStorage.getItem(key);
+
+    if (!alreadyShown) {
+      setShowProfile(true);
+      sessionStorage.setItem(key, "1");
+    }
+  }
+}, [loadingMe, me]);
 
 
 
