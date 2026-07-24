@@ -34,88 +34,120 @@ export default function StandingsPage() {
   //     .then((d) => setData(d));
   // }, []);
 
-
-
   useEffect(() => {
-  fetch("/api/standings")
-    .then((r) => r.json())
-    .then((d) => setData(d))
-    .catch((err) => {
-      console.error("Standings fetch error:", err);
-      setData([]);
-    })
-    .finally(() => {
-      setLoading(false);
-    });
-}, []);
+    fetch("/api/standings")
+      .then((r) => r.json())
+      .then((d) => setData(d))
+      .catch((err) => {
+        console.error("Standings fetch error:", err);
+        setData([]);
+      })
+      .finally(() => {
+        setLoading(false);
+      });
+  }, []);
 
-const parseSet = (setText?: string) => {
-  if (!setText) return { won: 0, lost: 0, diff: 0 };
+  const parseSet = (setText?: string) => {
+    if (!setText) return { won: 0, lost: 0, diff: 0 };
 
-  const [won, lost] = setText
-    .split("-")
-    .map((x) => Number(x.trim()));
+    const [won, lost] = setText.split("-").map((x) => Number(x.trim()));
 
-  return {
-    won: won || 0,
-    lost: lost || 0,
-    diff: (won || 0) - (lost || 0),
+    return {
+      won: won || 0,
+      lost: lost || 0,
+      diff: (won || 0) - (lost || 0),
+    };
   };
-};
+
+  const filtered = useMemo(() => {
+    const arr = data.filter((t) => t.gender === tab);
+
+    const allZero = arr.length > 0 && arr.every((x) => (x.points ?? 0) === 0);
+    if (allZero) return arr;
+
+    // return [...arr].sort((a, b) => {
+    //   // PTS
+    //   if (b.points !== a.points) return b.points - a.points;
+
+    //   // SET
+    //   const setA = parseSet(a.setText);
+    //   const setB = parseSet(b.setText);
+
+    //   if (setB.diff !== setA.diff) {
+    //     return setB.diff - setA.diff;
+    //   }
+
+    //   if (setB.won !== setA.won) {
+    //     return setB.won - setA.won;
+    //   }
+
+    //   // W
+    //   if (b.won !== a.won) {
+    //     return b.won - a.won;
+    //   }
+
+    //   return a.played - b.played;
+    // });
 
 
-const filtered = useMemo(() => {
-  const arr = data.filter((t) => t.gender === tab);
+return [...arr].sort((a, b) => {
+  // 1. PTS
+  if (b.points !== a.points) {
+    return b.points - a.points;
+  }
 
-  const allZero = arr.length > 0 && arr.every((x) => (x.points ?? 0) === 0);
-  if (allZero) return arr;
+  // 2. W (их нь дээр)
+  if (b.won !== a.won) {
+    return b.won - a.won;
+  }
 
-  return [...arr].sort((a, b) => {
-    // PTS
-    if (b.points !== a.points) return b.points - a.points;
+  // 3. L (бага нь дээр)
+  if (a.lost !== b.lost) {
+    return a.lost - b.lost;
+  }
 
-    // SET
-    const setA = parseSet(a.setText);
-    const setB = parseSet(b.setText);
+  // 4. SET
+  const setA = parseSet(a.setText);
+  const setB = parseSet(b.setText);
 
-    if (setB.diff !== setA.diff) {
-      return setB.diff - setA.diff;
-    }
+  if (setB.diff !== setA.diff) {
+    return setB.diff - setA.diff;
+  }
 
-    if (setB.won !== setA.won) {
-      return setB.won - setA.won;
-    }
+  if (setB.won !== setA.won) {
+    return setB.won - setA.won;
+  }
 
-    // W
-    if (b.won !== a.won) {
-      return b.won - a.won;
-    }
-
-    return a.played - b.played;
-  });
-}, [data, tab]);
+  // 5. бүгд адил бол
+  return a.played - b.played;
+});
 
 
-//   const filtered = useMemo(() => {
-//   const arr = data.filter((t) => t.gender === tab);
 
-//   // ✅ Бүх багийн points = 0 бол mongo дарааллаар нь харуулна
-//   const allZero = arr.length > 0 && arr.every((x) => (x.points ?? 0) === 0);
-//   if (allZero) return arr;
+  }, [data, tab]);
 
-//   // ✅ Оноо орсон үед л ranking sort
-//   return [...arr].sort((a, b) => {
-//     if (b.points !== a.points) return b.points - a.points;
-//     if (b.won !== a.won) return b.won - a.won;
-//     return a.played - b.played;
-//   });
-// }, [data, tab]);
+  //   const filtered = useMemo(() => {
+  //   const arr = data.filter((t) => t.gender === tab);
+
+  //   // ✅ Бүх багийн points = 0 бол mongo дарааллаар нь харуулна
+  //   const allZero = arr.length > 0 && arr.every((x) => (x.points ?? 0) === 0);
+  //   if (allZero) return arr;
+
+  //   // ✅ Оноо орсон үед л ranking sort
+  //   return [...arr].sort((a, b) => {
+  //     if (b.points !== a.points) return b.points - a.points;
+  //     if (b.won !== a.won) return b.won - a.won;
+  //     return a.played - b.played;
+  //   });
+  // }, [data, tab]);
 
   const leader = filtered[0];
   const avgPts =
     filtered.length > 0
       ? Math.round(
-          (filtered.reduce((s, x) => s + (x.points || 0), 0) / filtered.length) * 10,
+          (filtered.reduce((s, x) => s + (x.points || 0), 0) /
+            filtered.length) *
+            10,
         ) / 10
       : 0;
 
@@ -126,7 +158,9 @@ const filtered = useMemo(() => {
         <div className="max-w-md lg:max-w-6xl mx-auto px-4 py-4 space-y-3">
           <div className="flex items-end justify-between gap-4">
             <div>
-              <div className="text-xs text-gray-400 tracking-widest">STANDINGS</div>
+              <div className="text-xs text-gray-400 tracking-widest">
+                STANDINGS
+              </div>
               <div className="text-lg font-extrabold">Хүснэгт</div>
             </div>
 
@@ -187,32 +221,26 @@ const filtered = useMemo(() => {
                 <span className="text-center">PTS</span>
               </div>
 
-       {loading ? (
-  <div className="py-20">
-    <VolleyballLoader />
-  </div>
-) : filtered.length === 0 ? (
-  <div className="p-6 text-center text-gray-400">
-    Мэдээлэл алга
-  </div>
-) : (
+              {loading ? (
+                <div className="py-20">
+                  <VolleyballLoader />
+                </div>
+              ) : filtered.length === 0 ? (
+                <div className="p-6 text-center text-gray-400">
+                  Мэдээлэл алга
+                </div>
+              ) : (
                 <div className="lg:divide-y lg:divide-white/10">
                   {filtered.map((t, i) => {
-                   const isLast = i === filtered.length - 1;
-const isTop = i === 0;
+                    const isLast = i === filtered.length - 1;
+                    const isTop = i === 0;
 
-const isTop7 = i < 7;
+                    const isTop7 = i < 7;
 
-const isChina =
-  t.teamName === "Хятад" ||
-  t.teamCode === "ХЯТАД";
+                    const isChina =
+                      t.teamName === "Хятад" || t.teamCode === "ХЯТАД";
 
-const isHighlighted = isTop7 || isChina;
-
-
-
-
-                    
+                    const isHighlighted = isTop7 || isChina;
 
                     return (
                       <div
@@ -221,26 +249,26 @@ const isHighlighted = isTop7 || isChina;
                           my-1 lg:my-0 rounded-xl lg:rounded-none
                           border lg:border-0
                      ${
-  isLast
-    ? "border-red-500/50"
-    : isHighlighted
-    ? "border-emerald-500/50"
-    : "border-[#0f2747]"
-}
+                       isLast
+                         ? "border-red-500/50"
+                         : isHighlighted
+                           ? "border-emerald-500/50"
+                           : "border-[#0f2747]"
+                     }
                          ${
-  isLast
-    ? "bg-gradient-to-r from-red-950/40 to-[#051a3a]"
-    : isHighlighted
-    ? "bg-gradient-to-r from-emerald-950/40 to-[#051a3a]"
-    : "bg-gradient-to-r from-[#020617] to-[#051a3a]"
-}
+                           isLast
+                             ? "bg-gradient-to-r from-red-950/40 to-[#051a3a]"
+                             : isHighlighted
+                               ? "bg-gradient-to-r from-emerald-950/40 to-[#051a3a]"
+                               : "bg-gradient-to-r from-[#020617] to-[#051a3a]"
+                         }
                   ${
-  isLast
-    ? "hover:from-red-900/40 hover:to-[#07224d]"
-    : isHighlighted
-    ? "hover:from-emerald-900/40 hover:to-[#07224d]"
-    : "hover:from-[#04122b] hover:to-[#07224d]"
-}
+                    isLast
+                      ? "hover:from-red-900/40 hover:to-[#07224d]"
+                      : isHighlighted
+                        ? "hover:from-emerald-900/40 hover:to-[#07224d]"
+                        : "hover:from-[#04122b] hover:to-[#07224d]"
+                  }
                           transition
                           lg:hover:bg-white/[0.03]
                         `}
@@ -256,12 +284,12 @@ const isHighlighted = isTop7 || isChina;
                             className={`
                               font-extrabold
                             ${
-  isLast
-    ? "text-red-400"
-    : isHighlighted
-    ? "text-emerald-400"
-    : "text-red-500"
-}
+                              isLast
+                                ? "text-red-400"
+                                : isHighlighted
+                                  ? "text-emerald-400"
+                                  : "text-red-500"
+                            }
                               ${isTop ? "lg:text-emerald-300" : ""}
                             `}
                           >
@@ -286,12 +314,12 @@ const isHighlighted = isTop7 || isChina;
                                 className={`
                                   font-extrabold leading-tight line-clamp-2
                                  ${
-  isLast
-    ? "text-red-100"
-    : isHighlighted
-    ? "text-emerald-100"
-    : "text-white"
-}
+                                   isLast
+                                     ? "text-red-100"
+                                     : isHighlighted
+                                       ? "text-emerald-100"
+                                       : "text-white"
+                                 }
                                 `}
                               >
                                 {t.teamName}
@@ -305,9 +333,15 @@ const isHighlighted = isTop7 || isChina;
                             {/* desktop badge */}
                           </div>
 
-                          <span className="text-center tabular-nums">{t.played}</span>
-                          <span className="text-center tabular-nums">{t.won}</span>
-                          <span className="text-center tabular-nums">{t.lost}</span>
+                          <span className="text-center tabular-nums">
+                            {t.played}
+                          </span>
+                          <span className="text-center tabular-nums">
+                            {t.won}
+                          </span>
+                          <span className="text-center tabular-nums">
+                            {t.lost}
+                          </span>
 
                           {/* SET */}
                           <span className="text-center font-bold text-white tabular-nums">
@@ -357,10 +391,6 @@ const isHighlighted = isTop7 || isChina;
                   </div>
 
                   <div className="h-px bg-white/10 my-2" />
-
-
-
-
                 </div>
               </div>
             </aside>
