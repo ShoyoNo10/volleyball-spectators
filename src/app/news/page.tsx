@@ -145,11 +145,10 @@ export default function NewsPage() {
     <>
       <div className="bg-black min-h-screen p-3 sm:p-4 md:pb-16 md:p-8 pb-16">
         {/* ✅ DESKTOP ONLY — countdown тусдаа, дээрээ голд */}
-        {/* <div className="hidden lg:flex justify-center mb-6">
-          <div className="w-full max-w-[420px]">
-            <CountdownBanner logoSrc="/vnllogo3.png" />
-          </div>
-        </div> */}
+      {/* COUNTDOWN BANNER */}
+  <div className="w-full max-w-7xl mx-auto mb-6">
+    <CountdownBanner logoSrc="/continental.png" />
+  </div>
 
         {/* ✅ GRID */}
         <div
@@ -161,11 +160,11 @@ export default function NewsPage() {
         "
         >
           {/* ✅ MOBILE / TABLET ONLY — хуучин хэвээр */}
-          <div className="lg:hidden">
+          {/* <div className="lg:hidden">
             <div className="w-full max-w-[420px]">
               <CountdownBanner logoSrc="/vnllogo3.png" />
             </div>
-          </div>
+          </div> */}
 
           {loading && (
   <div className="col-span-full">
