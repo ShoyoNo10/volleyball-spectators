@@ -6,60 +6,55 @@ import { PushNotifications } from '@capacitor/push-notifications';
 
 export default function PushNotificationsSetup() {
   useEffect(() => {
-    if (!Capacitor.isNativePlatform()) {
-      console.log('Not running inside native app');
-      return;
-    }
+    const run = async () => {
+      try {
+        console.log('PUSH 1 native?', Capacitor.isNativePlatform());
 
-    const setupPush = async () => {
-      console.log('Starting push setup...');
+        if (!Capacitor.isNativePlatform()) return;
 
-      // Listener-үүдийг ЭХЭЛЖ бүртгэнэ
-      await PushNotifications.addListener('registration', (token) => {
-        console.log('FCM TOKEN:', token.value);
-      });
+        console.log('PUSH 2 before checkPermissions');
 
-      await PushNotifications.addListener('registrationError', (error) => {
-        console.error('Push registration error:', JSON.stringify(error));
-      });
+        const permission = await PushNotifications.checkPermissions();
 
-      await PushNotifications.addListener(
-        'pushNotificationReceived',
-        (notification) => {
-          console.log('Push received:', JSON.stringify(notification));
+        console.log('PUSH 3 permission:', permission.receive);
+
+        console.log('PUSH 4 before registration listener');
+
+        await PushNotifications.addListener('registration', (token) => {
+          console.log('FCM TOKEN:', token.value);
+        });
+
+        console.log('PUSH 5 listener added');
+
+        await PushNotifications.addListener('registrationError', (err) => {
+          console.error('PUSH REG ERROR:', JSON.stringify(err));
+        });
+
+        console.log('PUSH 6 error listener added');
+
+        let finalPermission = permission;
+
+        if (permission.receive === 'prompt') {
+          finalPermission = await PushNotifications.requestPermissions();
+          console.log('PUSH 7 requested permission:', finalPermission.receive);
         }
-      );
 
-      await PushNotifications.addListener(
-        'pushNotificationActionPerformed',
-        (action) => {
-          console.log('Push clicked:', JSON.stringify(action));
+        if (finalPermission.receive !== 'granted') {
+          console.log('PUSH STOP permission not granted');
+          return;
         }
-      );
 
-      // Permission шалгах
-      let permission = await PushNotifications.checkPermissions();
+        console.log('PUSH 8 before register');
 
-      console.log('Push permission:', permission.receive);
+        await PushNotifications.register();
 
-      if (permission.receive === 'prompt') {
-        permission = await PushNotifications.requestPermissions();
+        console.log('PUSH 9 register called');
+      } catch (err) {
+        console.error('PUSH FATAL:', err);
       }
-
-      if (permission.receive !== 'granted') {
-        console.log('Push notification permission denied');
-        return;
-      }
-
-      console.log('Push permission granted. Registering...');
-
-      // Listener бэлэн болсны ДАРАА register
-      await PushNotifications.register();
     };
 
-    setupPush().catch((error) => {
-      console.error('Push setup failed:', error);
-    });
+    run();
 
     return () => {
       PushNotifications.removeAllListeners();
