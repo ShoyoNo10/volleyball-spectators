@@ -2,63 +2,53 @@
 
 import { useEffect } from 'react';
 import { Capacitor } from '@capacitor/core';
-import { PushNotifications } from '@capacitor/push-notifications';
 
 export default function PushNotificationsSetup() {
   useEffect(() => {
     const run = async () => {
       try {
-        console.log('PUSH 1 native?', Capacitor.isNativePlatform());
-
         if (!Capacitor.isNativePlatform()) return;
 
-        console.log('PUSH 2 before checkPermissions');
+        console.log('PUSH START');
+//ieheuheuheuh
+        // Capacitor v8 proxy workaround
+        const { PushNotifications } =
+          await import('@capacitor/push-notifications');
 
-        const permission = await PushNotifications.checkPermissions();
-
-        console.log('PUSH 3 permission:', permission.receive);
-
-        console.log('PUSH 4 before registration listener');
+        console.log('PUSH IMPORTED');
 
         await PushNotifications.addListener('registration', (token) => {
           console.log('FCM TOKEN:', token.value);
         });
 
-        console.log('PUSH 5 listener added');
-
         await PushNotifications.addListener('registrationError', (err) => {
           console.error('PUSH REG ERROR:', JSON.stringify(err));
         });
 
-        console.log('PUSH 6 error listener added');
+        let permission = await PushNotifications.checkPermissions();
 
-        let finalPermission = permission;
+        console.log('PUSH PERMISSION:', permission.receive);
 
         if (permission.receive === 'prompt') {
-          finalPermission = await PushNotifications.requestPermissions();
-          console.log('PUSH 7 requested permission:', finalPermission.receive);
+          permission = await PushNotifications.requestPermissions();
         }
 
-        if (finalPermission.receive !== 'granted') {
-          console.log('PUSH STOP permission not granted');
+        if (permission.receive !== 'granted') {
+          console.log('PUSH DENIED');
           return;
         }
 
-        console.log('PUSH 8 before register');
+        console.log('PUSH REGISTERING');
 
         await PushNotifications.register();
 
-        console.log('PUSH 9 register called');
+        console.log('PUSH REGISTER CALLED');
       } catch (err) {
         console.error('PUSH FATAL:', err);
       }
     };
 
     run();
-
-    return () => {
-      PushNotifications.removeAllListeners();
-    };
   }, []);
 
   return null;
