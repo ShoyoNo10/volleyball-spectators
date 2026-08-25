@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "757499320833",
+    "project_id": "volleylive-bb303",
+    "storage_bucket": "volleylive-bb303.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:757499320833:android:d809fda0951dac649d7e00",
+        "android_client_info": {
+          "package_name": "mn.volleylive.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC8X9ylLEg667uFyLw1BwABuRfCWUJwfWA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -3,6 +3,7 @@ import Navbar from "../components/Navbar";
 import Navbar2Wrapper from "../components/Navbar2Wrapper";
 import FooterWrapper from "../components/FooterWrapper";
 import { Analytics } from "@vercel/analytics/next";
+import PushNotifications from "../components/PushNotifications";
 
 export const metadata = {
   title: "VolleyLive – Volleyball Live Stream & Volleyball Schedule Mongolia",
@@ -23,6 +24,7 @@ export default function RootLayout({
         {children}
         <FooterWrapper />
         <Analytics />
+        <PushNotifications />
       </body>
     </html>
   );
