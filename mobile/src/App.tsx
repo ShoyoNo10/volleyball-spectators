@@ -2,6 +2,8 @@ import { HashRouter, Navigate, Route, Routes } from "react-router-dom";
 
 import LivePage from "./pages/Live";
 import AppLayout from "./layout/AppLayout";
+import LoginPage from "./pages/Login";
+import SignupPage from "./pages/Signup";
 
 function Placeholder({ title }: { title: string }) {
   return (
@@ -28,14 +30,14 @@ export default function App() {
           />
 
           <Route path="/standings" element={<Placeholder title="Хүснэгт" />} />
-          
+
           <Route path="/live" element={<LivePage />} />
 
           <Route path="/packages" element={<Placeholder title="Pro эрх" />} />
 
-          <Route path="/login" element={<Placeholder title="Нэвтрэх" />} />
-
-          <Route path="/signup" element={<Placeholder title="Бүртгүүлэх" />} />
+          <Route path="/login" element={<LoginPage />} />
+          
+          <Route path="/signup" element={<SignupPage />} />
 
           <Route
             path="/ranking"

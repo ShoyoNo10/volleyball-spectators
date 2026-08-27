@@ -7,6 +7,7 @@ import { Gem, User2, Globe, Phone, LogOut, X } from "lucide-react";
 import { getDeviceId } from "../lib/device";
 import { apiUrl } from "../lib/api";
 import { authHeaders } from "../lib/auth";
+import { removeToken } from "../lib/auth";
 
 type MeResponse = {
   user: string | null;
@@ -152,29 +153,60 @@ const res = await fetch(
     }
   }, [loadingMe, me]);
 
+  // const logout = async () => {
+  //   try {
+  //     await fetch(apiUrl("/api/auth/logout"), {
+  //       method: "POST",
+  //       credentials: "include",
+  //     });
+  //   } catch (error) {
+  //     console.error(error);
+  //   }
+
+  //   sessionStorage.removeItem("me_cache");
+
+  //   sessionStorage.removeItem("me_cache_at");
+
+  //   setMe({
+  //     user: null,
+  //     isPro: false,
+  //   });
+
+  //   navigate("/login", {
+  //     replace: true,
+  //   });
+  // };
+
+
   const logout = async () => {
-    try {
-      await fetch(apiUrl("/api/auth/logout"), {
+  try {
+    await fetch(
+      apiUrl("/api/auth/logout"),
+      {
         method: "POST",
-        credentials: "include",
-      });
-    } catch (error) {
-      console.error(error);
-    }
+        headers: {
+          "x-client": "mobile",
+        },
+      },
+    );
+  } catch (error) {
+    console.error(error);
+  }
 
-    sessionStorage.removeItem("me_cache");
+  removeToken();
 
-    sessionStorage.removeItem("me_cache_at");
+  sessionStorage.removeItem("me_cache");
+  sessionStorage.removeItem("me_cache_at");
 
-    setMe({
-      user: null,
-      isPro: false,
-    });
+  setMe({
+    user: null,
+    isPro: false,
+  });
 
-    navigate("/login", {
-      replace: true,
-    });
-  };
+  navigate("/login", {
+    replace: true,
+  });
+};
 
   const proDaysLeft = me.proExpires
     ? Math.max(
