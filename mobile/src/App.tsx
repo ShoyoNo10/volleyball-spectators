@@ -4,6 +4,8 @@ import LivePage from "./pages/Live";
 import AppLayout from "./layout/AppLayout";
 import LoginPage from "./pages/Login";
 import SignupPage from "./pages/Signup";
+import PackagesPage from "./pages/Packages";
+import CheckoutPage from "./pages/Checkout";
 
 function Placeholder({ title }: { title: string }) {
   return (
@@ -33,10 +35,12 @@ export default function App() {
 
           <Route path="/live" element={<LivePage />} />
 
-          <Route path="/packages" element={<Placeholder title="Pro эрх" />} />
+          <Route path="/packages" element={<PackagesPage />} />
+
+          <Route path="/checkout" element={<CheckoutPage />} />
 
           <Route path="/login" element={<LoginPage />} />
-          
+
           <Route path="/signup" element={<SignupPage />} />
 
           <Route
