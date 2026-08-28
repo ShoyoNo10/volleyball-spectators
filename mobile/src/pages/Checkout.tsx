@@ -253,12 +253,12 @@ export default function CheckoutPage() {
 
   /* ================= OPEN QPAY ================= */
 
-  const handleOpenQpay = () => {
-    if (!data?.url) return;
+//   const handleOpenQpay = () => {
+//     if (!data?.url) return;
 
-    window.location.href =
-      data.url;
-  };
+//     window.location.href =
+//       data.url;
+//   };
 
   const handleOpenApp = (
     link?: string,
@@ -493,7 +493,7 @@ export default function CheckoutPage() {
 
           {/* QPAY MAIN BUTTON */}
 
-          {data?.url && (
+          {/* {data?.url && (
             <button
               onClick={
                 handleOpenQpay
@@ -514,7 +514,7 @@ export default function CheckoutPage() {
             >
               QPay нээх
             </button>
-          )}
+          )} */}
 
           <button
             onClick={
