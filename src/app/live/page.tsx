@@ -958,7 +958,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Gem, Play } from "lucide-react";
+import { Gem, Play, Clock } from "lucide-react";
 import { getDeviceId } from "@/src/lib/device";
 import HlsPlayer from "@/src/components/video/HlsPlayer";
 
@@ -1327,9 +1327,7 @@ export default function LivePage() {
         <section className="mb-7">
           <div className="mb-3 flex items-end justify-between gap-3">
             <div>
-              <h2 className="text-base font-black sm:text-lg">
-                Нөхөж үзэх тэмцээнүүд
-              </h2>
+              <h2 className="text-base font-black sm:text-lg">Тэмцээнүүд</h2>
 
               <p className="mt-0.5 text-[11px] text-white/40">
                 Хажуу тийш гүйлгээд тэмцээнээ сонгоно уу
@@ -1337,12 +1335,12 @@ export default function LivePage() {
             </div>
           </div>
 
-  <div className="relative">
-  {/* LEFT ARROW */}
-  <button
-    type="button"
-    onClick={() => scrollRow(competitionScrollRef, "left")}
-    className="
+          <div className="relative">
+            {/* LEFT ARROW */}
+            <button
+              type="button"
+              onClick={() => scrollRow(competitionScrollRef, "left")}
+              className="
       hidden sm:flex
       absolute left-[-52px] top-[42px] z-20
       h-11 w-11
@@ -1355,15 +1353,15 @@ export default function LivePage() {
       transition
       hover:bg-white/10
     "
-  >
-    ‹
-  </button>
+            >
+              ‹
+            </button>
 
-  {/* RIGHT ARROW */}
-  <button
-    type="button"
-    onClick={() => scrollRow(competitionScrollRef, "right")}
-    className="
+            {/* RIGHT ARROW */}
+            <button
+              type="button"
+              onClick={() => scrollRow(competitionScrollRef, "right")}
+              className="
       hidden sm:flex
       absolute right-[-52px] top-[42px] z-20
       h-11 w-11
@@ -1376,17 +1374,15 @@ export default function LivePage() {
       transition
       hover:bg-white/10
     "
-  >
-    ›
-  </button>
+            >
+              ›
+            </button>
 
-  {/* SCROLLER */}
-  <div
-    ref={competitionScrollRef}
-    onPointerDown={(e) =>
-      enableDragScroll(e, competitionScrollRef)
-    }
-    className="
+            {/* SCROLLER */}
+            <div
+              ref={competitionScrollRef}
+             
+              className="
       flex gap-3 overflow-x-auto pb-2
       scroll-smooth
       cursor-grab active:cursor-grabbing
@@ -1394,46 +1390,42 @@ export default function LivePage() {
       [scrollbar-width:none]
       [&::-webkit-scrollbar]:hidden
     "
-  >
-    {competitions.map((c) => {
-      const disabled = disabledComps[c._id];
-      const selected = selectedCompetition === c._id;
+            >
+              {competitions.map((c) => {
+                const disabled = disabledComps[c._id];
+                const selected = selectedCompetition === c._id;
 
-      return (
-        <button
-          key={c._id}
-          onClick={() => pickCompetition(c)}
-          disabled={disabled}
-          className={`w-[145px] shrink-0 text-left transition sm:w-[175px] ${
-            disabled
-              ? "opacity-35"
-              : "hover:-translate-y-0.5"
-          }`}
-        >
-          <div
-            className={`relative aspect-[16/9] overflow-hidden rounded-xl border bg-[#111] ${
-              selected
-                ? "border-cyan-400/70"
-                : "border-white/10"
-            }`}
-          >
-            <img
-              src={c.logo}
-              alt={c.name}
-              className="absolute inset-0 h-full w-full object-cover"
-            />
+                return (
+                  <button
+                    key={c._id}
+                    onClick={() => pickCompetition(c)}
+                    disabled={disabled}
+                    className={`w-[145px] shrink-0 text-left transition sm:w-[175px] ${
+                      disabled ? "opacity-35" : "hover:-translate-y-0.5"
+                    }`}
+                  >
+                    <div
+                      className={`relative aspect-[16/9] overflow-hidden rounded-xl border bg-[#111] ${
+                        selected ? "border-cyan-400/70" : "border-white/10"
+                      }`}
+                    >
+                      <img
+                        src={c.logo}
+                        alt={c.name}
+                        className="absolute inset-0 h-full w-full object-cover"
+                      />
 
-            <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
+                    </div>
+
+                    <div className="mt-1.5 truncate text-[11px] font-bold text-white/80">
+                      {c.name}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
           </div>
-
-          <div className="mt-1.5 truncate text-[11px] font-bold text-white/80">
-            {c.name}
-          </div>
-        </button>
-      );
-    })}
-  </div>
-</div>
         </section>
 
         {/* FEATURED / MATCHES */}
@@ -1441,7 +1433,7 @@ export default function LivePage() {
           <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
             <div>
               <h1 className="text-xl font-black tracking-tight sm:text-2xl">
-                Featured
+                Шууд
               </h1>
               <p className="text-[11px] text-white/40">
                 Шууд болон удахгүй эхлэх тоглолтууд
@@ -1482,12 +1474,12 @@ export default function LivePage() {
               Одоогоор тоглолт байхгүй
             </div>
           ) : (
-<div className="relative">
-  {/* LEFT ARROW */}
-  <button
-    type="button"
-    onClick={() => scrollRow(matchScrollRef, "left")}
-    className="
+            <div className="relative">
+              {/* LEFT ARROW */}
+              <button
+                type="button"
+                onClick={() => scrollRow(matchScrollRef, "left")}
+                className="
       hidden sm:flex
       absolute left-[-58px] top-[95px] z-20
       h-12 w-12
@@ -1500,15 +1492,15 @@ export default function LivePage() {
       transition
       hover:bg-white/10
     "
-  >
-    ‹
-  </button>
+              >
+                ‹
+              </button>
 
-  {/* RIGHT ARROW */}
-  <button
-    type="button"
-    onClick={() => scrollRow(matchScrollRef, "right")}
-    className="
+              {/* RIGHT ARROW */}
+              <button
+                type="button"
+                onClick={() => scrollRow(matchScrollRef, "right")}
+                className="
       hidden sm:flex
       absolute right-[-58px] top-[95px] z-20
       h-12 w-12
@@ -1521,16 +1513,14 @@ export default function LivePage() {
       transition
       hover:bg-white/10
     "
-  >
-    ›
-  </button>
+              >
+                ›
+              </button>
 
-  <div
-    ref={matchScrollRef}
-    onPointerDown={(e) =>
-      enableDragScroll(e, matchScrollRef)
-    }
-    className="
+              <div
+                ref={matchScrollRef}
+               
+                className="
       flex gap-4 overflow-x-auto pb-4
       scroll-smooth
       cursor-grab active:cursor-grabbing
@@ -1538,23 +1528,23 @@ export default function LivePage() {
       [scrollbar-width:none]
       [&::-webkit-scrollbar]:hidden
     "
-  >
-    {sortedMatches.map((m) => (
-      <MatchCard
-        key={m._id}
-        match={m}
-        onOpen={() => openMatch(m)}
-      />
-    ))}
-  </div>
-</div>
+              >
+                {sortedMatches.map((m) => (
+                  <MatchCard
+                    key={m._id}
+                    match={m}
+                    onOpen={() => openMatch(m)}
+                  />
+                ))}
+              </div>
+            </div>
           )}
         </section>
 
         {/* LATEST REPLAY - competition selection no longer replaces this section */}
         <section className="mt-9">
           <div className="mb-3">
-            <h2 className="text-lg font-black">Latest Replay</h2>
+            <h2 className="text-lg font-black">Нөхөж үзэх</h2>
             <p className="text-[11px] text-white/40">
               Хамгийн сүүлд нэмэгдсэн бичлэгүүд
             </p>
@@ -1565,14 +1555,12 @@ export default function LivePage() {
               Одоогоор replay байхгүй
             </div>
           ) : (
-<div className="relative">
-  {/* LEFT */}
-  <button
-    type="button"
-    onClick={() =>
-      scrollRow(latestReplayScrollRef, "left")
-    }
-    className="
+            <div className="relative">
+              {/* LEFT */}
+              <button
+                type="button"
+                onClick={() => scrollRow(latestReplayScrollRef, "left")}
+                className="
       hidden sm:flex
       absolute left-[-58px] top-[70px] z-20
       h-12 w-12
@@ -1585,17 +1573,15 @@ export default function LivePage() {
       transition
       hover:bg-white/10
     "
-  >
-    ‹
-  </button>
+              >
+                ‹
+              </button>
 
-  {/* RIGHT */}
-  <button
-    type="button"
-    onClick={() =>
-      scrollRow(latestReplayScrollRef, "right")
-    }
-    className="
+              {/* RIGHT */}
+              <button
+                type="button"
+                onClick={() => scrollRow(latestReplayScrollRef, "right")}
+                className="
       hidden sm:flex
       absolute right-[-58px] top-[70px] z-20
       h-12 w-12
@@ -1608,16 +1594,14 @@ export default function LivePage() {
       transition
       hover:bg-white/10
     "
-  >
-    ›
-  </button>
+              >
+                ›
+              </button>
 
-  <div
-    ref={latestReplayScrollRef}
-    onPointerDown={(e) =>
-      enableDragScroll(e, latestReplayScrollRef)
-    }
-    className="
+              <div
+                ref={latestReplayScrollRef}
+   
+                className="
       flex gap-4 overflow-x-auto pb-3
       scroll-smooth
       cursor-grab active:cursor-grabbing
@@ -1625,35 +1609,37 @@ export default function LivePage() {
       [scrollbar-width:none]
       [&::-webkit-scrollbar]:hidden
     "
-  >
-    {latestVideos.slice(0, 10).map((v) => (
-      <button
-        key={v._id}
-        onClick={() => openReplay(v.videoUrl, v.title)}
-        className="w-[230px] shrink-0 text-left sm:w-[280px]"
-      >
-        <div className="group relative aspect-video overflow-hidden rounded-xl border border-white/10 bg-black">
-          <img
-            src={v.thumbnail}
-            alt={v.title}
-            className="absolute inset-0 h-full w-full object-cover transition duration-300 group-hover:scale-105"
-          />
+              >
+                {latestVideos.slice(0, 10).map((v) => (
+       <button
+  key={v._id}
+  onClick={() => openReplay(v.videoUrl, v.title)}
+  className="flex w-[230px] shrink-0 flex-col text-left sm:w-[280px]"
+>
+  {/* IMAGE */}
+  <div className="group relative aspect-video w-full overflow-hidden rounded-xl border border-white/10 bg-black">
+    <img
+      src={v.thumbnail}
+      alt={v.title}
+      className="absolute inset-0 h-full w-full object-cover transition duration-300 group-hover:scale-105"
+    />
 
-          <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-transparent" />
+    <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-transparent" />
 
-          <div className="absolute bottom-2 left-2 flex items-center gap-1 rounded-md bg-black/70 px-2 py-1 text-[10px] font-black">
-            <Play size={11} fill="currentColor" />
-            REPLAY
-          </div>
-        </div>
-
-        <div className="mt-2 line-clamp-2 text-sm font-bold leading-snug text-white/90">
-          {v.title}
-        </div>
-      </button>
-    ))}
+    <div className="absolute bottom-2 left-2 flex items-center gap-1 rounded-md bg-black/70 px-2 py-1 text-[10px] font-black">
+      <Play size={11} fill="currentColor" />
+      REPLAY
+    </div>
   </div>
-</div>
+
+  {/* TITLE */}
+  <div className="mt-2 min-h-[40px] line-clamp-2 text-sm font-bold leading-5 text-white/90">
+    {v.title}
+  </div>
+</button>
+                ))}
+              </div>
+            </div>
           )}
         </section>
       </div>
@@ -1720,26 +1706,29 @@ export default function LivePage() {
                 Одоогоор replay байхгүй
               </div>
             ) : (
-              <div className="grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-3 sm:gap-x-4 lg:grid-cols-4">
-                {competitionVideos.map((v) => (
-                  <button
-                    key={v._id}
-                    onClick={() => openReplay(v.videoUrl, v.title)}
-                    className="min-w-0 text-left"
-                  >
-                    <div className="group relative aspect-video overflow-hidden rounded-lg bg-[#171717]">
-                      <img
-                        src={v.thumbnail}
-                        alt={v.title}
-                        className="absolute inset-0 h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
-                      />
-                    </div>
-                    <div className="mt-2 line-clamp-3 text-[12px] font-medium leading-[1.35] text-white/90 sm:text-sm">
-                      {v.title}
-                    </div>
-                  </button>
-                ))}
-              </div>
+    <div className="grid grid-cols-2 items-start gap-x-3 gap-y-5 sm:grid-cols-3 sm:gap-x-4 lg:grid-cols-4">
+  {competitionVideos.map((v) => (
+    <button
+      key={v._id}
+      onClick={() => openReplay(v.videoUrl, v.title)}
+      className="flex min-w-0 flex-col text-left"
+    >
+      {/* THUMBNAIL */}
+      <div className="group relative aspect-video w-full overflow-hidden rounded-lg bg-[#171717]">
+        <img
+          src={v.thumbnail}
+          alt={v.title}
+          className="absolute inset-0 h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
+        />
+      </div>
+
+      {/* TITLE */}
+      <div className="mt-2 min-h-[48px] line-clamp-3 text-[12px] font-medium leading-[1.35] text-white/90 sm:min-h-[57px] sm:text-sm">
+        {v.title}
+      </div>
+    </button>
+  ))}
+</div>
             )}
           </div>
         </div>
@@ -1853,11 +1842,33 @@ function MatchCard({ match, onOpen }: { match: Match; onOpen: () => void }) {
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-black/10" />
 
         <div className="absolute left-2 top-2 flex items-center gap-2">
-          {isLive && (
-            <span className="rounded-md bg-white px-2 py-1 text-[10px] font-black text-black shadow">
-              <span className="mr-1 text-red-600">●</span> LIVE
-            </span>
-          )}
+{isLive && (
+  <span
+    className="
+      relative flex items-center gap-1.5
+      overflow-hidden
+      rounded-md
+      border border-red-500/40
+      bg-red-600
+      px-2.5 py-1
+      text-[10px] font-black text-white
+      shadow-[0_0_14px_rgba(239,68,68,0.55)]
+    "
+  >
+    {/* soft moving glow */}
+    <span className="absolute inset-0 animate-pulse bg-white/10" />
+
+    {/* animated live dot */}
+    <span className="relative flex h-2 w-2">
+      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-white opacity-70" />
+      <span className="relative inline-flex h-2 w-2 rounded-full bg-white" />
+    </span>
+
+    <span className="relative tracking-wide">
+      LIVE
+    </span>
+  </span>
+)}
           {isUpcoming && (
             <span className="rounded-md bg-black/70 px-2 py-1 text-[10px] font-black text-amber-300 backdrop-blur">
               УДАХГҮЙ
@@ -1870,23 +1881,44 @@ function MatchCard({ match, onOpen }: { match: Match; onOpen: () => void }) {
           )}
         </div>
 
-        <div className="absolute bottom-2 right-2 rounded-md bg-black/75 px-2.5 py-1.5 text-sm font-black tracking-wide backdrop-blur">
-          {match.time}
+        {/* <div className="absolute bottom-2 right-2 rounded-md bg-black/75 px-2.5 py-1.5 text-sm font-black tracking-wide backdrop-blur">
+  {match.time}
+</div> */}
+
+        <div className="absolute bottom-2 right-2 flex items-center gap-1.5 rounded-md bg-black/75 px-2.5 py-1.5 text-sm font-black tracking-wide backdrop-blur">
+          <Clock size={14} strokeWidth={2.5} />
+          <span>{match.time}</span>
         </div>
       </div>
 
-      <div className="mt-2.5">
-        <div className="line-clamp-1 text-sm font-black text-white sm:text-[15px]">
-          {match.teamA} <span className="text-white/35">vs</span> {match.teamB}
-        </div>
-        <div className="mt-1 flex items-center gap-2 text-[11px] font-medium text-white/45">
-          <span>{match.competition || "VolleyLive"}</span>
-          <span>•</span>
-          <span>{genderMN(match.gender)}</span>
-          <span>•</span>
-          <span>{match.date}</span>
-        </div>
-      </div>
+<div className="mt-2.5 min-w-0">
+  {/* TEAM NAME */}
+  <div
+    className="truncate text-sm font-black text-white sm:text-[15px]"
+    title={`${match.teamA} vs ${match.teamB}`}
+  >
+    {match.teamA} <span className="text-white/35">vs</span> {match.teamB}
+  </div>
+
+  {/* COMPETITION / GENDER / DATE */}
+  <div className="mt-1 flex min-w-0 items-center gap-1.5 whitespace-nowrap text-[11px] font-medium text-white/45">
+    <span className="min-w-0 truncate">
+      {match.competition || "VolleyLive"}
+    </span>
+
+    <span className="shrink-0">•</span>
+
+    <span className="shrink-0">
+      {genderMN(match.gender)}
+    </span>
+
+    <span className="shrink-0">•</span>
+
+    <span className="shrink-0">
+      {match.date}
+    </span>
+  </div>
+</div>
     </button>
   );
 }
