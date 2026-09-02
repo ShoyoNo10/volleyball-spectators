@@ -121,36 +121,36 @@ export default function LivePage() {
     });
   };
 
-  const enableDragScroll = (
-    e: React.PointerEvent<HTMLDivElement>,
-    ref: React.RefObject<HTMLDivElement | null>,
-  ) => {
-    // mobile дээр native swipe хэвээр
-    if (e.pointerType === "touch") return;
+  // const enableDragScroll = (
+  //   e: React.PointerEvent<HTMLDivElement>,
+  //   ref: React.RefObject<HTMLDivElement | null>,
+  // ) => {
+  //   // mobile дээр native swipe хэвээр
+  //   if (e.pointerType === "touch") return;
 
-    const el = ref.current;
-    if (!el) return;
+  //   const el = ref.current;
+  //   if (!el) return;
 
-    const startX = e.clientX;
-    const startScrollLeft = el.scrollLeft;
+  //   const startX = e.clientX;
+  //   const startScrollLeft = el.scrollLeft;
 
-    el.setPointerCapture(e.pointerId);
+  //   el.setPointerCapture(e.pointerId);
 
-    const handleMove = (moveEvent: PointerEvent) => {
-      const distance = moveEvent.clientX - startX;
-      el.scrollLeft = startScrollLeft - distance;
-    };
+  //   const handleMove = (moveEvent: PointerEvent) => {
+  //     const distance = moveEvent.clientX - startX;
+  //     el.scrollLeft = startScrollLeft - distance;
+  //   };
 
-    const handleEnd = () => {
-      el.removeEventListener("pointermove", handleMove);
-      el.removeEventListener("pointerup", handleEnd);
-      el.removeEventListener("pointercancel", handleEnd);
-    };
+  //   const handleEnd = () => {
+  //     el.removeEventListener("pointermove", handleMove);
+  //     el.removeEventListener("pointerup", handleEnd);
+  //     el.removeEventListener("pointercancel", handleEnd);
+  //   };
 
-    el.addEventListener("pointermove", handleMove);
-    el.addEventListener("pointerup", handleEnd);
-    el.addEventListener("pointercancel", handleEnd);
-  };
+  //   el.addEventListener("pointermove", handleMove);
+  //   el.addEventListener("pointerup", handleEnd);
+  //   el.addEventListener("pointercancel", handleEnd);
+  // };
 
   // useEffect(() => {
   //   const loadPage = async () => {
@@ -695,7 +695,7 @@ export default function LivePage() {
 
       {/* PRO POPUP - same behavior */}
       {proPopup && (
-        <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/70 p-4 backdrop-blur-md">
+        <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/70 p-4 backdrop-blur-md">
           <div className="relative w-[320px]">
             <div className="absolute -inset-1 rounded-[30px] bg-gradient-to-r from-violet-600 via-fuchsia-500 to-purple-600 opacity-40 blur-xl" />
             <div className="relative overflow-hidden rounded-[30px] border border-white/10 bg-[#070b18] p-6 text-center shadow-[0_0_60px_rgba(124,58,237,0.25)]">

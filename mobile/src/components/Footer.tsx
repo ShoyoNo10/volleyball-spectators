@@ -1,7 +1,7 @@
 import { NavLink } from "react-router-dom";
 import {
   House,
-  TvMinimalPlay,
+  Play,
   Gem,
 } from "lucide-react";
 
@@ -14,7 +14,7 @@ const items = [
   {
     href: "/live",
     label: "Шууд үзэх",
-    Icon: TvMinimalPlay,
+    Icon: Play,
   },
   {
     href: "/packages",

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { Gem, User2, Globe, Phone, LogOut, X } from "lucide-react";
+import { Gem, User2, Globe, Phone, LogOut, X, Dices } from "lucide-react";
 
 import { useRouter, usePathname } from "next/navigation";
 
@@ -53,110 +53,100 @@ export default function Navbar() {
   const redirectedRef = useRef(false);
 
   const fetchMe = async (force = false) => {
-  try {
-    if (!force) {
-      const cachedMe = sessionStorage.getItem("me_cache");
-      const cachedAt = Number(sessionStorage.getItem("me_cache_at") || 0);
+    try {
+      if (!force) {
+        const cachedMe = sessionStorage.getItem("me_cache");
+        const cachedAt = Number(sessionStorage.getItem("me_cache_at") || 0);
 
-      if (cachedMe && Date.now() - cachedAt < 5 * 60 * 1000) {
-        setMe(JSON.parse(cachedMe));
+        if (cachedMe && Date.now() - cachedAt < 5 * 60 * 1000) {
+          setMe(JSON.parse(cachedMe));
+          setLoadingMe(false);
+          return;
+        }
+      }
+
+      const deviceId = getDeviceId();
+
+      const res = await fetch("/api/auth/me", {
+        cache: "no-store",
+        headers: {
+          "x-device-id": deviceId,
+        },
+      });
+
+      if (res.status === 503) {
         setLoadingMe(false);
         return;
       }
-    }
 
-    const deviceId = getDeviceId();
+      const data: MeResponse = await res.json();
 
-    const res = await fetch("/api/auth/me", {
-      cache: "no-store",
-      headers: {
-        "x-device-id": deviceId,
-      },
-    });
+      const onAuthPage = pathname === "/login" || pathname === "/signup";
 
-    if (res.status === 503) {
-      setLoadingMe(false);
-      return;
-    }
+      if (data.forceLogout) {
+        sessionStorage.removeItem("me_cache");
+        sessionStorage.removeItem("me_cache_at");
 
-    const data: MeResponse = await res.json();
+        setMe({ user: null, isPro: false });
 
-    const onAuthPage = pathname === "/login" || pathname === "/signup";
+        if (!onAuthPage && !redirectedRef.current) {
+          redirectedRef.current = true;
+          router.replace("/login");
+        }
 
-    if (data.forceLogout) {
-      sessionStorage.removeItem("me_cache");
-      sessionStorage.removeItem("me_cache_at");
-
-      setMe({ user: null, isPro: false });
-
-      if (!onAuthPage && !redirectedRef.current) {
-        redirectedRef.current = true;
-        router.replace("/login");
+        return;
       }
 
+      redirectedRef.current = false;
+
+      sessionStorage.setItem("me_cache", JSON.stringify(data));
+      sessionStorage.setItem("me_cache_at", String(Date.now()));
+
+      setMe(data);
+    } catch {
+      setLoadingMe(false);
       return;
-    }
-
-    redirectedRef.current = false;
-
-    sessionStorage.setItem("me_cache", JSON.stringify(data));
-    sessionStorage.setItem("me_cache_at", String(Date.now()));
-
-    setMe(data);
-  } catch {
-    setLoadingMe(false);
-    return;
-  } finally {
-    setLoadingMe(false);
-  }
-};
-
-
-
-useEffect(() => {
-  fetchMe();
-
-  const onFocus = () => fetchMe(true);
-
-  const onVisible = () => {
-    if (document.visibilityState === "visible") {
-      fetchMe(true);
+    } finally {
+      setLoadingMe(false);
     }
   };
 
-  const onAuthChanged = () => fetchMe(true);
+  useEffect(() => {
+    fetchMe();
 
-  window.addEventListener("focus", onFocus);
-  document.addEventListener("visibilitychange", onVisible);
-  window.addEventListener("auth-changed", onAuthChanged);
+    const onFocus = () => fetchMe(true);
 
-  return () => {
-    window.removeEventListener("focus", onFocus);
-    document.removeEventListener("visibilitychange", onVisible);
-    window.removeEventListener("auth-changed", onAuthChanged);
-  };
-}, []);
+    const onVisible = () => {
+      if (document.visibilityState === "visible") {
+        fetchMe(true);
+      }
+    };
 
+    const onAuthChanged = () => fetchMe(true);
 
+    window.addEventListener("focus", onFocus);
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("auth-changed", onAuthChanged);
 
+    return () => {
+      window.removeEventListener("focus", onFocus);
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("auth-changed", onAuthChanged);
+    };
+  }, []);
 
-useEffect(() => {
-  if (!loadingMe && me.user && !me.hasEmail) {
-    const key = `gmail-popup-${me.user}`;
+  useEffect(() => {
+    if (!loadingMe && me.user && !me.hasEmail) {
+      const key = `gmail-popup-${me.user}`;
 
-    const alreadyShown = sessionStorage.getItem(key);
+      const alreadyShown = sessionStorage.getItem(key);
 
-    if (!alreadyShown) {
-      setShowProfile(true);
-      sessionStorage.setItem(key, "1");
+      if (!alreadyShown) {
+        setShowProfile(true);
+        sessionStorage.setItem(key, "1");
+      }
     }
-  }
-}, [loadingMe, me]);
-
-
-
-
-
+  }, [loadingMe, me]);
 
   const logout = async () => {
     await fetch("/api/auth/logout", {
@@ -184,7 +174,7 @@ useEffect(() => {
 
   return (
     <>
-<nav className="bg-[#05070D] text-white px-4 py-3">
+      <nav className="bg-[#05070D] text-white px-4 py-3">
         <div className="flex justify-between items-center gap-2">
           <Link href="/news">
             <Image
@@ -327,6 +317,14 @@ ${open ? "max-h-[500px] opacity-100 mt-3" : "max-h-0 opacity-0"}
               >
                 <Phone size={18} />
                 Холбогдох
+              </Link>
+              <Link
+                href="/prediction"
+                onClick={() => setOpen(false)}
+                className="flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-2"
+              >
+                <Dices size={18} />
+                Таамаг
               </Link>
             </div>
 

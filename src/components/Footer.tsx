@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { House , TvMinimalPlay, Gem } from "lucide-react";
+import { House , Play, Gem } from "lucide-react";
 
 const items = [
   { href: "/news", label: "Нүүр", Icon: House  },
-  { href: "/live", label: "Шууд үзэх", Icon: TvMinimalPlay },
+  { href: "/live", label: "Шууд үзэх", Icon: Play },
   { href: "/packages", label: "Pro эрх", Icon: Gem },
 ];
 
