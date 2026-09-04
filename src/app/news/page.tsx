@@ -65,28 +65,26 @@ export default function NewsPage() {
   //     });
   // }, []);
 
-
-
   useEffect(() => {
-  fetch("/api/news")
-    .then((res) => res.json())
-    .then((data: News[]) => {
-      setNews(data);
+    fetch("/api/news")
+      .then((res) => res.json())
+      .then((data: News[]) => {
+        setNews(data);
 
-      const map: Record<string, boolean> = {};
-      data.forEach((n) => {
-        map[n._id] = Boolean(localStorage.getItem(`liked_${n._id}`));
+        const map: Record<string, boolean> = {};
+        data.forEach((n) => {
+          map[n._id] = Boolean(localStorage.getItem(`liked_${n._id}`));
+        });
+
+        setLikedMap(map);
+      })
+      .catch((err) => {
+        console.error(err);
+      })
+      .finally(() => {
+        setLoading(false);
       });
-
-      setLikedMap(map);
-    })
-    .catch((err) => {
-      console.error(err);
-    })
-    .finally(() => {
-      setLoading(false);
-    });
-}, []);
+  }, []);
 
   // 🔹 Like handler
   const handleLike = async (id: string) => {
@@ -145,10 +143,10 @@ export default function NewsPage() {
     <>
       <div className="bg-black min-h-screen p-3 sm:p-4 md:pb-16 md:p-8 pb-16">
         {/* ✅ DESKTOP ONLY — countdown тусдаа, дээрээ голд */}
-      {/* COUNTDOWN BANNER */}
-  <div className="w-full max-w-7xl mx-auto mb-6">
-    <CountdownBanner logoSrc="/continental.png" />
-  </div>
+        {/* COUNTDOWN BANNER */}
+        {/* <div className="w-full max-w-7xl mx-auto mb-6">
+          <CountdownBanner logoSrc="/continental.png" />
+        </div> */}
 
         {/* ✅ GRID */}
         <div
@@ -167,14 +165,14 @@ export default function NewsPage() {
           </div> */}
 
           {loading && (
-  <div className="col-span-full">
-    <VolleyballLoader />
-  </div>
-)}
+            <div className="col-span-full">
+              <VolleyballLoader />
+            </div>
+          )}
 
-{!loading && news.length === 0 && (
-  <p className="text-gray-500">Мэдээ олдсонгүй</p>
-)}
+          {!loading && news.length === 0 && (
+            <p className="text-gray-500">Мэдээ олдсонгүй</p>
+          )}
 
           {news.map((n) => {
             const liked = likedMap[n._id];
