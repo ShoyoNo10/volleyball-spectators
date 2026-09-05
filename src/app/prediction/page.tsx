@@ -1589,8 +1589,8 @@ export default function PredictionPage() {
                                   }`}
                                 >
                                   {mine.isCorrect
-                                    ? `✓ ЗӨВ ТААЛАА  +${mine.points} ОНОО`
-                                    : "✕ БУРУУ ТААЛАА  +0 ОНОО"}
+                                    ? `✓ Таамаг зөв  +${mine.points} ОНОО`
+                                    : "✕ Таамаг буруу  +0 ОНОО"}
                                 </div>
                               </div>
                             ) : (

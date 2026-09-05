@@ -136,9 +136,15 @@ export default function Dashboard() {
         </Link>
         <Link
           href="/admin/predictions"
-          className="bg-gray-300 p-6 rounded-xl shadow hover:scale-105 transition"
+          className="bg-cyan-300 p-6 rounded-xl shadow hover:scale-105 transition"
         >
           Manage predictions
+        </Link>
+        <Link
+          href="/admin/banners"
+          className="bg-red-800 p-6 rounded-xl shadow hover:scale-105 transition"
+        >
+          Manage banner
         </Link>
       </div>
     </div>
