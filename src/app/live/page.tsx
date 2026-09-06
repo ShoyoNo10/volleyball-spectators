@@ -1804,9 +1804,10 @@ export default function LivePage() {
                   </span>
                 )}
               </div>
-              <div className="mt-1 text-[12px] text-white/45">
-                {activeMatch.time} • {genderMN(activeMatch.gender)}
-              </div>
+            <div className="mt-1 text-[12px] text-white/45">
+  {activeMatch.competition || "VolleyLive"} •{" "}
+  {genderMN(activeMatch.gender)} • {activeMatch.time}
+</div>
             </div>
           </div>
         </div>

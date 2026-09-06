@@ -128,8 +128,12 @@ export default function VolleyballLoader() {
           </svg>
         </div> */}
 
-
-        <Volleyball className="h-14 w-14 animate-bounce text-white" />
+<img
+src="/loading.png"
+alt="Volleyball"
+className="h-16 w-16 animate-bounce"
+/>
+        {/* <Volleyball className="h-14 w-14 animate-bounce text-white" /> */}
 
         {/* Text */}
         <div className="flex items-center gap-2 text-gray-500">

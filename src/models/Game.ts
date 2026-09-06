@@ -1,43 +1,127 @@
-import mongoose from "mongoose";
+import { Schema, model, models } from "mongoose";
 
-const GameSchema = new mongoose.Schema(
+const TeamSnapshotSchema = new Schema(
   {
-    week: { type: String, default: "" },
-    description: { type: String, default: "" },
-    gender: { type: String, enum: ["men", "women"], default: "men" },
+    name: {
+      type: String,
+      default: "",
+      trim: true,
+    },
+    logo: {
+      type: String,
+      default: "",
+      trim: true,
+    },
+  },
+  { _id: false }
+);
 
-    date: { type: String, required: true },
-    time: { type: String, required: true },
+const ScoreSchema = new Schema(
+  {
+    a: {
+      type: Number,
+      default: 0,
+    },
+    b: {
+      type: Number,
+      default: 0,
+    },
+  },
+  { _id: false }
+);
 
-    teamAId: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "Team",
+const GameSchema = new Schema(
+  {
+    week: {
+      type: String,
+      default: "",
+    },
+
+    description: {
+      type: String,
+      default: "",
+    },
+
+    gender: {
+      type: String,
+      enum: ["men", "women"],
+      default: "men",
+    },
+
+    date: {
+      type: String,
       required: true,
     },
-    teamBId: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "Team",
+
+    time: {
+      type: String,
       required: true,
+    },
+
+    teamAId: {
+      type: Schema.Types.ObjectId,
+      ref: "Team",
+      default: null,
+    },
+
+    teamBId: {
+      type: Schema.Types.ObjectId,
+      ref: "Team",
+      default: null,
+    },
+
+    teamA: {
+      type: TeamSnapshotSchema,
+      default: () => ({
+        name: "",
+        logo: "",
+      }),
+    },
+
+    teamB: {
+      type: TeamSnapshotSchema,
+      default: () => ({
+        name: "",
+        logo: "",
+      }),
+    },
+
+    finished: {
+      type: Boolean,
+      default: false,
+    },
+
+    liveUrl: {
+      type: String,
+      default: "",
+    },
+
+    score: {
+      type: ScoreSchema,
+      default: () => ({
+        a: 0,
+        b: 0,
+      }),
     },
 
     errors: {
-  a: { type: Number, default: 0 },
-  b: { type: Number, default: 0 },
-},
-
-    finished: { type: Boolean, default: false },
-    liveUrl: { type: String, default: "" },
-
-    score: {
-      a: { type: Number, default: 0 },
-      b: { type: Number, default: 0 },
+      type: ScoreSchema,
+      default: () => ({
+        a: 0,
+        b: 0,
+      }),
     },
 
-
-
-    sets: { type: [String], default: [] },
+    sets: {
+      type: [String],
+      default: [],
+    },
   },
-  { timestamps: true },
+  {
+    timestamps: true,
+  }
 );
 
-export default mongoose.models.Game || mongoose.model("Game", GameSchema);
+const Game = models.Game || model("Game", GameSchema);
+
+export default Game;

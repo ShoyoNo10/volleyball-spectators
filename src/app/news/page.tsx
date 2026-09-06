@@ -343,12 +343,6 @@
 //   );
 // }
 
-
-
-
-
-
-
 "use client";
 
 import { useEffect, useRef, useState } from "react";
@@ -1017,13 +1011,13 @@ export default function NewsPage() {
           NEWS MODAL
       ================================================= */}
 
- {/* =================================================
+      {/* =================================================
     FULL SCREEN NEWS VIEW
 ================================================= */}
 
-{activePost && (
-  <div
-    className="
+      {activePost && (
+        <div
+          className="
       fixed
       inset-0
       z-50
@@ -1031,11 +1025,11 @@ export default function NewsPage() {
       text-white
       overflow-y-auto
     "
-  >
-    {/* TOP BAR */}
+        >
+          {/* TOP BAR */}
 
-    <div
-      className="
+          <div
+            className="
         sticky
         top-0
         z-50
@@ -1046,9 +1040,9 @@ export default function NewsPage() {
         border-b
         border-white/10
       "
-    >
-      <div
-        className="
+          >
+            <div
+              className="
           max-w-5xl
           mx-auto
 
@@ -1062,11 +1056,11 @@ export default function NewsPage() {
           items-center
           justify-between
         "
-      >
-        <button
-          type="button"
-          onClick={() => setActivePost(null)}
-          className="
+            >
+              <button
+                type="button"
+                onClick={() => setActivePost(null)}
+                className="
             flex
             items-center
             gap-2
@@ -1079,30 +1073,29 @@ export default function NewsPage() {
 
             transition
           "
-        >
-          <ChevronLeft size={22} />
+              >
+                <ChevronLeft size={22} />
+                Буцах
+              </button>
 
-          Буцах
-        </button>
-
-        <div
-          className="
+              <div
+                className="
             font-extrabold
             text-sm
             sm:text-base
           "
-        >
-          VolleyLive
-        </div>
+              >
+                VolleyLive
+              </div>
 
-        <div className="w-[70px]" />
-      </div>
-    </div>
+              <div className="w-[70px]" />
+            </div>
+          </div>
 
-    {/* CONTENT */}
+          {/* CONTENT */}
 
-    <main
-      className="
+          <main
+            className="
         max-w-5xl
         mx-auto
 
@@ -1114,27 +1107,27 @@ export default function NewsPage() {
 
         pb-20
       "
-    >
-      {/* AUTHOR */}
+          >
+            {/* AUTHOR */}
 
-      <div
-        className="
+            <div
+              className="
           flex
           items-center
           justify-between
 
           mb-4
         "
-      >
-        <div
-          className="
+            >
+              <div
+                className="
             flex
             items-center
             gap-3
           "
-        >
-          <div
-            className="
+              >
+                <div
+                  className="
               w-10
               h-10
 
@@ -1152,40 +1145,38 @@ export default function NewsPage() {
               font-bold
               text-sm
             "
-          >
-            {activePost.author
-              ?.charAt(0)
-              ?.toUpperCase() || "A"}
-          </div>
+                >
+                  {activePost.author?.charAt(0)?.toUpperCase() || "A"}
+                </div>
 
-          <div>
-            <div
-              className="
+                <div>
+                  <div
+                    className="
                 text-sm
                 sm:text-base
                 font-bold
               "
-            >
-              {activePost.author || "VNL Admin"}
-            </div>
+                  >
+                    {activePost.author || "VNL Admin"}
+                  </div>
 
-            <div
-              className="
+                  <div
+                    className="
                 text-[11px]
                 sm:text-xs
                 text-gray-400
               "
-            >
-              {formatDateMN(activePost.createdAt)}
+                  >
+                    {formatDateMN(activePost.createdAt)}
+                  </div>
+                </div>
+              </div>
             </div>
-          </div>
-        </div>
-      </div>
 
-      {/* TITLE */}
+            {/* TITLE */}
 
-      <h1
-        className="
+            <h1
+              className="
           text-xl
           sm:text-2xl
           md:text-3xl
@@ -1196,14 +1187,14 @@ export default function NewsPage() {
 
           mb-5
         "
-      >
-        {activePost.title}
-      </h1>
+            >
+              {activePost.title}
+            </h1>
 
-      {/* IMAGE */}
+            {/* IMAGE */}
 
-      <div
-        className="
+            <div
+              className="
           relative
           w-full
 
@@ -1217,23 +1208,23 @@ export default function NewsPage() {
           border
           border-white/10
         "
-      >
-        <img
-          src={activePost.image}
-          alt={activePost.title}
-          className="
+            >
+              <img
+                src={activePost.image}
+                alt={activePost.title}
+                className="
             w-full
             max-h-[650px]
             object-contain
             bg-black
           "
-        />
-      </div>
+              />
+            </div>
 
-      {/* LIKE */}
+            {/* LIKE */}
 
-      <div
-        className="
+            <div
+              className="
           flex
           items-center
           gap-2
@@ -1243,13 +1234,11 @@ export default function NewsPage() {
           border-b
           border-white/10
         "
-      >
-        <button
-          type="button"
-          onClick={() =>
-            handleLike(String(activePost._id))
-          }
-          className={`
+            >
+              <button
+                type="button"
+                onClick={() => handleLike(String(activePost._id))}
+                className={`
             transition
 
             ${
@@ -1258,31 +1247,27 @@ export default function NewsPage() {
                 : "text-gray-400 hover:text-red-500"
             }
           `}
-        >
-          <Heart
-            size={23}
-            fill={
-              likedMap[activePost._id]
-                ? "currentColor"
-                : "none"
-            }
-          />
-        </button>
+              >
+                <Heart
+                  size={23}
+                  fill={likedMap[activePost._id] ? "currentColor" : "none"}
+                />
+              </button>
 
-        <span
-          className="
+              <span
+                className="
             text-sm
             text-gray-400
           "
-        >
-          {activePost.likes || 0} likes
-        </span>
-      </div>
+              >
+                {activePost.likes || 0} likes
+              </span>
+            </div>
 
-      {/* DESCRIPTION */}
+            {/* DESCRIPTION */}
 
-      <div
-        className="
+            <div
+              className="
           pt-5
 
           text-[15px]
@@ -1296,12 +1281,12 @@ export default function NewsPage() {
           whitespace-pre-line
           break-words
         "
-      >
-        {activePost.desc}
-      </div>
-    </main>
-  </div>
-)}
+            >
+              {activePost.desc}
+            </div>
+          </main>
+        </div>
+      )}
     </>
   );
 }
