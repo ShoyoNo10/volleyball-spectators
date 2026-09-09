@@ -52,6 +52,9 @@ export default function AdminUsersPage() {
 
   const [message, setMessage] = useState("");
 
+  const [totalUsers, setTotalUsers] = useState(0);
+const [totalPro, setTotalPro] = useState(0);
+
   // =========================
   // ADMIN TOKEN
   // =========================
@@ -103,7 +106,9 @@ export default function AdminUsersPage() {
           throw new Error(data.error || "Users авахад алдаа гарлаа");
         }
 
-        setUsers(data.users || []);
+      setUsers(data.users || []);
+setTotalUsers(data.totalUsers || 0);
+setTotalPro(data.totalPro || 0);
       } catch (error) {
         console.error(error);
 
@@ -322,10 +327,25 @@ export default function AdminUsersPage() {
 
         {/* COUNT */}
 
-        <div className="mb-4 text-sm text-gray-500">
-          Нийт: <span className="font-bold text-black">{users.length}</span>{" "}
-          хэрэглэгч
-        </div>
+     {/* COUNT */}
+
+{/* COUNT */}
+
+<div className="mb-6 flex flex-wrap gap-3">
+  <div className="rounded-xl border bg-white px-4 py-3 shadow-sm">
+    <div className="text-xs text-gray-500">Нийт хэрэглэгч</div>
+    <div className="text-xl font-bold text-black">
+      {totalUsers}
+    </div>
+  </div>
+
+  <div className="rounded-xl border bg-white px-4 py-3 shadow-sm">
+    <div className="text-xs text-gray-500">Pro эрхтэй</div>
+    <div className="text-xl font-bold text-green-600">
+      {totalPro}
+    </div>
+  </div>
+</div>
 
         {/* USERS */}
 
