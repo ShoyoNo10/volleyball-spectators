@@ -1235,26 +1235,53 @@ export default function LivePage() {
     check();
   }, []);
 
-  const sortedMatches = useMemo(() => {
-    const order: Record<MatchStatus, number> = {
-      live: 0,
-      upcoming: 1,
-      finished: 2,
-    };
+  // const sortedMatches = useMemo(() => {
+  //   const order: Record<MatchStatus, number> = {
+  //     live: 0,
+  //     upcoming: 1,
+  //     finished: 2,
+  //   };
 
-    const toMin = (t: string) => {
-      const [h, m] = (t || "00:00").split(":").map(Number);
-      return (h || 0) * 60 + (m || 0);
-    };
+  //   const toMin = (t: string) => {
+  //     const [h, m] = (t || "00:00").split(":").map(Number);
+  //     return (h || 0) * 60 + (m || 0);
+  //   };
 
-    return [...matches]
-      .filter((m) => statusFilter === "all" || m.status === statusFilter)
-      .sort((a, b) => {
-        const statusDiff = order[a.status] - order[b.status];
-        if (statusDiff !== 0) return statusDiff;
-        return toMin(a.time) - toMin(b.time);
-      });
-  }, [matches, statusFilter]);
+  //   return [...matches]
+  //     .filter((m) => statusFilter === "all" || m.status === statusFilter)
+  //     .sort((a, b) => {
+  //       const statusDiff = order[a.status] - order[b.status];
+  //       if (statusDiff !== 0) return statusDiff;
+  //       return toMin(a.time) - toMin(b.time);
+  //     });
+  // }, [matches, statusFilter]);
+
+const sortedMatches = useMemo(() => {
+  const order: Record<MatchStatus, number> = {
+    live: 0,
+    upcoming: 1,
+    finished: 2,
+  };
+
+  const getDateTime = (match: Match) => {
+    const date = match.date || "1970-01-01";
+    const time = match.time || "00:00";
+
+    return new Date(`${date}T${time}:00`).getTime();
+  };
+
+  return [...matches]
+    .filter((m) => statusFilter === "all" || m.status === statusFilter)
+    .sort((a, b) => {
+      // 1. Эхлээд status
+      const statusDiff = order[a.status] - order[b.status];
+      if (statusDiff !== 0) return statusDiff;
+
+      // 2. Дараа нь огноо + цагийг хамтад нь харна
+      return getDateTime(a) - getDateTime(b);
+    });
+}, [matches, statusFilter]);
+
 
   const pickCompetition = async (competition: Competition) => {
     if (disabledComps[competition._id]) return;
@@ -1381,7 +1408,6 @@ export default function LivePage() {
             {/* SCROLLER */}
             <div
               ref={competitionScrollRef}
-             
               className="
       flex gap-3 overflow-x-auto pb-2
       scroll-smooth
@@ -1519,7 +1545,6 @@ export default function LivePage() {
 
               <div
                 ref={matchScrollRef}
-               
                 className="
       flex gap-4 overflow-x-auto pb-4
       scroll-smooth
@@ -1600,7 +1625,6 @@ export default function LivePage() {
 
               <div
                 ref={latestReplayScrollRef}
-   
                 className="
       flex gap-4 overflow-x-auto pb-3
       scroll-smooth
@@ -1611,32 +1635,32 @@ export default function LivePage() {
     "
               >
                 {latestVideos.slice(0, 10).map((v) => (
-       <button
-  key={v._id}
-  onClick={() => openReplay(v.videoUrl, v.title)}
-  className="flex w-[230px] shrink-0 flex-col text-left sm:w-[280px]"
->
-  {/* IMAGE */}
-  <div className="group relative aspect-video w-full overflow-hidden rounded-xl border border-white/10 bg-black">
-    <img
-      src={v.thumbnail}
-      alt={v.title}
-      className="absolute inset-0 h-full w-full object-cover transition duration-300 group-hover:scale-105"
-    />
+                  <button
+                    key={v._id}
+                    onClick={() => openReplay(v.videoUrl, v.title)}
+                    className="flex w-[230px] shrink-0 flex-col text-left sm:w-[280px]"
+                  >
+                    {/* IMAGE */}
+                    <div className="group relative aspect-video w-full overflow-hidden rounded-xl border border-white/10 bg-black">
+                      <img
+                        src={v.thumbnail}
+                        alt={v.title}
+                        className="absolute inset-0 h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                      />
 
-    <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-transparent" />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-transparent" />
 
-    <div className="absolute bottom-2 left-2 flex items-center gap-1 rounded-md bg-black/70 px-2 py-1 text-[10px] font-black">
-      <Play size={11} fill="currentColor" />
-      REPLAY
-    </div>
-  </div>
+                      <div className="absolute bottom-2 left-2 flex items-center gap-1 rounded-md bg-black/70 px-2 py-1 text-[10px] font-black">
+                        <Play size={11} fill="currentColor" />
+                        REPLAY
+                      </div>
+                    </div>
 
-  {/* TITLE */}
-  <div className="mt-2 min-h-[40px] line-clamp-2 text-sm font-bold leading-5 text-white/90">
-    {v.title}
-  </div>
-</button>
+                    {/* TITLE */}
+                    <div className="mt-2 min-h-[40px] line-clamp-2 text-sm font-bold leading-5 text-white/90">
+                      {v.title}
+                    </div>
+                  </button>
                 ))}
               </div>
             </div>
@@ -1706,29 +1730,29 @@ export default function LivePage() {
                 Одоогоор replay байхгүй
               </div>
             ) : (
-    <div className="grid grid-cols-2 items-start gap-x-3 gap-y-5 sm:grid-cols-3 sm:gap-x-4 lg:grid-cols-4">
-  {competitionVideos.map((v) => (
-    <button
-      key={v._id}
-      onClick={() => openReplay(v.videoUrl, v.title)}
-      className="flex min-w-0 flex-col text-left"
-    >
-      {/* THUMBNAIL */}
-      <div className="group relative aspect-video w-full overflow-hidden rounded-lg bg-[#171717]">
-        <img
-          src={v.thumbnail}
-          alt={v.title}
-          className="absolute inset-0 h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
-        />
-      </div>
+              <div className="grid grid-cols-2 items-start gap-x-3 gap-y-5 sm:grid-cols-3 sm:gap-x-4 lg:grid-cols-4">
+                {competitionVideos.map((v) => (
+                  <button
+                    key={v._id}
+                    onClick={() => openReplay(v.videoUrl, v.title)}
+                    className="flex min-w-0 flex-col text-left"
+                  >
+                    {/* THUMBNAIL */}
+                    <div className="group relative aspect-video w-full overflow-hidden rounded-lg bg-[#171717]">
+                      <img
+                        src={v.thumbnail}
+                        alt={v.title}
+                        className="absolute inset-0 h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
+                      />
+                    </div>
 
-      {/* TITLE */}
-      <div className="mt-2 min-h-[48px] line-clamp-3 text-[12px] font-medium leading-[1.35] text-white/90 sm:min-h-[57px] sm:text-sm">
-        {v.title}
-      </div>
-    </button>
-  ))}
-</div>
+                    {/* TITLE */}
+                    <div className="mt-2 min-h-[48px] line-clamp-3 text-[12px] font-medium leading-[1.35] text-white/90 sm:min-h-[57px] sm:text-sm">
+                      {v.title}
+                    </div>
+                  </button>
+                ))}
+              </div>
             )}
           </div>
         </div>
@@ -1804,10 +1828,10 @@ export default function LivePage() {
                   </span>
                 )}
               </div>
-            <div className="mt-1 text-[12px] text-white/45">
-  {activeMatch.competition || "VolleyLive"} •{" "}
-  {genderMN(activeMatch.gender)} • {activeMatch.time}
-</div>
+              <div className="mt-1 text-[12px] text-white/45">
+                {activeMatch.competition || "VolleyLive"} •{" "}
+                {genderMN(activeMatch.gender)} • {activeMatch.time}
+              </div>
             </div>
           </div>
         </div>
@@ -1843,9 +1867,9 @@ function MatchCard({ match, onOpen }: { match: Match; onOpen: () => void }) {
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-black/10" />
 
         <div className="absolute left-2 top-2 flex items-center gap-2">
-{isLive && (
-  <span
-    className="
+          {isLive && (
+            <span
+              className="
       relative flex items-center gap-1.5
       overflow-hidden
       rounded-md
@@ -1855,21 +1879,19 @@ function MatchCard({ match, onOpen }: { match: Match; onOpen: () => void }) {
       text-[10px] font-black text-white
       shadow-[0_0_14px_rgba(239,68,68,0.55)]
     "
-  >
-    {/* soft moving glow */}
-    <span className="absolute inset-0 animate-pulse bg-white/10" />
+            >
+              {/* soft moving glow */}
+              <span className="absolute inset-0 animate-pulse bg-white/10" />
 
-    {/* animated live dot */}
-    <span className="relative flex h-2 w-2">
-      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-white opacity-70" />
-      <span className="relative inline-flex h-2 w-2 rounded-full bg-white" />
-    </span>
+              {/* animated live dot */}
+              <span className="relative flex h-2 w-2">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-white opacity-70" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-white" />
+              </span>
 
-    <span className="relative tracking-wide">
-      LIVE
-    </span>
-  </span>
-)}
+              <span className="relative tracking-wide">LIVE</span>
+            </span>
+          )}
           {isUpcoming && (
             <span className="rounded-md bg-black/70 px-2 py-1 text-[10px] font-black text-amber-300 backdrop-blur">
               УДАХГҮЙ
@@ -1892,34 +1914,30 @@ function MatchCard({ match, onOpen }: { match: Match; onOpen: () => void }) {
         </div>
       </div>
 
-<div className="mt-2.5 min-w-0">
-  {/* TEAM NAME */}
-  <div
-    className="truncate text-sm font-black text-white sm:text-[15px]"
-    title={`${match.teamA} vs ${match.teamB}`}
-  >
-    {match.teamA} <span className="text-white/35">vs</span> {match.teamB}
-  </div>
+      <div className="mt-2.5 min-w-0">
+        {/* TEAM NAME */}
+        <div
+          className="truncate text-sm font-black text-white sm:text-[15px]"
+          title={`${match.teamA} vs ${match.teamB}`}
+        >
+          {match.teamA} <span className="text-white/35">vs</span> {match.teamB}
+        </div>
 
-  {/* COMPETITION / GENDER / DATE */}
-  <div className="mt-1 flex min-w-0 items-center gap-1.5 whitespace-nowrap text-[11px] font-medium text-white/45">
-    <span className="min-w-0 truncate">
-      {match.competition || "VolleyLive"}
-    </span>
+        {/* COMPETITION / GENDER / DATE */}
+        <div className="mt-1 flex min-w-0 items-center gap-1.5 whitespace-nowrap text-[11px] font-medium text-white/45">
+          <span className="min-w-0 truncate">
+            {match.competition || "VolleyLive"}
+          </span>
 
-    <span className="shrink-0">•</span>
+          <span className="shrink-0">•</span>
 
-    <span className="shrink-0">
-      {genderMN(match.gender)}
-    </span>
+          <span className="shrink-0">{genderMN(match.gender)}</span>
 
-    <span className="shrink-0">•</span>
+          <span className="shrink-0">•</span>
 
-    <span className="shrink-0">
-      {match.date}
-    </span>
-  </div>
-</div>
+          <span className="shrink-0">{match.date}</span>
+        </div>
+      </div>
     </button>
   );
 }
