@@ -13,6 +13,8 @@ import TeamsPage from "./pages/Teams";
 import PlayerDetailPage from "./pages/PlayerDetail";
 import SchedulePage from "./pages/Schedule";
 import GameDetailPage from "./pages/GameDetail";
+import StatisticsPage from "./pages/Statistics";
+import StandingsPage from "./pages/Standings";
 
 function Placeholder({ title }: { title: string }) {
   return (
@@ -31,6 +33,14 @@ export default function App() {
 <Route
   path="/schedule"
   element={<SchedulePage />}
+/>
+<Route
+  path="/statistics"
+  element={<StatisticsPage />}
+/>
+<Route
+  path="/standings"
+  element={<StandingsPage />}
 />
           <Route path="/schedule" element={<Placeholder title="Хуваарь" />} />
 

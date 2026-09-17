@@ -76,42 +76,23 @@ interface GamePhoto {
   imageUrl: string;
 }
 
-type ScoreVariant =
-  | "win"
-  | "lose"
-  | "tie";
+type ScoreVariant = "win" | "lose" | "tie";
 
-type ActiveTab =
-  | "general"
-  | "players"
-  | "photos";
+type ActiveTab = "general" | "players" | "photos";
 
 /* ================= HELPERS ================= */
 
 function total(p: Player) {
-  return (
-    Number(p.attack ?? 0) +
-    Number(p.block ?? 0) +
-    Number(p.serve ?? 0)
-  );
+  return Number(p.attack ?? 0) + Number(p.block ?? 0) + Number(p.serve ?? 0);
 }
 
-function topScorers(
-  players: Player[],
-  take = 2,
-) {
+function topScorers(players: Player[], take = 2) {
   return [...(players ?? [])]
-    .sort(
-      (a, b) =>
-        total(b) - total(a),
-    )
+    .sort((a, b) => total(b) - total(a))
     .slice(0, take);
 }
 
-function compareVariant(
-  self: number,
-  other: number,
-): ScoreVariant {
+function compareVariant(self: number, other: number): ScoreVariant {
   if (self > other) {
     return "win";
   }
@@ -190,35 +171,22 @@ const MN_MONTHS = [
   "12-р сар",
 ];
 
-function toDateSafe(
-  dateStr?: string,
-) {
+function toDateSafe(dateStr?: string) {
   if (!dateStr) {
     return null;
   }
 
-  const d =
-    new Date(dateStr);
+  const d = new Date(dateStr);
 
-  return Number.isNaN(
-    d.getTime(),
-  )
-    ? null
-    : d;
+  return Number.isNaN(d.getTime()) ? null : d;
 }
 
 function pad2(n: number) {
-  return String(n).padStart(
-    2,
-    "0",
-  );
+  return String(n).padStart(2, "0");
 }
 
-function formatMNDateLine(
-  dateStr?: string,
-) {
-  const d =
-    toDateSafe(dateStr);
+function formatMNDateLine(dateStr?: string) {
+  const d = toDateSafe(dateStr);
 
   if (!d) {
     return {
@@ -227,19 +195,13 @@ function formatMNDateLine(
     };
   }
 
-  const dayName =
-    MN_DAYS[d.getDay()];
+  const dayName = MN_DAYS[d.getDay()];
 
-  const dd =
-    pad2(d.getDate());
+  const dd = pad2(d.getDate());
 
-  const mm =
-    MN_MONTHS[
-      d.getMonth()
-    ];
+  const mm = MN_MONTHS[d.getMonth()];
 
-  const yyyy =
-    d.getFullYear();
+  const yyyy = d.getFullYear();
 
   return {
     day: dayName,
@@ -247,92 +209,53 @@ function formatMNDateLine(
   };
 }
 
-function normalizeSets(
-  sets?: Array<
-    string | SetScore
-  >,
-): string[] {
+function normalizeSets(sets?: Array<string | SetScore>): string[] {
   if (!Array.isArray(sets)) {
     return [];
   }
 
   return sets
     .map((x) => {
-      if (
-        typeof x ===
-          "object" &&
-        x !== null
-      ) {
+      if (typeof x === "object" && x !== null) {
         return `${x.teamA}-${x.teamB}`;
       }
 
-      return String(x)
-        .replace(":", "-")
-        .replace("–", "-")
-        .trim();
+      return String(x).replace(":", "-").replace("–", "-").trim();
     })
     .filter((s) => {
-      const cleaned =
-        s.replace(/\s+/g, "");
+      const cleaned = s.replace(/\s+/g, "");
 
-      return /^\d+-\d+$/.test(
-        cleaned,
-      );
+      return /^\d+-\d+$/.test(cleaned);
     });
 }
 
 /* ================= PAGE ================= */
 
 export default function GameDetailPage() {
-  const { gameId } =
-    useParams<{
-      gameId: string;
-    }>();
+  const { gameId } = useParams<{
+    gameId: string;
+  }>();
 
-  const [stats, setStats] =
-    useState<GameStats | null>(
-      null,
-    );
+  const [stats, setStats] = useState<GameStats | null>(null);
 
-  const [
-    gameInfo,
-    setGameInfo,
-  ] = useState<Game | null>(
-    null,
-  );
+  const [gameInfo, setGameInfo] = useState<Game | null>(null);
 
-  const [
-    activeTeam,
-    setActiveTeam,
-  ] = useState<"A" | "B">(
-    "A",
-  );
+  const [activeTeam, setActiveTeam] = useState<"A" | "B">("A");
 
-  const [
-    activeTab,
-    setActiveTab,
-  ] =
-    useState<ActiveTab>(
-      "general",
-    );
+  const [activeTab, setActiveTab] = useState<ActiveTab>("general");
 
-  const [photos, setPhotos] =
-    useState<GamePhoto[]>([]);
+  const [photos, setPhotos] = useState<GamePhoto[]>([]);
 
-  const [loading, setLoading] =
-    useState(true);
+  const [loading, setLoading] = useState(true);
 
-  const [error, setError] =
-    useState("");
+  const [error, setError] = useState("");
 
   /* ================= LOAD ================= */
 
   useEffect(() => {
     if (!gameId) {
       setLoading(false);
-      setError(
-        "Game ID олдсонгүй",
-      );
+      setError("Game ID олдсонгүй");
       return;
     }
 
@@ -343,39 +266,22 @@ export default function GameDetailPage() {
         setLoading(true);
         setError("");
 
-        const [
-          statsRes,
-          scheduleRes,
-          photosRes,
-        ] = await Promise.all([
+        const [statsRes, scheduleRes, photosRes] = await Promise.all([
           fetch(
-            apiUrl(
-              `/api/game-stats?gameId=${encodeURIComponent(
-                gameId!,
-              )}`,
-            ),
+            apiUrl(`/api/game-stats?gameId=${encodeURIComponent(gameId!)}`),
             {
               method: "GET",
               cache: "no-store",
             },
           ),
 
-          fetch(
-            apiUrl(
-              "/api/schedule",
-            ),
-            {
-              method: "GET",
-              cache: "no-store",
-            },
-          ),
+          fetch(apiUrl("/api/schedule"), {
+            method: "GET",
+            cache: "no-store",
+          }),
 
           fetch(
-            apiUrl(
-              `/api/game-photos?gameId=${encodeURIComponent(
-                gameId!,
-              )}`,
-            ),
+            apiUrl(`/api/game-photos?gameId=${encodeURIComponent(gameId!)}`),
             {
               method: "GET",
               cache: "no-store",
@@ -384,76 +290,47 @@ export default function GameDetailPage() {
         ]);
 
         if (!statsRes.ok) {
-          throw new Error(
-            `Game stats API: ${statsRes.status}`,
-          );
+          throw new Error(`Game stats API: ${statsRes.status}`);
         }
 
         if (!scheduleRes.ok) {
-          throw new Error(
-            `Schedule API: ${scheduleRes.status}`,
-          );
+          throw new Error(`Schedule API: ${scheduleRes.status}`);
         }
 
-        const statsData =
-          (await statsRes.json()) as GameStats;
+        const statsData = (await statsRes.json()) as GameStats;
 
-        const scheduleData =
-          (await scheduleRes.json()) as Game[];
+        const scheduleData = (await scheduleRes.json()) as Game[];
 
-        let photosData:
-          | GamePhoto[]
-          | unknown = [];
+        let photosData: GamePhoto[] | unknown = [];
 
         if (photosRes.ok) {
-          photosData =
-            await photosRes.json();
+          photosData = await photosRes.json();
         }
 
         if (cancelled) {
           return;
         }
 
-        const found =
-          Array.isArray(
-            scheduleData,
-          )
-            ? scheduleData.find(
-                (game) =>
-                  game._id ===
-                  gameId,
-              )
-            : undefined;
+        const found = Array.isArray(scheduleData)
+          ? scheduleData.find((game) => game._id === gameId)
+          : undefined;
 
         if (!found) {
-          throw new Error(
-            "Game олдсонгүй",
-          );
+          throw new Error("Game олдсонгүй");
         }
 
         setStats(statsData);
         setGameInfo(found);
 
-        setPhotos(
-          Array.isArray(
-            photosData,
-          )
-            ? (photosData as GamePhoto[])
-            : [],
-        );
+        setPhotos(Array.isArray(photosData) ? (photosData as GamePhoto[]) : []);
       } catch (err) {
-        console.error(
-          "GAME DETAIL LOAD ERROR:",
-          err,
-        );
+        console.error("GAME DETAIL LOAD ERROR:", err);
 
         if (!cancelled) {
           setStats(null);
           setGameInfo(null);
 
-          setError(
-            "Тоглолтын мэдээлэл авахад алдаа гарлаа",
-          );
+          setError("Тоглолтын мэдээлэл авахад алдаа гарлаа");
         }
       } finally {
         if (!cancelled) {
@@ -496,20 +373,14 @@ export default function GameDetailPage() {
           "
         />
 
-        <div className="mt-3 text-xs">
-          Тоглолт ачаалж байна...
-        </div>
+        <div className="mt-3 text-xs">Тоглолт ачаалж байна...</div>
       </div>
     );
   }
 
   /* ================= ERROR ================= */
 
-  if (
-    error ||
-    !stats ||
-    !gameInfo
-  ) {
+  if (error || !stats || !gameInfo) {
     return (
       <div
         className="
@@ -523,21 +394,14 @@ export default function GameDetailPage() {
           text-center
         "
       >
-        {error ||
-          "Тоглолтын мэдээлэл олдсонгүй"}
+        {error || "Тоглолтын мэдээлэл олдсонгүй"}
       </div>
     );
   }
 
-  const team =
-    activeTeam === "A"
-      ? stats.teamA
-      : stats.teamB;
+  const team = activeTeam === "A" ? stats.teamA : stats.teamB;
 
-  const sets =
-    normalizeSets(
-      gameInfo.sets,
-    );
+  const sets = normalizeSets(gameInfo.sets);
 
   /* ================= RENDER ================= */
 
@@ -590,16 +454,10 @@ export default function GameDetailPage() {
                     text-gray-100
                   "
                 >
-                  {gameInfo.week ||
-                    "—"}
+                  {gameInfo.week || "—"}
 
                   {gameInfo.gender
-                    ? ` • ${
-                        gameInfo.gender ===
-                        "men"
-                          ? "ЭРЭГТЭЙ"
-                          : "ЭМЭГТЭЙ"
-                      }`
+                    ? ` • ${gameInfo.gender === "men" ? "ЭРЭГТЭЙ" : "ЭМЭГТЭЙ"}`
                     : ""}
                 </div>
 
@@ -611,9 +469,7 @@ export default function GameDetailPage() {
                       text-gray-400
                     "
                   >
-                    {
-                      gameInfo.description
-                    }
+                    {gameInfo.description}
                   </div>
                 ) : null}
               </div>
@@ -635,16 +491,8 @@ export default function GameDetailPage() {
 
                       <div className="flex flex-col items-center gap-2 min-w-0">
                         <img
-                          src={
-                            gameInfo
-                              .teamA
-                              .logo
-                          }
-                          alt={
-                            gameInfo
-                              .teamA
-                              .name
-                          }
+                          src={gameInfo.teamA.logo}
+                          alt={gameInfo.teamA.name}
                           className="
                             w-14
                             h-10
@@ -666,11 +514,7 @@ export default function GameDetailPage() {
                             text-center
                           "
                         >
-                          {
-                            gameInfo
-                              .teamA
-                              .name
-                          }
+                          {gameInfo.teamA.name}
                         </div>
                       </div>
 
@@ -690,9 +534,7 @@ export default function GameDetailPage() {
                         "
                       >
                         <span className="text-2xl font-extrabold text-white tabular-nums">
-                          {gameInfo
-                            .score
-                            ?.a ?? 0}
+                          {gameInfo.score?.a ?? 0}
                         </span>
 
                         <span className="text-gray-300 font-extrabold text-xl">
@@ -700,9 +542,7 @@ export default function GameDetailPage() {
                         </span>
 
                         <span className="text-2xl font-extrabold text-white tabular-nums">
-                          {gameInfo
-                            .score
-                            ?.b ?? 0}
+                          {gameInfo.score?.b ?? 0}
                         </span>
                       </div>
 
@@ -710,16 +550,8 @@ export default function GameDetailPage() {
 
                       <div className="flex flex-col items-center gap-2 min-w-0">
                         <img
-                          src={
-                            gameInfo
-                              .teamB
-                              .logo
-                          }
-                          alt={
-                            gameInfo
-                              .teamB
-                              .name
-                          }
+                          src={gameInfo.teamB.logo}
+                          alt={gameInfo.teamB.name}
                           className="
                             w-14
                             h-10
@@ -741,19 +573,14 @@ export default function GameDetailPage() {
                             text-center
                           "
                         >
-                          {
-                            gameInfo
-                              .teamB
-                              .name
-                          }
+                          {gameInfo.teamB.name}
                         </div>
                       </div>
                     </div>
 
                     {/* SETS */}
 
-                    {sets.length >
-                      0 && (
+                    {sets.length > 0 && (
                       <div
                         className="
                           mt-3
@@ -766,20 +593,9 @@ export default function GameDetailPage() {
                           tabular-nums
                         "
                       >
-                        {sets.map(
-                          (
-                            set,
-                            index,
-                          ) => (
-                            <span
-                              key={
-                                index
-                              }
-                            >
-                              {set}
-                            </span>
-                          ),
-                        )}
+                        {sets.map((set, index) => (
+                          <span key={index}>{set}</span>
+                        ))}
                       </div>
                     )}
                   </>
@@ -797,16 +613,8 @@ export default function GameDetailPage() {
 
                       <div className="flex flex-col items-center gap-2 min-w-0">
                         <img
-                          src={
-                            gameInfo
-                              .teamA
-                              .logo
-                          }
-                          alt={
-                            gameInfo
-                              .teamA
-                              .name
-                          }
+                          src={gameInfo.teamA.logo}
+                          alt={gameInfo.teamA.name}
                           className="
                             w-14
                             h-10
@@ -828,11 +636,7 @@ export default function GameDetailPage() {
                             text-center
                           "
                         >
-                          {
-                            gameInfo
-                              .teamA
-                              .name
-                          }
+                          {gameInfo.teamA.name}
                         </div>
                       </div>
 
@@ -840,23 +644,16 @@ export default function GameDetailPage() {
 
                       <div className="text-center">
                         {(() => {
-                          const d =
-                            formatMNDateLine(
-                              gameInfo.date,
-                            );
+                          const d = formatMNDateLine(gameInfo.date);
 
                           return (
                             <>
                               <div className="text-[11px] font-extrabold text-white">
-                                {
-                                  d.day
-                                }
+                                {d.day}
                               </div>
 
                               <div className="text-[11px] font-extrabold text-white whitespace-nowrap">
-                                {
-                                  d.full
-                                }
+                                {d.full}
                               </div>
 
                               <div className="mt-1 text-[16px] text-gray-400 tracking-widest">
@@ -865,13 +662,10 @@ export default function GameDetailPage() {
 
                               <div className="mt-2 text-[28px] font-extrabold text-white tabular-nums">
                                 <div className="text-xs text-gray-400">
-                                  Эхлэх
-                                  цаг
+                                  Эхлэх цаг
                                 </div>
 
-                                {
-                                  gameInfo.time
-                                }
+                                {gameInfo.time}
                               </div>
                             </>
                           );
@@ -882,16 +676,8 @@ export default function GameDetailPage() {
 
                       <div className="flex flex-col items-center gap-2 min-w-0">
                         <img
-                          src={
-                            gameInfo
-                              .teamB
-                              .logo
-                          }
-                          alt={
-                            gameInfo
-                              .teamB
-                              .name
-                          }
+                          src={gameInfo.teamB.logo}
+                          alt={gameInfo.teamB.name}
                           className="
                             w-14
                             h-10
@@ -913,11 +699,7 @@ export default function GameDetailPage() {
                             text-center
                           "
                         >
-                          {
-                            gameInfo
-                              .teamB
-                              .name
-                          }
+                          {gameInfo.teamB.name}
                         </div>
                       </div>
                     </div>
@@ -955,19 +737,11 @@ export default function GameDetailPage() {
             p-1
           "
         >
-          {(
-            [
-              "general",
-              "players",
-              "photos",
-            ] as ActiveTab[]
-          ).map((t) => (
+          {(["general", "players", "photos"] as ActiveTab[]).map((t) => (
             <button
               type="button"
               key={t}
-              onClick={() =>
-                setActiveTab(t)
-              }
+              onClick={() => setActiveTab(t)}
               className={`
                 flex-1
                 py-2
@@ -979,8 +753,7 @@ export default function GameDetailPage() {
                 active:scale-[0.97]
 
                 ${
-                  activeTab ===
-                  t
+                  activeTab === t
                     ? "bg-black text-white shadow"
                     : "text-gray-400"
                 }
@@ -988,8 +761,7 @@ export default function GameDetailPage() {
             >
               {t === "general"
                 ? "ЕРӨНХИЙ"
-                : t ===
-                    "players"
+                : t === "players"
                   ? "ТОГЛОГЧИД"
                   : "ЗУРАГ"}
             </button>
@@ -998,16 +770,11 @@ export default function GameDetailPage() {
 
         {/* TEAM SWITCH */}
 
-        {activeTab ===
-          "players" && (
+        {activeTab === "players" && (
           <div className="mt-2 flex gap-2">
             <button
               type="button"
-              onClick={() =>
-                setActiveTeam(
-                  "A",
-                )
-              }
+              onClick={() => setActiveTeam("A")}
               className={`
                 flex-1
                 py-1.5
@@ -1018,26 +785,18 @@ export default function GameDetailPage() {
                 transition
 
                 ${
-                  activeTeam ===
-                  "A"
+                  activeTeam === "A"
                     ? "bg-[#1c2338] text-white"
                     : "bg-[#121726] text-gray-400"
                 }
               `}
             >
-              {
-                gameInfo.teamA
-                  .name
-              }
+              {gameInfo.teamA.name}
             </button>
 
             <button
               type="button"
-              onClick={() =>
-                setActiveTeam(
-                  "B",
-                )
-              }
+              onClick={() => setActiveTeam("B")}
               className={`
                 flex-1
                 py-1.5
@@ -1048,17 +807,13 @@ export default function GameDetailPage() {
                 transition
 
                 ${
-                  activeTeam ===
-                  "B"
+                  activeTeam === "B"
                     ? "bg-[#1c2338] text-white"
                     : "bg-[#121726] text-gray-400"
                 }
               `}
             >
-              {
-                gameInfo.teamB
-                  .name
-              }
+              {gameInfo.teamB.name}
             </button>
           </div>
         )}
@@ -1073,8 +828,7 @@ export default function GameDetailPage() {
             GENERAL
         ================================================= */}
 
-        {activeTab ===
-          "general" && (
+        {activeTab === "general" && (
           <div
             className="
               bg-[#121726]
@@ -1097,14 +851,8 @@ export default function GameDetailPage() {
             >
               <div className="flex items-center gap-2 min-w-0">
                 <img
-                  src={
-                    gameInfo
-                      .teamA.logo
-                  }
-                  alt={
-                    gameInfo
-                      .teamA.name
-                  }
+                  src={gameInfo.teamA.logo}
+                  alt={gameInfo.teamA.name}
                   className="
                     w-[35px]
                     h-10
@@ -1117,34 +865,20 @@ export default function GameDetailPage() {
                 />
 
                 <span className="font-bold text-sm tracking-wide truncate">
-                  {
-                    gameInfo
-                      .teamA.name
-                  }
+                  {gameInfo.teamA.name}
                 </span>
               </div>
 
-              <span className="text-gray-400 text-[18px] font-bold">
-                -
-              </span>
+              <span className="text-gray-400 text-[18px] font-bold">-</span>
 
               <div className="flex items-center gap-2 min-w-0">
                 <span className="font-bold text-sm tracking-wide truncate">
-                  {
-                    gameInfo
-                      .teamB.name
-                  }
+                  {gameInfo.teamB.name}
                 </span>
 
                 <img
-                  src={
-                    gameInfo
-                      .teamB.logo
-                  }
-                  alt={
-                    gameInfo
-                      .teamB.name
-                  }
+                  src={gameInfo.teamB.logo}
+                  alt={gameInfo.teamB.name}
                   className="
                     w-[35px]
                     h-10
@@ -1164,73 +898,39 @@ export default function GameDetailPage() {
               {[
                 {
                   key: "attack",
-                  label:
-                    "ДОВТОЛГОО",
-                  a:
-                    stats.teamA
-                      .stats
-                      .attack,
-                  b:
-                    stats.teamB
-                      .stats
-                      .attack,
+                  label: "ДОВТОЛГОО",
+                  a: stats.teamA.stats.attack,
+                  b: stats.teamB.stats.attack,
                 },
 
                 {
                   key: "block",
                   label: "ХААЛТ",
-                  a:
-                    stats.teamA
-                      .stats
-                      .block,
-                  b:
-                    stats.teamB
-                      .stats
-                      .block,
+                  a: stats.teamA.stats.block,
+                  b: stats.teamB.stats.block,
                 },
 
                 {
                   key: "serve",
-                  label:
-                    "ДАВУУЛАЛТ",
-                  a:
-                    stats.teamA
-                      .stats
-                      .serve,
-                  b:
-                    stats.teamB
-                      .stats
-                      .serve,
+                  label: "ДАВУУЛАЛТ",
+                  a: stats.teamA.stats.serve,
+                  b: stats.teamB.stats.serve,
                 },
 
                 {
                   key: "error",
                   label: "АЛДАА",
-                  a:
-                    stats.teamA
-                      .stats
-                      .error ??
-                    0,
-                  b:
-                    stats.teamB
-                      .stats
-                      .error ??
-                    0,
+                  a: stats.teamA.stats.error ?? 0,
+                  b: stats.teamB.stats.error ?? 0,
                 },
               ].map((row) => {
-                const aWin =
-                  row.a >
-                  row.b;
+                const aWin = row.a > row.b;
 
-                const bWin =
-                  row.b >
-                  row.a;
+                const bWin = row.b > row.a;
 
                 return (
                   <div
-                    key={
-                      row.key
-                    }
+                    key={row.key}
                     className="
                       grid
                       grid-cols-[1fr_2fr_1fr]
@@ -1248,11 +948,7 @@ export default function GameDetailPage() {
                         text-center
                         font-bold
 
-                        ${
-                          aWin
-                            ? "text-yellow-400"
-                            : "text-gray-300"
-                        }
+                        ${aWin ? "text-yellow-400" : "text-gray-300"}
                       `}
                     >
                       {row.a}
@@ -1267,9 +963,7 @@ export default function GameDetailPage() {
                         text-gray-400
                       "
                     >
-                      {
-                        row.label
-                      }
+                      {row.label}
                     </div>
 
                     <div
@@ -1277,11 +971,7 @@ export default function GameDetailPage() {
                         text-center
                         font-bold
 
-                        ${
-                          bWin
-                            ? "text-yellow-400"
-                            : "text-gray-300"
-                        }
+                        ${bWin ? "text-yellow-400" : "text-gray-300"}
                       `}
                     >
                       {row.b}
@@ -1294,64 +984,20 @@ export default function GameDetailPage() {
 
               {(() => {
                 const aTotal =
-                  Number(
-                    stats.teamA
-                      .stats
-                      .attack ??
-                      0,
-                  ) +
-                  Number(
-                    stats.teamA
-                      .stats
-                      .block ??
-                      0,
-                  ) +
-                  Number(
-                    stats.teamA
-                      .stats
-                      .serve ??
-                      0,
-                  ) +
-                  Number(
-                    stats.teamA
-                      .stats
-                      .error ??
-                      0,
-                  );
+                  Number(stats.teamA.stats.attack ?? 0) +
+                  Number(stats.teamA.stats.block ?? 0) +
+                  Number(stats.teamA.stats.serve ?? 0) +
+                  Number(stats.teamA.stats.error ?? 0);
 
                 const bTotal =
-                  Number(
-                    stats.teamB
-                      .stats
-                      .attack ??
-                      0,
-                  ) +
-                  Number(
-                    stats.teamB
-                      .stats
-                      .block ??
-                      0,
-                  ) +
-                  Number(
-                    stats.teamB
-                      .stats
-                      .serve ??
-                      0,
-                  ) +
-                  Number(
-                    stats.teamB
-                      .stats
-                      .error ??
-                      0,
-                  );
+                  Number(stats.teamB.stats.attack ?? 0) +
+                  Number(stats.teamB.stats.block ?? 0) +
+                  Number(stats.teamB.stats.serve ?? 0) +
+                  Number(stats.teamB.stats.error ?? 0);
 
-                const aWin =
-                  aTotal >
-                  bTotal;
+                const aWin = aTotal > bTotal;
 
-                const bWin =
-                  bTotal >
-                  aTotal;
+                const bWin = bTotal > aTotal;
 
                 return (
                   <div
@@ -1372,11 +1018,7 @@ export default function GameDetailPage() {
                         text-center
                         font-bold
 
-                        ${
-                          aWin
-                            ? "text-yellow-400"
-                            : "text-gray-300"
-                        }
+                        ${aWin ? "text-yellow-400" : "text-gray-300"}
                       `}
                     >
                       {aTotal}
@@ -1399,11 +1041,7 @@ export default function GameDetailPage() {
                         text-center
                         font-bold
 
-                        ${
-                          bWin
-                            ? "text-yellow-400"
-                            : "text-gray-300"
-                        }
+                        ${bWin ? "text-yellow-400" : "text-gray-300"}
                       `}
                     >
                       {bTotal}
@@ -1416,149 +1054,77 @@ export default function GameDetailPage() {
             {/* BEST SCORERS */}
 
             {(() => {
-              const aTop =
-                topScorers(
-                  stats.teamA
-                    .players ??
-                    [],
-                  2,
-                );
+              const aTop = topScorers(stats.teamA.players ?? [], 2);
 
-              const bTop =
-                topScorers(
-                  stats.teamB
-                    .players ??
-                    [],
-                  2,
-                );
+              const bTop = topScorers(stats.teamB.players ?? [], 2);
 
-              const rows =
-                Array.from(
-                  {
-                    length:
-                      Math.max(
-                        aTop.length,
-                        bTop.length,
-                      ),
-                  },
-                  (_, i) => ({
-                    a: aTop[i],
-                    b: bTop[i],
-                  }),
-                );
+              const rows = Array.from(
+                {
+                  length: Math.max(aTop.length, bTop.length),
+                },
+                (_, i) => ({
+                  a: aTop[i],
+                  b: bTop[i],
+                }),
+              );
 
               return (
                 <div className="mt-4 pt-4 border-t border-white/10 mb-8">
                   <div className="text-center text-[14px] font-extrabold tracking-wide">
-                    Онооны
-                    шилдэгүүд
+                    Онооны шилдэгүүд
                   </div>
 
-                  {rows.length ===
-                  0 ? (
+                  {rows.length === 0 ? (
                     <div className="mt-4 text-center text-xs text-gray-500">
-                      Тоглогчийн
-                      мэдээлэл
-                      байхгүй
+                      Тоглогчийн мэдээлэл байхгүй
                     </div>
                   ) : (
                     <div className="mt-3 space-y-3">
-                      {rows.map(
-                        (
-                          row,
-                          index,
-                        ) => {
-                          const aScore =
-                            row.a
-                              ? total(
-                                  row.a,
-                                )
-                              : 0;
+                      {rows.map((row, index) => {
+                        const aScore = row.a ? total(row.a) : 0;
 
-                          const bScore =
-                            row.b
-                              ? total(
-                                  row.b,
-                                )
-                              : 0;
+                        const bScore = row.b ? total(row.b) : 0;
 
-                          const aVar =
-                            compareVariant(
-                              aScore,
-                              bScore,
-                            );
+                        const aVar = compareVariant(aScore, bScore);
 
-                          const bVar =
-                            compareVariant(
-                              bScore,
-                              aScore,
-                            );
+                        const bVar = compareVariant(bScore, aScore);
 
-                          return (
-                            <div
-                              key={
-                                index
-                              }
-                              className="
+                        return (
+                          <div
+                            key={index}
+                            className="
                                 grid
                                 grid-cols-[1fr_auto_auto_1fr]
                                 items-center
                                 gap-3
                               "
-                            >
-                              <div className="text-center font-bold text-xs min-w-0">
-                                {row.a ? (
-                                  <span className="line-clamp-2">
-                                    {
-                                      row
-                                        .a
-                                        .name
-                                    }
-                                  </span>
-                                ) : (
-                                  <span className="text-gray-500">
-                                    —
-                                  </span>
-                                )}
-                              </div>
-
-                              <ScorePill
-                                value={
-                                  aScore
-                                }
-                                variant={
-                                  aVar
-                                }
-                              />
-
-                              <ScorePill
-                                value={
-                                  bScore
-                                }
-                                variant={
-                                  bVar
-                                }
-                              />
-
-                              <div className="text-center font-bold text-xs min-w-0">
-                                {row.b ? (
-                                  <span className="line-clamp-2">
-                                    {
-                                      row
-                                        .b
-                                        .name
-                                    }
-                                  </span>
-                                ) : (
-                                  <span className="text-gray-500">
-                                    —
-                                  </span>
-                                )}
-                              </div>
+                          >
+                            <div className="text-center font-bold text-xs min-w-0">
+                              {row.a ? (
+                                <span className="line-clamp-2">
+                                  {row.a.name}
+                                </span>
+                              ) : (
+                                <span className="text-gray-500">—</span>
+                              )}
                             </div>
-                          );
-                        },
-                      )}
+
+                            <ScorePill value={aScore} variant={aVar} />
+
+                            <ScorePill value={bScore} variant={bVar} />
+
+                            <div className="text-center font-bold text-xs min-w-0">
+                              {row.b ? (
+                                <span className="line-clamp-2">
+                                  {row.b.name}
+                                </span>
+                              ) : (
+                                <span className="text-gray-500">—</span>
+                              )}
+                            </div>
+                          </div>
+                        );
+                      })}
                     </div>
                   )}
                 </div>
@@ -1571,8 +1137,7 @@ export default function GameDetailPage() {
             PLAYERS
         ================================================= */}
 
-        {activeTab ===
-          "players" && (
+        {activeTab === "players" && (
           <div
             className="
               bg-[#121726]
@@ -1599,53 +1164,29 @@ export default function GameDetailPage() {
                 tracking-wide
               "
             >
-              <span className="text-center">
-                #
-              </span>
+              <span className="text-center">#</span>
 
-              <span>
-                ТОГЛОГЧ
-              </span>
+              <span>ТОГЛОГЧ</span>
 
-              <span className="text-center">
-                ОНОО
-              </span>
+              <span className="text-center">ОНОО</span>
 
-              <span className="text-center">
-                ДОВ
-              </span>
+              <span className="text-center">ДОВ</span>
 
-              <span className="text-center">
-                ХАА
-              </span>
+              <span className="text-center">ХАА</span>
 
-              <span className="text-center">
-                ДАВ
-              </span>
+              <span className="text-center">ДАВ</span>
 
-              <span className="text-center">
-                ХАМ
-              </span>
+              <span className="text-center">ХАМ</span>
 
-              <span className="text-center">
-                ХОЛ
-              </span>
+              <span className="text-center">ХОЛ</span>
             </div>
 
             {[...(team.players ?? [])]
-              .sort(
-                (a, b) =>
-                  total(b) -
-                  total(a),
-              )
-              .map(
-                (
-                  player,
-                  index,
-                ) => (
-                  <div
-                    key={`${player.number}-${player.name}-${index}`}
-                    className="
+              .sort((a, b) => total(b) - total(a))
+              .map((player, index) => (
+                <div
+                  key={`${player.number}-${player.name}-${index}`}
+                  className="
                       grid
                       grid-cols-[0.8fr_2fr_1fr_1fr_1fr_1fr_1fr_1fr]
                       px-1
@@ -1658,52 +1199,26 @@ export default function GameDetailPage() {
                       border-b
                       border-white/5
                     "
-                  >
-                    <div className="text-center text-gray-400">
-                      {
-                        player.number
-                      }
-                    </div>
-
-                    <div className="font-semibold truncate">
-                      {
-                        player.name
-                      }
-                    </div>
-
-                    <div className="text-center font-bold">
-                      {total(
-                        player,
-                      )}
-                    </div>
-
-                    <div className="text-center">
-                      {player.attack ??
-                        0}
-                    </div>
-
-                    <div className="text-center">
-                      {player.block ??
-                        0}
-                    </div>
-
-                    <div className="text-center">
-                      {player.serve ??
-                        0}
-                    </div>
-
-                    <div className="text-center">
-                      {player.defense ??
-                        0}
-                    </div>
-
-                    <div className="text-center">
-                      {player.set ??
-                        0}
-                    </div>
+                >
+                  <div className="text-center text-gray-400">
+                    {player.number}
                   </div>
-                ),
-              )}
+
+                  <div className="font-semibold truncate">{player.name}</div>
+
+                  <div className="text-center font-bold">{total(player)}</div>
+
+                  <div className="text-center">{player.attack ?? 0}</div>
+
+                  <div className="text-center">{player.block ?? 0}</div>
+
+                  <div className="text-center">{player.serve ?? 0}</div>
+
+                  <div className="text-center">{player.defense ?? 0}</div>
+
+                  <div className="text-center">{player.set ?? 0}</div>
+                </div>
+              ))}
           </div>
         )}
 
@@ -1711,11 +1226,9 @@ export default function GameDetailPage() {
             PHOTOS
         ================================================= */}
 
-        {activeTab ===
-          "photos" && (
+        {activeTab === "photos" && (
           <div className="space-y-3 mb-8">
-            {photos.length ===
-            0 ? (
+            {photos.length === 0 ? (
               <div
                 className="
                   rounded-xl
@@ -1728,41 +1241,34 @@ export default function GameDetailPage() {
                   text-sm
                 "
               >
-                Зураг байхгүй
-                байна
+                Зураг байхгүй байна
               </div>
             ) : (
-              photos.map(
-                (photo) => (
-                  <div
-                    key={
-                      photo._id
-                    }
-                    className="
+              photos.map((photo) => (
+                <div
+                  key={photo._id}
+                  className="
                       overflow-hidden
                       rounded-2xl
                       border
                       border-white/10
                       bg-[#121726]
                     "
-                  >
-                    <div className="w-full h-[220px] bg-black">
-                      <img
-                        src={
-                          photo.imageUrl
-                        }
-                        alt="game photo"
-                        loading="lazy"
-                        className="
+                >
+                  <div className="w-full h-[220px] bg-black">
+                    <img
+                      src={photo.imageUrl}
+                      alt="game photo"
+                      loading="lazy"
+                      className="
                           w-full
                           h-full
                           object-cover
                         "
-                      />
-                    </div>
+                    />
                   </div>
-                ),
-              )
+                </div>
+              ))
             )}
           </div>
         )}
