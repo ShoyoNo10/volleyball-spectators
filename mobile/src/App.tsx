@@ -7,6 +7,7 @@ import SignupPage from "./pages/Signup";
 import PackagesPage from "./pages/Packages";
 import CheckoutPage from "./pages/Checkout";
 import ForgotPasswordPage from "./pages/ForgotPassword";
+import NewsPage from "./pages/News";
 
 function Placeholder({ title }: { title: string }) {
   return (
@@ -21,7 +22,7 @@ export default function App() {
     <HashRouter>
       <Routes>
         <Route element={<AppLayout />}>
-          <Route path="/news" element={<Placeholder title="Мэдээ" />} />
+
 
           <Route path="/teams" element={<Placeholder title="Багууд" />} />
 
@@ -31,6 +32,7 @@ export default function App() {
             path="/statistics"
             element={<Placeholder title="Статистик" />}
           />
+
 
           <Route path="/standings" element={<Placeholder title="Хүснэгт" />} />
 
@@ -46,6 +48,10 @@ export default function App() {
 <Route
   path="/forgot-password"
   element={<ForgotPasswordPage />}
+/>
+<Route
+  path="/news"
+  element={<NewsPage />}
 />
           <Route
             path="/ranking"
