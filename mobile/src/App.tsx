@@ -15,6 +15,8 @@ import SchedulePage from "./pages/Schedule";
 import GameDetailPage from "./pages/GameDetail";
 import StatisticsPage from "./pages/Statistics";
 import StandingsPage from "./pages/Standings";
+import ContactPage from "./pages/Contact";
+import RankingPage from "./pages/Ranking";
 
 function Placeholder({ title }: { title: string }) {
   return (
@@ -41,6 +43,14 @@ export default function App() {
 <Route
   path="/standings"
   element={<StandingsPage />}
+/>
+<Route
+  path="/contact"
+  element={<ContactPage />}
+/>
+<Route
+  path="/ranking"
+  element={<RankingPage />}
 />
           <Route path="/schedule" element={<Placeholder title="Хуваарь" />} />
 
@@ -74,7 +84,7 @@ export default function App() {
             element={<Placeholder title="Дэлхийн чансаа" />}
           />
 
-          <Route path="/contact" element={<Placeholder title="Холбогдох" />} />
+         
         </Route>
 
         <Route path="/" element={<Navigate to="/news" replace />} />
