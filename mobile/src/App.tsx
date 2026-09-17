@@ -8,7 +8,10 @@ import PackagesPage from "./pages/Packages";
 import CheckoutPage from "./pages/Checkout";
 import ForgotPasswordPage from "./pages/ForgotPassword";
 import NewsPage from "./pages/News";
+import TeamDetailPage from "./pages/TeamDetail";
 import TeamsPage from "./pages/Teams";
+import PlayerDetailPage from "./pages/PlayerDetail";
+import SchedulePage from "./pages/Schedule";
 
 function Placeholder({ title }: { title: string }) {
   return (
@@ -23,13 +26,11 @@ export default function App() {
     <HashRouter>
       <Routes>
         <Route element={<AppLayout />}>
-
-
-          <Route
-  path="/teams"
-  element={<TeamsPage />}
+          <Route path="/teams" element={<TeamsPage />} />
+<Route
+  path="/schedule"
+  element={<SchedulePage />}
 />
-
           <Route path="/schedule" element={<Placeholder title="Хуваарь" />} />
 
           <Route
@@ -37,7 +38,8 @@ export default function App() {
             element={<Placeholder title="Статистик" />}
           />
 
-
+          <Route path="/teams/:teamId" element={<TeamDetailPage />} />
+          <Route path="/players/:playerId" element={<PlayerDetailPage />} />
           <Route path="/standings" element={<Placeholder title="Хүснэгт" />} />
 
           <Route path="/live" element={<LivePage />} />
@@ -49,14 +51,8 @@ export default function App() {
           <Route path="/login" element={<LoginPage />} />
 
           <Route path="/signup" element={<SignupPage />} />
-<Route
-  path="/forgot-password"
-  element={<ForgotPasswordPage />}
-/>
-<Route
-  path="/news"
-  element={<NewsPage />}
-/>
+          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+          <Route path="/news" element={<NewsPage />} />
           <Route
             path="/ranking"
             element={<Placeholder title="Дэлхийн чансаа" />}
@@ -68,7 +64,6 @@ export default function App() {
         <Route path="/" element={<Navigate to="/news" replace />} />
 
         <Route path="*" element={<Navigate to="/news" replace />} />
-        
       </Routes>
     </HashRouter>
   );
