@@ -8,6 +8,7 @@ import PackagesPage from "./pages/Packages";
 import CheckoutPage from "./pages/Checkout";
 import ForgotPasswordPage from "./pages/ForgotPassword";
 import NewsPage from "./pages/News";
+import TeamsPage from "./pages/Teams";
 
 function Placeholder({ title }: { title: string }) {
   return (
@@ -24,7 +25,10 @@ export default function App() {
         <Route element={<AppLayout />}>
 
 
-          <Route path="/teams" element={<Placeholder title="Багууд" />} />
+          <Route
+  path="/teams"
+  element={<TeamsPage />}
+/>
 
           <Route path="/schedule" element={<Placeholder title="Хуваарь" />} />
 
