@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { Link, useLocation, useNavigate } from "react-router-dom";
 
-import { Gem, User2, Globe, Phone, LogOut, X } from "lucide-react";
+import { Gem, User2, Globe, Phone, LogOut, X, Dices } from "lucide-react";
 
 import { getDeviceId } from "../lib/device";
 import { apiUrl } from "../lib/api";
@@ -353,6 +353,24 @@ const res = await fetch(
               >
                 <Phone size={18} />
                 Холбогдох
+              </Link>
+                            <Link
+                to="/predictions"
+                onClick={() => setOpen(false)}
+                className="
+                  flex
+                  items-center
+                  gap-2
+                  rounded-full
+                  border
+                  border-white/10
+                  bg-white/5
+                  px-3
+                  py-2
+                "
+              >
+                <Dices size={18} />
+                Таамаг
               </Link>
             </div>
 

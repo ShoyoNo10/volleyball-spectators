@@ -1,7 +1,6 @@
 // import { NextResponse } from "next/server";
 
 // import { connectDB } from "@/src/lib/mongodb";
-
 // import PredictionMatch from "@/src/models/PredictionMatch";
 
 // export const dynamic = "force-dynamic";
@@ -10,10 +9,10 @@
 //   try {
 //     await connectDB();
 
-//     const matches = await PredictionMatch.find()
+//     const matches = await PredictionMatch.find({
+//       hidden: { $ne: true },
+//     })
 //       .sort({
-//         date: 1,
-//         time: 1,
 //         createdAt: -1,
 //       })
 //       .lean();
@@ -39,14 +38,32 @@
 
 
 
+
 import { NextResponse } from "next/server";
 
 import { connectDB } from "@/src/lib/mongodb";
 import PredictionMatch from "@/src/models/PredictionMatch";
+import { getCorsHeaders } from "@/src/lib/cors";
 
 export const dynamic = "force-dynamic";
 
-export async function GET() {
+/* ================= OPTIONS ================= */
+
+export async function OPTIONS(req: Request) {
+  const origin = req.headers.get("origin");
+
+  return new NextResponse(null, {
+    status: 204,
+    headers: getCorsHeaders(origin),
+  });
+}
+
+/* ================= GET ================= */
+
+export async function GET(req: Request) {
+  const origin = req.headers.get("origin");
+  const corsHeaders = getCorsHeaders(origin);
+
   try {
     await connectDB();
 
@@ -60,11 +77,15 @@ export async function GET() {
 
     return NextResponse.json(matches, {
       headers: {
+        ...corsHeaders,
         "Cache-Control": "no-store",
       },
     });
   } catch (err) {
-    console.error("PREDICTION MATCH GET ERROR:", err);
+    console.error(
+      "PREDICTION MATCH GET ERROR:",
+      err,
+    );
 
     return NextResponse.json(
       {
@@ -72,6 +93,7 @@ export async function GET() {
       },
       {
         status: 500,
+        headers: corsHeaders,
       },
     );
   }

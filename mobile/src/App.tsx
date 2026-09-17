@@ -17,6 +17,9 @@ import StatisticsPage from "./pages/Statistics";
 import StandingsPage from "./pages/Standings";
 import ContactPage from "./pages/Contact";
 import RankingPage from "./pages/Ranking";
+import PredictionPage from "./pages/Prediction";
+
+
 
 function Placeholder({ title }: { title: string }) {
   return (
@@ -51,6 +54,10 @@ export default function App() {
 <Route
   path="/ranking"
   element={<RankingPage />}
+/>
+<Route
+  path="/predictions"
+  element={<PredictionPage />}
 />
           <Route path="/schedule" element={<Placeholder title="Хуваарь" />} />
 
