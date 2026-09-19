@@ -284,26 +284,53 @@ export default function LivePage() {
     check();
   }, []);
 
-  const sortedMatches = useMemo(() => {
-    const order: Record<MatchStatus, number> = {
-      live: 0,
-      upcoming: 1,
-      finished: 2,
-    };
+  // const sortedMatches = useMemo(() => {
+  //   const order: Record<MatchStatus, number> = {
+  //     live: 0,
+  //     upcoming: 1,
+  //     finished: 2,
+  //   };
 
-    const toMin = (t: string) => {
-      const [h, m] = (t || "00:00").split(":").map(Number);
-      return (h || 0) * 60 + (m || 0);
-    };
+  //   const toMin = (t: string) => {
+  //     const [h, m] = (t || "00:00").split(":").map(Number);
+  //     return (h || 0) * 60 + (m || 0);
+  //   };
 
-    return [...matches]
-      .filter((m) => statusFilter === "all" || m.status === statusFilter)
-      .sort((a, b) => {
-        const statusDiff = order[a.status] - order[b.status];
-        if (statusDiff !== 0) return statusDiff;
-        return toMin(a.time) - toMin(b.time);
-      });
-  }, [matches, statusFilter]);
+  //   return [...matches]
+  //     .filter((m) => statusFilter === "all" || m.status === statusFilter)
+  //     .sort((a, b) => {
+  //       const statusDiff = order[a.status] - order[b.status];
+  //       if (statusDiff !== 0) return statusDiff;
+  //       return toMin(a.time) - toMin(b.time);
+  //     });
+  // }, [matches, statusFilter]);
+
+
+const sortedMatches = useMemo(() => {
+  const order: Record<MatchStatus, number> = {
+    live: 0,
+    upcoming: 1,
+    finished: 2,
+  };
+
+  const getDateTime = (match: Match) => {
+    const date = match.date || "1970-01-01";
+    const time = match.time || "00:00";
+
+    return new Date(`${date}T${time}:00`).getTime();
+  };
+
+  return [...matches]
+    .filter((m) => statusFilter === "all" || m.status === statusFilter)
+    .sort((a, b) => {
+      // 1. Эхлээд status
+      const statusDiff = order[a.status] - order[b.status];
+      if (statusDiff !== 0) return statusDiff;
+
+      // 2. Дараа нь огноо + цагийг хамтад нь харна
+      return getDateTime(a) - getDateTime(b);
+    });
+}, [matches, statusFilter]);
 
   const pickCompetition = async (competition: Competition) => {
     if (disabledComps[competition._id]) return;
