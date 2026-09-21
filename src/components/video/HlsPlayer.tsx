@@ -318,8 +318,8 @@ const hls = new Hls({
   abrEwmaDefaultEstimate: 2_500_000,
 
   // Bandwidth савлахад quality-г арай эрт буулгана
-  abrBandWidthFactor: 0.8,
-  abrBandWidthUpFactor: 0.7,
+  abrBandWidthFactor: 0.7,
+  abrBandWidthUpFactor: 0.6,
 });
 
 
