@@ -269,22 +269,60 @@ export default function HlsPlayer({ src, title }: Props) {
     // HLS.JS
     // =========================
     if (Hls.isSupported()) {
-      const hls = new Hls({
-        enableWorker: true,
+      // const hls = new Hls({
+      //   enableWorker: true,
 
-        lowLatencyMode: false,
+      //   lowLatencyMode: false,
 
-        startLevel: -1,
+      //   startLevel: -1,
 
-        maxBufferLength: 30,
-        maxMaxBufferLength: 60,
+      //   maxBufferLength: 30,
+      //   maxMaxBufferLength: 60,
 
-        backBufferLength: 30,
+      //   backBufferLength: 30,
 
-        capLevelToPlayerSize: true,
+      //   capLevelToPlayerSize: true,
 
-        abrEwmaDefaultEstimate: 1_000_000,
-      });
+      //   abrEwmaDefaultEstimate: 1_000_000,
+      // });
+
+
+const hls = new Hls({
+  enableWorker: true,
+
+  // Энгийн HLS live
+  lowLatencyMode: false,
+
+  // Auto quality
+  startLevel: -1,
+
+  // Buffer
+  maxBufferLength: 30,
+  maxMaxBufferLength: 60,
+  backBufferLength: 30,
+
+  // Live edge-ээс 3 segment (~6 сек) ард тоглуулна
+  liveSyncDurationCount: 3,
+
+  // Хэт хоцорвол 6 segment (~12 сек)-ээс цааш явуулахгүй
+  liveMaxLatencyDurationCount: 6,
+
+  // Stall үед buffer нөхөх боломж өгнө
+  maxBufferHole: 0.5,
+  nudgeOffset: 0.1,
+  nudgeMaxRetry: 5,
+
+  capLevelToPlayerSize: true,
+
+  // Auto quality эхлэхдээ хэт өндөр bitrate гэж таахгүй
+  abrEwmaDefaultEstimate: 2_500_000,
+
+  // Bandwidth савлахад quality-г арай эрт буулгана
+  abrBandWidthFactor: 0.8,
+  abrBandWidthUpFactor: 0.7,
+});
+
+
 
       hlsRef.current = hls;
 
@@ -584,7 +622,7 @@ export default function HlsPlayer({ src, title }: Props) {
         ref={videoRef}
         autoPlay
         playsInline
-        preload="metadata"
+        preload="auto"
         title={title}
         className="
           absolute inset-0
