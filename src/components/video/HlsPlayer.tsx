@@ -302,10 +302,10 @@ const hls = new Hls({
   backBufferLength: 30,
 
   // Live edge-ээс 3 segment (~6 сек) ард тоглуулна
-  liveSyncDurationCount: 3,
+  liveSyncDurationCount: 4,
 
   // Хэт хоцорвол 6 segment (~12 сек)-ээс цааш явуулахгүй
-  liveMaxLatencyDurationCount: 6,
+  liveMaxLatencyDurationCount: 8,
 
   // Stall үед buffer нөхөх боломж өгнө
   maxBufferHole: 0.5,
