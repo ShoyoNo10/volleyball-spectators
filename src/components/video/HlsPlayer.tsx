@@ -142,7 +142,6 @@
 //       //   abrEwmaDefaultEstimate: 1_000_000,
 //       // });
 
-
 // // const hls = new Hls({
 // //   enableWorker: true,
 
@@ -177,7 +176,6 @@
 // //   abrBandWidthFactor: 0.7,
 // //   abrBandWidthUpFactor: 0.6,
 // // });
-
 
 // const isLiveStream =
 //   src.includes("live.volleylive.mn") ||
@@ -215,7 +213,6 @@
 
 //   capLevelToPlayerSize: true,
 // });
-
 
 //       hlsRef.current = hls;
 
@@ -865,12 +862,6 @@
 //   );
 // }
 
-
-
-
-
-
-
 "use client";
 
 import Hls from "hls.js";
@@ -884,12 +875,7 @@ import {
   Volume2,
   VolumeX,
 } from "lucide-react";
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 type QualityLevel = {
   index: number;
@@ -912,7 +898,7 @@ function formatTime(seconds: number) {
 
   if (hours > 0) {
     return `${hours}:${String(minutes).padStart(2, "0")}:${String(
-      secs
+      secs,
     ).padStart(2, "0")}`;
   }
 
@@ -941,6 +927,11 @@ export default function HlsPlayer({ src, title }: Props) {
 
   const [buffered, setBuffered] = useState(0);
   const [loading, setLoading] = useState(true);
+
+const isLiveStream =
+  src.includes("live.volleylive.mn") ||
+  src.includes("/abr/") ||
+  src.includes("/multi/");
 
   const resetHideTimer = useCallback(() => {
     if (hideTimerRef.current) {
@@ -1008,9 +999,6 @@ export default function HlsPlayer({ src, title }: Props) {
        * REPLAY:
        * video.volleylive.mn болон бусад HLS
        */
-      const isLiveStream =
-        src.includes("live.volleylive.mn") ||
-        src.includes("/abr/");
 
       const hls = new Hls({
         enableWorker: true,
@@ -1027,9 +1015,9 @@ export default function HlsPlayer({ src, title }: Props) {
 
         // LIVE дээр илүү их safety buffer өгнө.
         // REPLAY дээр хуучин хэмжээг хэвээр үлдээнэ.
-  maxBufferLength: isLiveStream ? 90 : 30,
-maxMaxBufferLength: isLiveStream ? 180 : 60,
-backBufferLength: isLiveStream ? 120 : 30,
+        maxBufferLength: isLiveStream ? 90 : 30,
+        maxMaxBufferLength: isLiveStream ? 180 : 60,
+        backBufferLength: isLiveStream ? 120 : 30,
 
         capLevelToPlayerSize: true,
 
@@ -1038,41 +1026,14 @@ backBufferLength: isLiveStream ? 120 : 30,
         // =================================================
         ...(isLiveStream
           ? {
-              /*
-               * Манай segment = 2 секунд.
-               *
-               * 6 segment ≈ 12 секунд.
-               *
-               * Live edge-ээс бага зэрэг ард тоглуулснаар
-               * network савлах үед stall гарах магадлал буурна.
-               */
-              liveSyncDurationCount: 30,
+              liveSyncDuration: 40,
+              liveMaxLatencyDuration: 120,
 
-              /*
-               * 15 × 2 sec ≈ 30 секунд.
-               *
-               * Хэтэрхий их хоцорсон үед HLS.js
-               * live edge рүү ойртуулна.
-               */
-              liveMaxLatencyDurationCount: 120,
-
-              // Жижиг buffer hole-ийг давж тоглох
-              maxBufferHole: 0.5,
-
-              // Stall recovery
+              maxBufferHole: 1,
               nudgeOffset: 0.1,
-              nudgeMaxRetry: 5,
+              nudgeMaxRetry: 10,
 
-              /*
-               * Auto quality эхлэхдээ шууд 1080p
-               * сонгох эрсдэлийг багасгана.
-               */
               abrEwmaDefaultEstimate: 1_500_000,
-
-              /*
-               * Bandwidth тогтворгүй үед quality-г
-               * илүү болгоомжтой өсгөнө.
-               */
               abrBandWidthFactor: 0.65,
               abrBandWidthUpFactor: 0.55,
             }
@@ -1106,9 +1067,9 @@ backBufferLength: isLiveStream ? 120 : 30,
           }
         });
 
-        const nextLevels = Array.from(
-          uniqueLevels.values()
-        ).sort((a, b) => b.height - a.height);
+        const nextLevels = Array.from(uniqueLevels.values()).sort(
+          (a, b) => b.height - a.height,
+        );
 
         setLevels(nextLevels);
 
@@ -1141,12 +1102,8 @@ backBufferLength: isLiveStream ? 120 : 30,
         if (
           isLiveStream &&
           !data.fatal &&
-          (
-            data.details ===
-              Hls.ErrorDetails.BUFFER_STALLED_ERROR ||
-            data.details ===
-              Hls.ErrorDetails.BUFFER_NUDGE_ON_STALL
-          )
+          (data.details === Hls.ErrorDetails.BUFFER_STALLED_ERROR ||
+            data.details === Hls.ErrorDetails.BUFFER_NUDGE_ON_STALL)
         ) {
           /*
            * currentTime-ийг гараар seek хийхгүй.
@@ -1263,16 +1220,9 @@ backBufferLength: isLiveStream ? 120 : 30,
       if (!video.buffered.length || !video.duration) return;
 
       try {
-        const end = video.buffered.end(
-          video.buffered.length - 1
-        );
+        const end = video.buffered.end(video.buffered.length - 1);
 
-        setBuffered(
-          Math.min(
-            100,
-            Math.max(0, (end / video.duration) * 100)
-          )
-        );
+        setBuffered(Math.min(100, Math.max(0, (end / video.duration) * 100)));
       } catch {
         // ignore
       }
@@ -1286,44 +1236,23 @@ backBufferLength: isLiveStream ? 120 : 30,
     video.addEventListener("play", onPlay);
     video.addEventListener("pause", onPause);
     video.addEventListener("timeupdate", onTimeUpdate);
-    video.addEventListener(
-      "durationchange",
-      onDurationChange
-    );
-    video.addEventListener(
-      "loadedmetadata",
-      onLoadedMetadata
-    );
+    video.addEventListener("durationchange", onDurationChange);
+    video.addEventListener("loadedmetadata", onLoadedMetadata);
     video.addEventListener("waiting", onWaiting);
     video.addEventListener("playing", onPlaying);
     video.addEventListener("progress", onProgress);
-    video.addEventListener(
-      "volumechange",
-      onVolumeChange
-    );
+    video.addEventListener("volumechange", onVolumeChange);
 
     return () => {
       video.removeEventListener("play", onPlay);
       video.removeEventListener("pause", onPause);
-      video.removeEventListener(
-        "timeupdate",
-        onTimeUpdate
-      );
-      video.removeEventListener(
-        "durationchange",
-        onDurationChange
-      );
-      video.removeEventListener(
-        "loadedmetadata",
-        onLoadedMetadata
-      );
+      video.removeEventListener("timeupdate", onTimeUpdate);
+      video.removeEventListener("durationchange", onDurationChange);
+      video.removeEventListener("loadedmetadata", onLoadedMetadata);
       video.removeEventListener("waiting", onWaiting);
       video.removeEventListener("playing", onPlaying);
       video.removeEventListener("progress", onProgress);
-      video.removeEventListener(
-        "volumechange",
-        onVolumeChange
-      );
+      video.removeEventListener("volumechange", onVolumeChange);
     };
   }, []);
 
@@ -1332,21 +1261,13 @@ backBufferLength: isLiveStream ? 120 : 30,
   // =========================================================
   useEffect(() => {
     const onFullscreenChange = () => {
-      setFullscreen(
-        document.fullscreenElement === containerRef.current
-      );
+      setFullscreen(document.fullscreenElement === containerRef.current);
     };
 
-    document.addEventListener(
-      "fullscreenchange",
-      onFullscreenChange
-    );
+    document.addEventListener("fullscreenchange", onFullscreenChange);
 
     return () => {
-      document.removeEventListener(
-        "fullscreenchange",
-        onFullscreenChange
-      );
+      document.removeEventListener("fullscreenchange", onFullscreenChange);
     };
   }, []);
 
@@ -1446,31 +1367,50 @@ backBufferLength: isLiveStream ? 120 : 30,
   // =========================================================
   const toggleFullscreen = async () => {
     const container = containerRef.current;
+    const video = videoRef.current;
 
-    if (!container) return;
+    if (!container || !video) return;
 
     try {
+      // iPhone / iOS Safari native video fullscreen
+      const iosVideo = video as HTMLVideoElement & {
+        webkitEnterFullscreen?: () => void;
+        webkitExitFullscreen?: () => void;
+        webkitDisplayingFullscreen?: boolean;
+      };
+
+      if (
+        typeof iosVideo.webkitEnterFullscreen === "function" &&
+        !document.fullscreenEnabled
+      ) {
+        if (iosVideo.webkitDisplayingFullscreen) {
+          iosVideo.webkitExitFullscreen?.();
+        } else {
+          iosVideo.webkitEnterFullscreen();
+        }
+
+        return;
+      }
+
+      // Android Chrome / Desktop
       if (!document.fullscreenElement) {
-        await container.requestFullscreen();
+        if (container.requestFullscreen) {
+          await container.requestFullscreen();
+        }
       } else {
         await document.exitFullscreen();
       }
-    } catch {
-      // fullscreen unsupported
+    } catch (error) {
+      console.error("Fullscreen error:", error);
     }
   };
 
-  const progressPercent =
-    duration > 0
-      ? (currentTime / duration) * 100
-      : 0;
+  const progressPercent = duration > 0 ? (currentTime / duration) * 100 : 0;
 
   const selectedQuality =
     selectedLevel === -1
       ? "Auto"
-      : levels.find(
-          (level) => level.index === selectedLevel
-        )?.label || "Auto";
+      : levels.find((level) => level.index === selectedLevel)?.label || "Auto";
 
   return (
     <div
@@ -1537,11 +1477,7 @@ backBufferLength: isLiveStream ? 120 : 30,
             hover:scale-105
           "
         >
-          <Play
-            size={30}
-            fill="currentColor"
-            className="ml-1"
-          />
+          <Play size={30} fill="currentColor" className="ml-1" />
         </button>
       )}
 
@@ -1554,11 +1490,7 @@ backBufferLength: isLiveStream ? 120 : 30,
           bg-gradient-to-t
           from-black/90 via-black/50 to-transparent
           transition-opacity duration-300
-          ${
-            showControls
-              ? "opacity-100"
-              : "opacity-0"
-          }
+          ${showControls ? "opacity-100" : "opacity-0"}
         `}
       />
 
@@ -1577,6 +1509,7 @@ backBufferLength: isLiveStream ? 120 : 30,
         `}
       >
         {/* Progress */}
+        {!isLiveStream && (
         <div className="relative mb-3 h-4 w-full">
           {/* buffered */}
           <div
@@ -1612,13 +1545,8 @@ backBufferLength: isLiveStream ? 120 : 30,
             min={0}
             max={duration || 0}
             step={0.1}
-            value={Math.min(
-              currentTime,
-              duration || 0
-            )}
-            onChange={(e) =>
-              seek(Number(e.target.value))
-            }
+            value={Math.min(currentTime, duration || 0)}
+            onChange={(e) => seek(Number(e.target.value))}
             className="
               absolute inset-0
               h-full w-full
@@ -1642,6 +1570,10 @@ backBufferLength: isLiveStream ? 120 : 30,
             }}
           />
         </div>
+)}
+
+
+
 
         <div className="flex items-center gap-3 text-white">
           {/* Play */}
@@ -1651,15 +1583,9 @@ backBufferLength: isLiveStream ? 120 : 30,
             className="transition hover:scale-110"
           >
             {playing ? (
-              <Pause
-                size={23}
-                fill="currentColor"
-              />
+              <Pause size={23} fill="currentColor" />
             ) : (
-              <Play
-                size={23}
-                fill="currentColor"
-              />
+              <Play size={23} fill="currentColor" />
             )}
           </button>
 
@@ -1685,11 +1611,7 @@ backBufferLength: isLiveStream ? 120 : 30,
               max={1}
               step={0.01}
               value={muted ? 0 : volume}
-              onChange={(e) =>
-                changeVolume(
-                  Number(e.target.value)
-                )
-              }
+              onChange={(e) => changeVolume(Number(e.target.value))}
               className="
                 hidden w-20 cursor-pointer
                 sm:block
@@ -1698,14 +1620,22 @@ backBufferLength: isLiveStream ? 120 : 30,
           </div>
 
           {/* Time */}
-          <div className="text-xs font-medium sm:text-sm">
-            {formatTime(currentTime)}
-
-            <span className="text-white/50">
-              {" "}
-              / {formatTime(duration)}
-            </span>
-          </div>
+<div className="text-xs font-medium sm:text-sm">
+  {isLiveStream ? (
+    <span className="flex items-center gap-1.5 font-bold">
+      <span className="h-2 w-2 rounded-full bg-red-500" />
+      LIVE
+    </span>
+  ) : (
+    <>
+      {formatTime(currentTime)}
+      <span className="text-white/50">
+        {" "}
+        / {formatTime(duration)}
+      </span>
+    </>
+  )}
+</div>
 
           <div className="flex-1" />
 
@@ -1715,9 +1645,7 @@ backBufferLength: isLiveStream ? 120 : 30,
               <button
                 type="button"
                 onClick={() => {
-                  setShowSettings(
-                    (prev) => !prev
-                  );
+                  setShowSettings((prev) => !prev);
 
                   setShowControls(true);
                 }}
@@ -1732,9 +1660,7 @@ backBufferLength: isLiveStream ? 120 : 30,
               >
                 <Settings size={19} />
 
-                <span className="hidden sm:inline">
-                  {selectedQuality}
-                </span>
+                <span className="hidden sm:inline">{selectedQuality}</span>
               </button>
 
               {showSettings && (
@@ -1754,9 +1680,7 @@ backBufferLength: isLiveStream ? 120 : 30,
                   {/* AUTO */}
                   <button
                     type="button"
-                    onClick={() =>
-                      changeQuality(-1)
-                    }
+                    onClick={() => changeQuality(-1)}
                     className={`
                       flex w-full items-center
                       justify-between
@@ -1771,10 +1695,7 @@ backBufferLength: isLiveStream ? 120 : 30,
                     `}
                   >
                     Auto
-
-                    {selectedLevel === -1 && (
-                      <span>✓</span>
-                    )}
+                    {selectedLevel === -1 && <span>✓</span>}
                   </button>
 
                   {/* MANUAL LEVELS */}
@@ -1782,11 +1703,7 @@ backBufferLength: isLiveStream ? 120 : 30,
                     <button
                       key={level.index}
                       type="button"
-                      onClick={() =>
-                        changeQuality(
-                          level.index
-                        )
-                      }
+                      onClick={() => changeQuality(level.index)}
                       className={`
                         flex w-full items-center
                         justify-between
@@ -1794,8 +1711,7 @@ backBufferLength: isLiveStream ? 120 : 30,
                         text-left text-sm
                         hover:bg-white/10
                         ${
-                          selectedLevel ===
-                          level.index
+                          selectedLevel === level.index
                             ? "font-bold text-white"
                             : "text-white/70"
                         }
@@ -1803,10 +1719,7 @@ backBufferLength: isLiveStream ? 120 : 30,
                     >
                       {level.label}
 
-                      {selectedLevel ===
-                        level.index && (
-                        <span>✓</span>
-                      )}
+                      {selectedLevel === level.index && <span>✓</span>}
                     </button>
                   ))}
                 </div>
@@ -1824,11 +1737,7 @@ backBufferLength: isLiveStream ? 120 : 30,
               hover:bg-white/10
             "
           >
-            {fullscreen ? (
-              <Minimize size={21} />
-            ) : (
-              <Maximize size={21} />
-            )}
+            {fullscreen ? <Minimize size={21} /> : <Maximize size={21} />}
           </button>
         </div>
       </div>
