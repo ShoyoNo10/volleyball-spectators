@@ -1027,10 +1027,9 @@ export default function HlsPlayer({ src, title }: Props) {
 
         // LIVE дээр илүү их safety buffer өгнө.
         // REPLAY дээр хуучин хэмжээг хэвээр үлдээнэ.
-        maxBufferLength: isLiveStream ? 45 : 30,
-        maxMaxBufferLength: isLiveStream ? 90 : 60,
-
-        backBufferLength: 30,
+  maxBufferLength: isLiveStream ? 90 : 30,
+maxMaxBufferLength: isLiveStream ? 180 : 60,
+backBufferLength: isLiveStream ? 120 : 30,
 
         capLevelToPlayerSize: true,
 
@@ -1047,7 +1046,7 @@ export default function HlsPlayer({ src, title }: Props) {
                * Live edge-ээс бага зэрэг ард тоглуулснаар
                * network савлах үед stall гарах магадлал буурна.
                */
-              liveSyncDurationCount: 6,
+              liveSyncDurationCount: 30,
 
               /*
                * 15 × 2 sec ≈ 30 секунд.
@@ -1055,7 +1054,7 @@ export default function HlsPlayer({ src, title }: Props) {
                * Хэтэрхий их хоцорсон үед HLS.js
                * live edge рүү ойртуулна.
                */
-              liveMaxLatencyDurationCount: 15,
+              liveMaxLatencyDurationCount: 120,
 
               // Жижиг buffer hole-ийг давж тоглох
               maxBufferHole: 0.5,
