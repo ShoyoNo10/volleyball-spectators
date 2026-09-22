@@ -1026,8 +1026,8 @@ const isLiveStream =
         // =================================================
         ...(isLiveStream
           ? {
-              liveSyncDuration: 40,
-              liveMaxLatencyDuration: 120,
+              liveSyncDuration: 12,
+              liveMaxLatencyDuration: 60,
 
               maxBufferHole: 1,
               nudgeOffset: 0.1,
