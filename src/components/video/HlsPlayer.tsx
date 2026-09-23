@@ -1091,6 +1091,27 @@ backBufferLength: isLiveStream ? 120 : 30,
       // HLS ERROR HANDLING
       // =====================================================
       hls.on(Hls.Events.ERROR, (_, data) => {
+
+
+console.log("HLS ERROR:", {
+  type: data.type,
+  details: data.details,
+  fatal: data.fatal,
+  error: data.error,
+  buffer:
+    video.buffered.length > 0
+      ? {
+          start: video.buffered.start(0),
+          end: video.buffered.end(video.buffered.length - 1),
+          current: video.currentTime,
+          ahead:
+            video.buffered.end(video.buffered.length - 1) -
+            video.currentTime,
+        }
+      : null,
+});
+
+
         // -----------------------------------------------
         // LIVE BUFFER STALL
         // -----------------------------------------------
@@ -1140,16 +1161,50 @@ backBufferLength: isLiveStream ? 120 : 30,
         }
       });
 
+      
+const debugTimer = window.setInterval(() => {
+  const v = videoRef.current;
+  if (!v) return;
+
+  const bufferEnd =
+    v.buffered.length > 0
+      ? v.buffered.end(v.buffered.length - 1)
+      : 0;
+
+  console.log("LIVE DEBUG:", {
+    currentTime: v.currentTime.toFixed(1),
+
+    bufferAhead: Math.max(
+      0,
+      bufferEnd - v.currentTime
+    ).toFixed(1),
+
+    readyState: v.readyState,
+    paused: v.paused,
+    networkState: v.networkState,
+
+    level: hls.currentLevel,
+    nextLevel: hls.nextLevel,
+
+    bandwidthMbps: hls.bandwidthEstimate
+      ? (hls.bandwidthEstimate / 1_000_000).toFixed(2)
+      : null,
+  });
+}, 2000);
+
+
       // =====================================================
       // CLEANUP
       // =====================================================
-      return () => {
-        hls.destroy();
+return () => {
+  window.clearInterval(debugTimer);
 
-        if (hlsRef.current === hls) {
-          hlsRef.current = null;
-        }
-      };
+  hls.destroy();
+
+  if (hlsRef.current === hls) {
+    hlsRef.current = null;
+  }
+};
     }
 
     // =====================================================
