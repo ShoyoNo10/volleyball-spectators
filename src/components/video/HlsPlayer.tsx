@@ -928,10 +928,10 @@ export default function HlsPlayer({ src, title }: Props) {
   const [buffered, setBuffered] = useState(0);
   const [loading, setLoading] = useState(true);
 
-const isLiveStream =
-  src.includes("live.volleylive.mn") ||
-  src.includes("/abr/") ||
-  src.includes("/multi/");
+  const isLiveStream =
+    src.includes("live.volleylive.mn") ||
+    src.includes("/abr/") ||
+    src.includes("/multi/");
 
   const resetHideTimer = useCallback(() => {
     if (hideTimerRef.current) {
@@ -1015,24 +1015,24 @@ const isLiveStream =
 
         // LIVE дээр илүү их safety buffer өгнө.
         // REPLAY дээр хуучин хэмжээг хэвээр үлдээнэ.
-maxBufferLength: isLiveStream ? 90 : 30,
-maxMaxBufferLength: isLiveStream ? 180 : 60,
-backBufferLength: isLiveStream ? 120 : 30,
+        maxBufferLength: isLiveStream ? 90 : 30,
+        maxMaxBufferLength: isLiveStream ? 180 : 60,
+        backBufferLength: isLiveStream ? 120 : 30,
 
-...(isLiveStream
-  ? {
-      liveSyncDuration: 30,
-      liveMaxLatencyDuration: 90,
+        ...(isLiveStream
+          ? {
+              liveSyncDuration: 30,
+              liveMaxLatencyDuration: 90,
 
-      maxBufferHole: 1,
-      nudgeOffset: 0.1,
-      nudgeMaxRetry: 10,
+              maxBufferHole: 1,
+              nudgeOffset: 0.1,
+              nudgeMaxRetry: 10,
 
-      abrEwmaDefaultEstimate: 1_500_000,
-      abrBandWidthFactor: 0.65,
-      abrBandWidthUpFactor: 0.55,
-    }
-  : {}),
+              abrEwmaDefaultEstimate: 1_500_000,
+              abrBandWidthFactor: 0.65,
+              abrBandWidthUpFactor: 0.55,
+            }
+          : {}),
       });
 
       hlsRef.current = hls;
@@ -1043,38 +1043,56 @@ backBufferLength: isLiveStream ? 120 : 30,
       // =====================================================
       // MANIFEST READY
       // =====================================================
-      hls.on(Hls.Events.MANIFEST_PARSED, () => {
-        const uniqueLevels = new Map<number, QualityLevel>();
+hls.on(Hls.Events.MANIFEST_PARSED, () => {
+  const uniqueLevels = new Map<number, QualityLevel>();
 
-        hls.levels.forEach((level, index) => {
-          const height = level.height || 0;
+  hls.levels.forEach((level, index) => {
+    const height = level.height || 0;
 
-          if (!height) return;
+    if (!height) return;
 
-          const existing = uniqueLevels.get(height);
+    const existing = uniqueLevels.get(height);
 
-          if (!existing) {
-            uniqueLevels.set(height, {
-              index,
-              height,
-              label: `${height}p`,
-            });
-          }
-        });
-
-        const nextLevels = Array.from(uniqueLevels.values()).sort(
-          (a, b) => b.height - a.height,
-        );
-
-        setLevels(nextLevels);
-
-        // Эхлэхдээ Auto
-        setSelectedLevel(-1);
-
-        video.play().catch(() => {
-          // autoplay browser block
-        });
+    if (!existing) {
+      uniqueLevels.set(height, {
+        index,
+        height,
+        label: `${height}p`,
       });
+    }
+  });
+
+  const nextLevels = Array.from(uniqueLevels.values()).sort(
+    (a, b) => b.height - a.height,
+  );
+
+  setLevels(nextLevels);
+  setSelectedLevel(-1);
+
+  // REPLAY бол шууд тоглоно
+  // LIVE бол доорх startup buffer 12 секунд хүлээнэ
+  if (!isLiveStream) {
+    video.play().catch(() => {});
+  }
+});
+
+let liveStarted = false;
+
+hls.on(Hls.Events.BUFFER_APPENDED, () => {
+  if (!isLiveStream || liveStarted) return;
+  if (!video.buffered.length) return;
+
+  const bufferEnd = video.buffered.end(video.buffered.length - 1);
+  const bufferAhead = bufferEnd - video.currentTime;
+
+  console.log("STARTUP BUFFER:", bufferAhead.toFixed(1));
+
+  // 12 секундийн нөөцтэй болсны дараа LIVE тоглоно
+  if (bufferAhead >= 12) {
+    liveStarted = true;
+    video.play().catch(() => {});
+  }
+});
 
       // =====================================================
       // QUALITY SWITCH
@@ -1091,26 +1109,23 @@ backBufferLength: isLiveStream ? 120 : 30,
       // HLS ERROR HANDLING
       // =====================================================
       hls.on(Hls.Events.ERROR, (_, data) => {
-
-
-console.log("HLS ERROR:", {
-  type: data.type,
-  details: data.details,
-  fatal: data.fatal,
-  error: data.error,
-  buffer:
-    video.buffered.length > 0
-      ? {
-          start: video.buffered.start(0),
-          end: video.buffered.end(video.buffered.length - 1),
-          current: video.currentTime,
-          ahead:
-            video.buffered.end(video.buffered.length - 1) -
-            video.currentTime,
-        }
-      : null,
-});
-
+        console.log("HLS ERROR:", {
+          type: data.type,
+          details: data.details,
+          fatal: data.fatal,
+          error: data.error,
+          buffer:
+            video.buffered.length > 0
+              ? {
+                  start: video.buffered.start(0),
+                  end: video.buffered.end(video.buffered.length - 1),
+                  current: video.currentTime,
+                  ahead:
+                    video.buffered.end(video.buffered.length - 1) -
+                    video.currentTime,
+                }
+              : null,
+        });
 
         // -----------------------------------------------
         // LIVE BUFFER STALL
@@ -1161,50 +1176,43 @@ console.log("HLS ERROR:", {
         }
       });
 
-      
-const debugTimer = window.setInterval(() => {
-  const v = videoRef.current;
-  if (!v) return;
+      const debugTimer = window.setInterval(() => {
+        const v = videoRef.current;
+        if (!v) return;
 
-  const bufferEnd =
-    v.buffered.length > 0
-      ? v.buffered.end(v.buffered.length - 1)
-      : 0;
+        const bufferEnd =
+          v.buffered.length > 0 ? v.buffered.end(v.buffered.length - 1) : 0;
 
-  console.log("LIVE DEBUG:", {
-    currentTime: v.currentTime.toFixed(1),
+        console.log("LIVE DEBUG:", {
+          currentTime: v.currentTime.toFixed(1),
 
-    bufferAhead: Math.max(
-      0,
-      bufferEnd - v.currentTime
-    ).toFixed(1),
+          bufferAhead: Math.max(0, bufferEnd - v.currentTime).toFixed(1),
 
-    readyState: v.readyState,
-    paused: v.paused,
-    networkState: v.networkState,
+          readyState: v.readyState,
+          paused: v.paused,
+          networkState: v.networkState,
 
-    level: hls.currentLevel,
-    nextLevel: hls.nextLevel,
+          level: hls.currentLevel,
+          nextLevel: hls.nextLevel,
 
-    bandwidthMbps: hls.bandwidthEstimate
-      ? (hls.bandwidthEstimate / 1_000_000).toFixed(2)
-      : null,
-  });
-}, 2000);
-
+          bandwidthMbps: hls.bandwidthEstimate
+            ? (hls.bandwidthEstimate / 1_000_000).toFixed(2)
+            : null,
+        });
+      }, 2000);
 
       // =====================================================
       // CLEANUP
       // =====================================================
-return () => {
-  window.clearInterval(debugTimer);
+      return () => {
+        window.clearInterval(debugTimer);
 
-  hls.destroy();
+        hls.destroy();
 
-  if (hlsRef.current === hls) {
-    hlsRef.current = null;
-  }
-};
+        if (hlsRef.current === hls) {
+          hlsRef.current = null;
+        }
+      };
     }
 
     // =====================================================
@@ -1480,7 +1488,7 @@ return () => {
     >
       <video
         ref={videoRef}
-        autoPlay
+         autoPlay={!isLiveStream}
         playsInline
         preload="auto"
         title={title}
@@ -1560,24 +1568,24 @@ return () => {
       >
         {/* Progress */}
         {!isLiveStream && (
-        <div className="relative mb-3 h-4 w-full">
-          {/* buffered */}
-          <div
-            className="
+          <div className="relative mb-3 h-4 w-full">
+            {/* buffered */}
+            <div
+              className="
               absolute left-0 top-1/2
               h-1
               -translate-y-1/2
               rounded-full
               bg-white/30
             "
-            style={{
-              width: `${buffered}%`,
-            }}
-          />
+              style={{
+                width: `${buffered}%`,
+              }}
+            />
 
-          {/* played */}
-          <div
-            className="
+            {/* played */}
+            <div
+              className="
               absolute left-0 top-1/2
               h-1
               -translate-y-1/2
@@ -1585,28 +1593,28 @@ return () => {
               bg-white
               pointer-events-none
             "
-            style={{
-              width: `${progressPercent}%`,
-            }}
-          />
+              style={{
+                width: `${progressPercent}%`,
+              }}
+            />
 
-          <input
-            type="range"
-            min={0}
-            max={duration || 0}
-            step={0.1}
-            value={Math.min(currentTime, duration || 0)}
-            onChange={(e) => seek(Number(e.target.value))}
-            className="
+            <input
+              type="range"
+              min={0}
+              max={duration || 0}
+              step={0.1}
+              value={Math.min(currentTime, duration || 0)}
+              onChange={(e) => seek(Number(e.target.value))}
+              className="
               absolute inset-0
               h-full w-full
               cursor-pointer
               opacity-0
             "
-          />
+            />
 
-          <div
-            className="
+            <div
+              className="
               pointer-events-none
               absolute top-1/2
               h-3 w-3
@@ -1615,15 +1623,12 @@ return () => {
               bg-white
               shadow
             "
-            style={{
-              left: `${progressPercent}%`,
-            }}
-          />
-        </div>
-)}
-
-
-
+              style={{
+                left: `${progressPercent}%`,
+              }}
+            />
+          </div>
+        )}
 
         <div className="flex items-center gap-3 text-white">
           {/* Play */}
@@ -1670,22 +1675,19 @@ return () => {
           </div>
 
           {/* Time */}
-<div className="text-xs font-medium sm:text-sm">
-  {isLiveStream ? (
-    <span className="flex items-center gap-1.5 font-bold">
-      <span className="h-2 w-2 rounded-full bg-red-500" />
-      LIVE
-    </span>
-  ) : (
-    <>
-      {formatTime(currentTime)}
-      <span className="text-white/50">
-        {" "}
-        / {formatTime(duration)}
-      </span>
-    </>
-  )}
-</div>
+          <div className="text-xs font-medium sm:text-sm">
+            {isLiveStream ? (
+              <span className="flex items-center gap-1.5 font-bold">
+                <span className="h-2 w-2 rounded-full bg-red-500" />
+                LIVE
+              </span>
+            ) : (
+              <>
+                {formatTime(currentTime)}
+                <span className="text-white/50"> / {formatTime(duration)}</span>
+              </>
+            )}
+          </div>
 
           <div className="flex-1" />
 
