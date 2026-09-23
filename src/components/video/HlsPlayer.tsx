@@ -1069,30 +1069,9 @@ hls.on(Hls.Events.MANIFEST_PARSED, () => {
   setLevels(nextLevels);
   setSelectedLevel(-1);
 
-  // REPLAY бол шууд тоглоно
-  // LIVE бол доорх startup buffer 12 секунд хүлээнэ
-  if (!isLiveStream) {
-    video.play().catch(() => {});
-  }
+  video.play().catch(() => {});
 });
 
-let liveStarted = false;
-
-hls.on(Hls.Events.BUFFER_APPENDED, () => {
-  if (!isLiveStream || liveStarted) return;
-  if (!video.buffered.length) return;
-
-  const bufferEnd = video.buffered.end(video.buffered.length - 1);
-  const bufferAhead = bufferEnd - video.currentTime;
-
-  console.log("STARTUP BUFFER:", bufferAhead.toFixed(1));
-
-  // 12 секундийн нөөцтэй болсны дараа LIVE тоглоно
-  if (bufferAhead >= 12) {
-    liveStarted = true;
-    video.play().catch(() => {});
-  }
-});
 
       // =====================================================
       // QUALITY SWITCH
@@ -1488,7 +1467,7 @@ hls.on(Hls.Events.BUFFER_APPENDED, () => {
     >
       <video
         ref={videoRef}
-         autoPlay={!isLiveStream}
+       autoPlay
         playsInline
         preload="auto"
         title={title}
