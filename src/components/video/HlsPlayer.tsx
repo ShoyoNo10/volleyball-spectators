@@ -1015,29 +1015,22 @@ const isLiveStream =
 
         // LIVE дээр илүү их safety buffer өгнө.
         // REPLAY дээр хуучин хэмжээг хэвээр үлдээнэ.
-        maxBufferLength: isLiveStream ? 90 : 30,
-        maxMaxBufferLength: isLiveStream ? 180 : 60,
-        backBufferLength: isLiveStream ? 120 : 30,
+maxBufferLength: isLiveStream ? 90 : 30,
+maxMaxBufferLength: isLiveStream ? 180 : 60,
+backBufferLength: isLiveStream ? 120 : 30,
 
-        capLevelToPlayerSize: true,
-
-        // =================================================
-        // ЗӨВХӨН LIVE STREAM
-        // =================================================
-        ...(isLiveStream
-          ? {
-              liveSyncDuration: 12,
-              liveMaxLatencyDuration: 60,
-
-              maxBufferHole: 1,
-              nudgeOffset: 0.1,
-              nudgeMaxRetry: 10,
-
-              abrEwmaDefaultEstimate: 1_500_000,
-              abrBandWidthFactor: 0.65,
-              abrBandWidthUpFactor: 0.55,
-            }
-          : {}),
+...(isLiveStream
+  ? {
+      liveSyncDuration: 20,
+      liveMaxLatencyDuration: 60,
+      maxBufferHole: 1,
+      nudgeOffset: 0.1,
+      nudgeMaxRetry: 10,
+      abrEwmaDefaultEstimate: 1_500_000,
+      abrBandWidthFactor: 0.65,
+      abrBandWidthUpFactor: 0.55,
+    }
+  : {}),
       });
 
       hlsRef.current = hls;
