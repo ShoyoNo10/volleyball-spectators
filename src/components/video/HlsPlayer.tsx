@@ -1021,11 +1021,13 @@ backBufferLength: isLiveStream ? 120 : 30,
 
 ...(isLiveStream
   ? {
-      liveSyncDuration: 20,
-      liveMaxLatencyDuration: 60,
+      liveSyncDuration: 30,
+      liveMaxLatencyDuration: 90,
+
       maxBufferHole: 1,
       nudgeOffset: 0.1,
       nudgeMaxRetry: 10,
+
       abrEwmaDefaultEstimate: 1_500_000,
       abrBandWidthFactor: 0.65,
       abrBandWidthUpFactor: 0.55,
