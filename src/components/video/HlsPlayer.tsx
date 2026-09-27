@@ -62,6 +62,8 @@ export default function HlsPlayer({ src, title }: Props) {
   const [showControls, setShowControls] = useState(true);
   const [showSettings, setShowSettings] = useState(false);
 
+  const [activeLevel, setActiveLevel] = useState(-1);
+
   const [buffered, setBuffered] = useState(0);
   const [loading, setLoading] = useState(true);
 
@@ -209,28 +211,31 @@ if (isLiveStream) {
     -1,
   );
 
-  if (lowestLevel !== -1) {
-    // Live эхлэхдээ хамгийн бага quality (240p)
-    hls.currentLevel = lowestLevel;
-    hls.nextLevel = lowestLevel;
-  }
+if (lowestLevel !== -1) {
+  // Эхний segment-үүдийг 240p дээр тогтвортой эхлүүлнэ
+  hls.currentLevel = lowestLevel;
+  hls.nextLevel = lowestLevel;
 
-  // UI дээр Auto гэж харагдана
+  setActiveLevel(lowestLevel);
+}
+
+// UI логикоор Auto хэвээр
+setSelectedLevel(-1);
+
+video.play().catch(() => {});
+
+// 8 секундийн дараа ABR-д удирдлагыг өгнө.
+// currentLevel-ийг -1 болгохгүй.
+// Ингэснээр одоо тоглож байгаа 240p-г шууд таслахгүй.
+window.setTimeout(() => {
+  if (hlsRef.current !== hls) return;
+
+  // Дараагийн segment-ээс ABR өөрөө тохирох quality сонгоно
+  hls.nextLevel = -1;
+  hls.loadLevel = -1;
+
   setSelectedLevel(-1);
-
-  video.play().catch(() => {});
-
-  // Эхний хэдэн секунд 240p buffer аваад
-  // дараа нь ABR өөрөө интернетийн хурдаар quality өсгөнө.
-  window.setTimeout(() => {
-    if (hlsRef.current !== hls) return;
-
-    hls.currentLevel = -1;
-    hls.nextLevel = -1;
-    hls.loadLevel = -1;
-
-    setSelectedLevel(-1);
-  }, 8000);
+}, 8000);
 } else {
   setSelectedLevel(-1);
 
@@ -242,13 +247,9 @@ if (isLiveStream) {
       // =====================================================
       // QUALITY SWITCH
       // =====================================================
-      hls.on(Hls.Events.LEVEL_SWITCHED, (_, data) => {
-        if (hls.autoLevelEnabled) {
-          setSelectedLevel(-1);
-        } else {
-          setSelectedLevel(data.level);
-        }
-      });
+hls.on(Hls.Events.LEVEL_SWITCHED, (_, data) => {
+  setActiveLevel(data.level);
+});
 
       // =====================================================
       // HLS ERROR HANDLING
@@ -569,26 +570,29 @@ const seekBack15 = () => {
   // =========================================================
   // QUALITY
   // =========================================================
-  const changeQuality = (levelIndex: number) => {
-    const hls = hlsRef.current;
+const changeQuality = (levelIndex: number) => {
+  const hls = hlsRef.current;
 
-    if (!hls) return;
+  if (!hls) return;
 
-    if (levelIndex === -1) {
-      // Auto ABR
-      hls.currentLevel = -1;
-      hls.nextLevel = -1;
+  if (levelIndex === -1) {
+    // AUTO:
+    // одоо тоглож байгаа segment-ийг таслахгүй.
+    // Дараагийн segment-үүдээс ABR сонгоно.
+    hls.nextLevel = -1;
+    hls.loadLevel = -1;
 
-      setSelectedLevel(-1);
-    } else {
-      // Manual quality
-      hls.currentLevel = levelIndex;
+    setSelectedLevel(-1);
+  } else {
+    // MANUAL
+    hls.currentLevel = levelIndex;
+    hls.nextLevel = levelIndex;
 
-      setSelectedLevel(levelIndex);
-    }
+    setSelectedLevel(levelIndex);
+  }
 
-    setShowSettings(false);
-  };
+  setShowSettings(false);
+};
 
   // =========================================================
   // FULLSCREEN TOGGLE
@@ -635,10 +639,16 @@ const seekBack15 = () => {
 
   const progressPercent = duration > 0 ? (currentTime / duration) * 100 : 0;
 
-  const selectedQuality =
-    selectedLevel === -1
-      ? "Auto"
-      : levels.find((level) => level.index === selectedLevel)?.label || "Auto";
+
+const activeQuality =
+  levels.find((level) => level.index === activeLevel)?.label || "";
+
+const selectedQuality =
+  selectedLevel === -1
+    ? activeQuality
+      ? `Auto (${activeQuality})`
+      : "Auto"
+    : levels.find((level) => level.index === selectedLevel)?.label || "Auto";
 
   return (
     <div
@@ -933,7 +943,9 @@ const seekBack15 = () => {
                       }
                     `}
                   >
-                    Auto
+                    <span>
+  Auto{activeQuality ? ` (${activeQuality})` : ""}
+</span>
                     {selectedLevel === -1 && <span>✓</span>}
                   </button>
 
