@@ -57,6 +57,7 @@ export default function HlsPlayer({ src, title }: Props) {
 
   const [volume, setVolume] = useState(1);
   const [muted, setMuted] = useState(false);
+  const [atLiveEdge, setAtLiveEdge] = useState(true);
 
   const [fullscreen, setFullscreen] = useState(false);
   const [showControls, setShowControls] = useState(true);
@@ -394,9 +395,24 @@ hls.on(Hls.Events.LEVEL_SWITCHED, (_, data) => {
       setShowControls(true);
     };
 
-    const onTimeUpdate = () => {
-      setCurrentTime(video.currentTime);
-    };
+const onTimeUpdate = () => {
+  setCurrentTime(video.currentTime);
+
+  if (isLiveStream && video.seekable.length > 0) {
+    try {
+      const liveEdge = video.seekable.end(
+        video.seekable.length - 1
+      );
+
+      const behindLive = liveEdge - video.currentTime;
+
+      // Live edge-ээс 5 секундээс бага хоцорч байвал REAL-TIME гэж үзнэ
+      setAtLiveEdge(behindLive <= 5);
+    } catch {
+      // ignore
+    }
+  }
+};
 
     const onDurationChange = () => {
       if (Number.isFinite(video.duration)) {
@@ -910,8 +926,11 @@ const selectedQuality =
       "
       title="Шууд дамжуулалт руу очих"
     >
-      <span className="h-2 w-2 rounded-full bg-red-500" />
-      LIVE
+{atLiveEdge && (
+  <span className="h-2 w-2 rounded-full bg-red-500" />
+)}
+
+LIVE
     </button>
   ) : (
     <>
