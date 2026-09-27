@@ -538,6 +538,29 @@ const seekBack15 = () => {
   }
 };
 
+const goToLive = () => {
+  const video = videoRef.current;
+
+  if (!video || !isLiveStream) return;
+
+  try {
+    if (video.seekable.length > 0) {
+      const liveEdge = video.seekable.end(video.seekable.length - 1);
+
+      // Яг хамгийн захад биш, багахан safety margin-тай очно
+      video.currentTime = Math.max(
+        video.seekable.start(0),
+        liveEdge - 1
+      );
+
+      video.play().catch(() => {});
+      resetHideTimer();
+    }
+  } catch {
+    // seekable хараахан бэлэн биш бол ignore
+  }
+};
+
 
 
   // =========================================================
@@ -872,19 +895,34 @@ const selectedQuality =
           </div>
 
           {/* Time */}
-          <div className="text-xs font-medium sm:text-sm">
-            {isLiveStream ? (
-              <span className="flex items-center gap-1.5 font-bold">
-                <span className="h-2 w-2 rounded-full bg-red-500" />
-                LIVE
-              </span>
-            ) : (
-              <>
-                {formatTime(currentTime)}
-                <span className="text-white/50"> / {formatTime(duration)}</span>
-              </>
-            )}
-          </div>
+{/* Time / LIVE */}
+<div className="text-xs font-medium sm:text-sm">
+  {isLiveStream ? (
+    <button
+      type="button"
+      onClick={goToLive}
+      className="
+        flex items-center gap-1.5
+        rounded-md px-1.5 py-1
+        font-bold
+        transition
+        hover:bg-white/10
+      "
+      title="Шууд дамжуулалт руу очих"
+    >
+      <span className="h-2 w-2 rounded-full bg-red-500" />
+      LIVE
+    </button>
+  ) : (
+    <>
+      {formatTime(currentTime)}
+      <span className="text-white/50">
+        {" / "}
+        {formatTime(duration)}
+      </span>
+    </>
+  )}
+</div>
 
           <div className="flex-1" />
 
