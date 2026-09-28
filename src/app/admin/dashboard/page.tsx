@@ -69,6 +69,13 @@ export default function Dashboard() {
         </Link>
 
         <Link
+          href="/admin/replay-links"
+          className="bg-white p-6 rounded-xl shadow hover:scale-105 transition"
+        >
+          Replay Links
+        </Link>
+
+        <Link
           href="/admin/schedule"
           className="bg-yellow-300 p-6 rounded-xl shadow hover:scale-105 transition"
         >
@@ -147,11 +154,11 @@ export default function Dashboard() {
           Manage banner
         </Link>
         <Link
-  href="/admin/users"
-  className="bg-orange-300 p-6 rounded-xl shadow hover:scale-105 transition"
->
-  Manage Users / Pro
-</Link>
+          href="/admin/users"
+          className="bg-orange-300 p-6 rounded-xl shadow hover:scale-105 transition"
+        >
+          Manage Users / Pro
+        </Link>
       </div>
     </div>
   );
