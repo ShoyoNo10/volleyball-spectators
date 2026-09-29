@@ -971,17 +971,24 @@ LIVE
 
               {showSettings && (
                 <div
-                  className="
-                    absolute bottom-11 right-0
-                    min-w-[140px]
-                    overflow-hidden
-                    rounded-xl
-                    border border-white/10
-                    bg-black/95
-                    py-1
-                    shadow-2xl
-                    backdrop-blur-xl
-                  "
+         className="
+  absolute bottom-10 right-0
+  w-[130px]
+  max-h-[190px]
+  overflow-y-auto
+  overscroll-contain
+  rounded-xl
+  border border-white/10
+  bg-black/95
+  py-1
+  shadow-2xl
+  backdrop-blur-xl
+
+  sm:bottom-11
+  sm:w-auto
+  sm:min-w-[140px]
+  sm:max-h-[280px]
+"
                 >
                   {/* AUTO */}
                   <button
@@ -990,8 +997,9 @@ LIVE
                     className={`
                       flex w-full items-center
                       justify-between
-                      px-4 py-2.5
-                      text-left text-sm
+           px-3 py-2
+text-left text-xs
+sm:px-4 sm:py-2.5 sm:text-sm
                       hover:bg-white/10
                       ${
                         selectedLevel === -1
@@ -1015,8 +1023,9 @@ LIVE
                       className={`
                         flex w-full items-center
                         justify-between
-                        px-4 py-2.5
-                        text-left text-sm
+  px-3 py-2
+text-left text-xs
+sm:px-4 sm:py-2.5 sm:text-sm
                         hover:bg-white/10
                         ${
                           selectedLevel === level.index

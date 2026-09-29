@@ -7,9 +7,12 @@ type ReplayLink = {
   stream: string;
   filename: string;
   path: string;
-  size: number;
+  size?: number;
   createdAt: string | null;
   url: string;
+
+  type?: "hls" | "mp4";
+  qualities?: string[];
 };
 
 type ReplayResponse = {
@@ -92,17 +95,17 @@ export default function ReplayLinksPage() {
     }
   };
 
-  const formatSize = (bytes: number) => {
-    if (!bytes) return "0 MB";
+  // const formatSize = (bytes: number) => {
+  //   if (!bytes) return "0 MB";
 
-    const mb = bytes / 1024 / 1024;
+  //   const mb = bytes / 1024 / 1024;
 
-    if (mb >= 1024) {
-      return `${(mb / 1024).toFixed(2)} GB`;
-    }
+  //   if (mb >= 1024) {
+  //     return `${(mb / 1024).toFixed(2)} GB`;
+  //   }
 
-    return `${mb.toFixed(1)} MB`;
-  };
+  //   return `${mb.toFixed(1)} MB`;
+  // };
 
   const formatDate = (date: string | null) => {
     if (!date) return "Огноо байхгүй";
@@ -231,14 +234,25 @@ export default function ReplayLinksPage() {
                             {replay.stream}
                           </div>
 
-                          <div className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-blue-500/10 text-blue-300 border border-blue-500/20">
-                            {formatSize(replay.size)}
-                          </div>
+{replay.type === "hls" && (
+  <div className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-violet-500/10 text-violet-300 border border-violet-500/20">
+    HLS • 4 QUALITY
+  </div>
+)}
                         </div>
 
-                        <div className="text-xs text-slate-400 mt-2">
-                          {formatDate(replay.createdAt)}
-                        </div>
+  {replay.qualities && replay.qualities.length > 0 && (
+  <div className="flex flex-wrap gap-2 mt-3">
+    {replay.qualities.map((quality) => (
+      <span
+        key={quality}
+        className="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-[11px] font-bold text-slate-300"
+      >
+        {quality}
+      </span>
+    ))}
+  </div>
+)}
 
                         <div className="mt-3 text-xs text-slate-300 break-all font-mono bg-black/20 rounded-xl p-3 border border-white/5">
                           {replay.filename}
