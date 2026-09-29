@@ -1015,30 +1015,31 @@ sm:px-4 sm:py-2.5 sm:text-sm
                   </button>
 
                   {/* MANUAL LEVELS */}
-                  {levels.map((level) => (
-                    <button
-                      key={level.index}
-                      type="button"
-                      onClick={() => changeQuality(level.index)}
-                      className={`
-                        flex w-full items-center
-                        justify-between
-  px-3 py-2
-text-left text-xs
-sm:px-4 sm:py-2.5 sm:text-sm
-                        hover:bg-white/10
-                        ${
-                          selectedLevel === level.index
-                            ? "font-bold text-white"
-                            : "text-white/70"
-                        }
-                      `}
-                    >
-                      {level.label}
+{levels.map((level) => (
+  <button
+    key={level.index}
+    type="button"
+    onClick={() => changeQuality(level.index)}
+    className={`
+      ${level.height === 240 ? "hidden sm:flex" : "flex"}
+      w-full items-center
+      justify-between
+      px-3 py-2
+      text-left text-xs
+      sm:px-4 sm:py-2.5 sm:text-sm
+      hover:bg-white/10
+      ${
+        selectedLevel === level.index
+          ? "font-bold text-white"
+          : "text-white/70"
+      }
+    `}
+  >
+    {level.label}
 
-                      {selectedLevel === level.index && <span>✓</span>}
-                    </button>
-                  ))}
+    {selectedLevel === level.index && <span>✓</span>}
+  </button>
+))}
                 </div>
               )}
             </div>
