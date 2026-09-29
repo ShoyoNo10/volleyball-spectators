@@ -1021,8 +1021,7 @@ sm:px-4 sm:py-2.5 sm:text-sm
     type="button"
     onClick={() => changeQuality(level.index)}
     className={`
-      ${level.height === 240 ? "hidden sm:flex" : "flex"}
-      w-full items-center
+      flex w-full items-center
       justify-between
       px-3 py-2
       text-left text-xs
