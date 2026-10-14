@@ -204,7 +204,7 @@ gender: (team?.gender === "women" ? "women" : "men") as Gender,
         `
     }`}
   >
-    VNL
+    Дэлхийн Волейбол
   </button>
 
   <button

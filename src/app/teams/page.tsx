@@ -190,7 +190,7 @@ const competitions: {
 }[] = [
   {
     key: "vnl",
-    label: "VNL",
+    label: "Дэлхийн Волейбол",
   },
   {
     key: "top_league",

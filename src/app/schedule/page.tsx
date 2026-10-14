@@ -173,7 +173,7 @@ export default function SchedulePage() {
                 : "bg-black text-white border-white/20"
             }`}
           >
-            VNL
+            Дэлхийн Волейбол
           </button>
 
           <button
