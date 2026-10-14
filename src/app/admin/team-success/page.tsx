@@ -3,11 +3,13 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 
+type Competition = "vnl" | "top_league";
+
 interface Team {
   _id: string;
   name: string;
+  competition?: Competition;
 }
-
 interface BestResult {
   title: string;
   year: number;
@@ -32,6 +34,8 @@ export default function AdminTeamSuccess() {
   const [teamId, setTeamId] = useState("");
   const [data, setData] = useState<TeamSuccess | null>(null);
 
+  const [competition, setCompetition] = useState<Competition>("vnl");
+
   const [competitionName, setCompetitionName] = useState("");
   const [appearances, setAppearances] = useState("");
   const [firstYear, setFirstYear] = useState("");
@@ -39,7 +43,7 @@ export default function AdminTeamSuccess() {
   const [bestTitle, setBestTitle] = useState("");
   const [bestYear, setBestYear] = useState("");
   const [bestResults, setBestResults] = useState<BestResult[]>([]);
-    const router = useRouter();
+  const router = useRouter();
 
   useEffect(() => {
     const auth = localStorage.getItem("adminAuth");
@@ -88,6 +92,10 @@ export default function AdminTeamSuccess() {
     setData(await res.json());
   };
 
+  const filteredTeams = useMemo(() => {
+    return teams.filter((t) => (t.competition || "vnl") === competition);
+  }, [teams, competition]);
+
   const removeCompetition = async (competitionId: string) => {
     await fetch("/api/team-success", {
       method: "DELETE",
@@ -108,8 +116,7 @@ export default function AdminTeamSuccess() {
   const label = "block text-sm font-bold text-black mb-1";
   const input =
     "w-full border border-black/20 bg-white text-black placeholder:text-gray-500 rounded-xl p-2.5 focus:outline-none focus:ring-2 focus:ring-black/20";
-  const btn =
-    "px-4 py-2 rounded-xl font-bold transition disabled:opacity-50";
+  const btn = "px-4 py-2 rounded-xl font-bold transition disabled:opacity-50";
   const btnPrimary = `${btn} bg-black text-white hover:opacity-90`;
   const btnSoft = `${btn} bg-gray-100 text-black border border-black/10 hover:bg-gray-200`;
   const btnDanger = `${btn} bg-red-600 text-white hover:opacity-90`;
@@ -137,22 +144,70 @@ export default function AdminTeamSuccess() {
         </div>
 
         {/* TEAM SELECT */}
-        <div className={`${card} p-4`}>
-          <label className={label}>Баг сонгох</label>
-          <select
-            className={input}
-            value={teamId}
-            onChange={(e) => setTeamId(e.target.value)}
-          >
-            <option value="">Баг сонгох...</option>
-            {teams.map((t) => (
-              <option key={t._id} value={t._id}>
-                {t.name}
-              </option>
-            ))}
-          </select>
-          <div className="text-xs text-gray-600 mt-1">
-            Сонгосон багийн “амжилт” доор харагдана.
+        {/* COMPETITION + TEAM SELECT */}
+        <div className={`${card} p-4 space-y-4`}>
+          <div>
+            <label className={label}>Лиг сонгох</label>
+
+            <select
+              className={input}
+              value={competition}
+              onChange={(e) => {
+                const value = e.target.value as Competition;
+
+                setCompetition(value);
+
+                // Лиг солигдоход өмнөх багийн мэдээллийг цэвэрлэнэ
+                setTeamId("");
+                setData(null);
+
+                setCompetitionName("");
+                setAppearances("");
+                setFirstYear("");
+                setBestTitle("");
+                setBestYear("");
+                setBestResults([]);
+              }}
+            >
+              <option value="vnl">VNL</option>
+              <option value="top_league">Үндэсний дээд лиг</option>
+            </select>
+          </div>
+
+          <div>
+            <label className={label}>Баг сонгох</label>
+
+            <select
+              className={input}
+              value={teamId}
+              onChange={(e) => {
+                const id = e.target.value;
+
+                setTeamId(id);
+                setData(null);
+
+                setCompetitionName("");
+                setAppearances("");
+                setFirstYear("");
+                setBestTitle("");
+                setBestYear("");
+                setBestResults([]);
+              }}
+            >
+              <option value="">Баг сонгох...</option>
+
+              {filteredTeams.map((t) => (
+                <option key={t._id} value={t._id}>
+                  {t.name}
+                </option>
+              ))}
+            </select>
+
+            <div className="text-xs text-gray-600 mt-1">
+              {competition === "vnl"
+                ? "VNL-ийн багуудаас сонгоно."
+                : "Үндэсний дээд лигийн багуудаас сонгоно."}
+            </div>
           </div>
         </div>
 

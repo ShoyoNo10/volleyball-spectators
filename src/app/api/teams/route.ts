@@ -1,47 +1,267 @@
 // import { NextResponse } from "next/server";
+
 // import { connectDB } from "../../../lib/mongodb";
 // import Team from "../../../models/Team";
+// import { getCorsHeaders } from "@/src/lib/cors";
 
-// export async function GET() {
-//   await connectDB();
-//   const data = await Team.find().sort({ createdAt: 1 });
-//   return NextResponse.json(data);
+// /* =========================================================
+//    OPTIONS - CORS PREFLIGHT
+// ========================================================= */
+
+// export async function OPTIONS(req: Request) {
+//   const origin = req.headers.get("origin");
+
+//   return new NextResponse(null, {
+//     status: 204,
+//     headers: getCorsHeaders(origin),
+//   });
 // }
+
+// /* =========================================================
+//    GET - TEAMS
+// ========================================================= */
+
+// export async function GET(req: Request) {
+//   const origin = req.headers.get("origin");
+//   const corsHeaders =
+//     getCorsHeaders(origin);
+
+//   try {
+//     await connectDB();
+
+//     const data = await Team.find().sort({
+//       createdAt: 1,
+//     });
+
+//     return NextResponse.json(data, {
+//       status: 200,
+//       headers: corsHeaders,
+//     });
+//   } catch (error) {
+//     console.error(
+//       "GET TEAMS ERROR:",
+//       error,
+//     );
+
+//     return NextResponse.json(
+//       {
+//         error:
+//           "Багуудын мэдээлэл авахад алдаа гарлаа",
+//       },
+//       {
+//         status: 500,
+//         headers: corsHeaders,
+//       },
+//     );
+//   }
+// }
+
+// /* =========================================================
+//    POST - CREATE TEAM
+// ========================================================= */
 
 // export async function POST(req: Request) {
-//   await connectDB();
-//   const body = await req.json();
-//   const created = await Team.create(body);
-//   return NextResponse.json(created);
+//   const origin = req.headers.get("origin");
+//   const corsHeaders =
+//     getCorsHeaders(origin);
+
+//   try {
+//     await connectDB();
+
+//     const body = await req.json();
+
+//     const created =
+//       await Team.create(body);
+
+//     return NextResponse.json(
+//       created,
+//       {
+//         status: 201,
+//         headers: corsHeaders,
+//       },
+//     );
+//   } catch (error) {
+//     console.error(
+//       "CREATE TEAM ERROR:",
+//       error,
+//     );
+
+//     return NextResponse.json(
+//       {
+//         error:
+//           "Баг нэмэхэд алдаа гарлаа",
+//       },
+//       {
+//         status: 500,
+//         headers: corsHeaders,
+//       },
+//     );
+//   }
 // }
 
-// // ✅ NEW: EDIT
+// /* =========================================================
+//    PUT - EDIT TEAM
+// ========================================================= */
+
 // export async function PUT(req: Request) {
-//   await connectDB();
-//   const body = await req.json();
+//   const origin = req.headers.get("origin");
+//   const corsHeaders =
+//     getCorsHeaders(origin);
 
-//   const { id, update } = body as {
-//     id: string;
-//     update: Partial<{
-//       name: string;
-//       code: string;
-//       gender: "men" | "women";
-//       flagUrl: string;
-//     }>;
-//   };
+//   try {
+//     await connectDB();
 
-//   if (!id) return NextResponse.json({ error: "id required" }, { status: 400 });
+//     const body = await req.json();
 
-//   const updated = await Team.findByIdAndUpdate(id, update, { new: true });
-//   return NextResponse.json(updated);
+//     const { id, update } = body as {
+//       id: string;
+
+//       update: Partial<{
+//         name: string;
+//         code: string;
+//         gender:
+//           | "men"
+//           | "women";
+//         flagUrl: string;
+//       }>;
+//     };
+
+//     if (!id) {
+//       return NextResponse.json(
+//         {
+//           error: "id required",
+//         },
+//         {
+//           status: 400,
+//           headers: corsHeaders,
+//         },
+//       );
+//     }
+
+//     const updated =
+//       await Team.findByIdAndUpdate(
+//         id,
+//         update,
+//         {
+//           new: true,
+//         },
+//       );
+
+//     if (!updated) {
+//       return NextResponse.json(
+//         {
+//           error:
+//             "Team олдсонгүй",
+//         },
+//         {
+//           status: 404,
+//           headers: corsHeaders,
+//         },
+//       );
+//     }
+
+//     return NextResponse.json(
+//       updated,
+//       {
+//         status: 200,
+//         headers: corsHeaders,
+//       },
+//     );
+//   } catch (error) {
+//     console.error(
+//       "UPDATE TEAM ERROR:",
+//       error,
+//     );
+
+//     return NextResponse.json(
+//       {
+//         error:
+//           "Баг засахад алдаа гарлаа",
+//       },
+//       {
+//         status: 500,
+//         headers: corsHeaders,
+//       },
+//     );
+//   }
 // }
 
-// export async function DELETE(req: Request) {
-//   await connectDB();
-//   const { id } = await req.json();
-//   await Team.findByIdAndDelete(id);
-//   return NextResponse.json({ success: true });
+// /* =========================================================
+//    DELETE TEAM
+// ========================================================= */
+
+// export async function DELETE(
+//   req: Request,
+// ) {
+//   const origin = req.headers.get("origin");
+//   const corsHeaders =
+//     getCorsHeaders(origin);
+
+//   try {
+//     await connectDB();
+
+//     const { id } =
+//       await req.json();
+
+//     if (!id) {
+//       return NextResponse.json(
+//         {
+//           error: "id required",
+//         },
+//         {
+//           status: 400,
+//           headers: corsHeaders,
+//         },
+//       );
+//     }
+
+//     const deleted =
+//       await Team.findByIdAndDelete(
+//         id,
+//       );
+
+//     if (!deleted) {
+//       return NextResponse.json(
+//         {
+//           error:
+//             "Team олдсонгүй",
+//         },
+//         {
+//           status: 404,
+//           headers: corsHeaders,
+//         },
+//       );
+//     }
+
+//     return NextResponse.json(
+//       {
+//         success: true,
+//       },
+//       {
+//         status: 200,
+//         headers: corsHeaders,
+//       },
+//     );
+//   } catch (error) {
+//     console.error(
+//       "DELETE TEAM ERROR:",
+//       error,
+//     );
+
+//     return NextResponse.json(
+//       {
+//         error:
+//           "Баг устгахад алдаа гарлаа",
+//       },
+//       {
+//         status: 500,
+//         headers: corsHeaders,
+//       },
+//     );
+//   }
 // }
+
+
 
 
 
@@ -71,8 +291,7 @@ export async function OPTIONS(req: Request) {
 
 export async function GET(req: Request) {
   const origin = req.headers.get("origin");
-  const corsHeaders =
-    getCorsHeaders(origin);
+  const corsHeaders = getCorsHeaders(origin);
 
   try {
     await connectDB();
@@ -86,15 +305,11 @@ export async function GET(req: Request) {
       headers: corsHeaders,
     });
   } catch (error) {
-    console.error(
-      "GET TEAMS ERROR:",
-      error,
-    );
+    console.error("GET TEAMS ERROR:", error);
 
     return NextResponse.json(
       {
-        error:
-          "Багуудын мэдээлэл авахад алдаа гарлаа",
+        error: "Багуудын мэдээлэл авахад алдаа гарлаа",
       },
       {
         status: 500,
@@ -110,34 +325,25 @@ export async function GET(req: Request) {
 
 export async function POST(req: Request) {
   const origin = req.headers.get("origin");
-  const corsHeaders =
-    getCorsHeaders(origin);
+  const corsHeaders = getCorsHeaders(origin);
 
   try {
     await connectDB();
 
     const body = await req.json();
 
-    const created =
-      await Team.create(body);
+    const created = await Team.create(body);
 
-    return NextResponse.json(
-      created,
-      {
-        status: 201,
-        headers: corsHeaders,
-      },
-    );
+    return NextResponse.json(created, {
+      status: 201,
+      headers: corsHeaders,
+    });
   } catch (error) {
-    console.error(
-      "CREATE TEAM ERROR:",
-      error,
-    );
+    console.error("CREATE TEAM ERROR:", error);
 
     return NextResponse.json(
       {
-        error:
-          "Баг нэмэхэд алдаа гарлаа",
+        error: "Баг нэмэхэд алдаа гарлаа",
       },
       {
         status: 500,
@@ -153,8 +359,7 @@ export async function POST(req: Request) {
 
 export async function PUT(req: Request) {
   const origin = req.headers.get("origin");
-  const corsHeaders =
-    getCorsHeaders(origin);
+  const corsHeaders = getCorsHeaders(origin);
 
   try {
     await connectDB();
@@ -167,9 +372,11 @@ export async function PUT(req: Request) {
       update: Partial<{
         name: string;
         code: string;
-        gender:
-          | "men"
-          | "women";
+        gender: "men" | "women";
+        competition:
+          | "vnl"
+          | "top_league"
+          | "development_league";
         flagUrl: string;
       }>;
     };
@@ -186,20 +393,18 @@ export async function PUT(req: Request) {
       );
     }
 
-    const updated =
-      await Team.findByIdAndUpdate(
-        id,
-        update,
-        {
-          new: true,
-        },
-      );
+    const updated = await Team.findByIdAndUpdate(
+      id,
+      update,
+      {
+        new: true,
+      },
+    );
 
     if (!updated) {
       return NextResponse.json(
         {
-          error:
-            "Team олдсонгүй",
+          error: "Team олдсонгүй",
         },
         {
           status: 404,
@@ -208,23 +413,16 @@ export async function PUT(req: Request) {
       );
     }
 
-    return NextResponse.json(
-      updated,
-      {
-        status: 200,
-        headers: corsHeaders,
-      },
-    );
+    return NextResponse.json(updated, {
+      status: 200,
+      headers: corsHeaders,
+    });
   } catch (error) {
-    console.error(
-      "UPDATE TEAM ERROR:",
-      error,
-    );
+    console.error("UPDATE TEAM ERROR:", error);
 
     return NextResponse.json(
       {
-        error:
-          "Баг засахад алдаа гарлаа",
+        error: "Баг засахад алдаа гарлаа",
       },
       {
         status: 500,
@@ -238,18 +436,14 @@ export async function PUT(req: Request) {
    DELETE TEAM
 ========================================================= */
 
-export async function DELETE(
-  req: Request,
-) {
+export async function DELETE(req: Request) {
   const origin = req.headers.get("origin");
-  const corsHeaders =
-    getCorsHeaders(origin);
+  const corsHeaders = getCorsHeaders(origin);
 
   try {
     await connectDB();
 
-    const { id } =
-      await req.json();
+    const { id } = await req.json();
 
     if (!id) {
       return NextResponse.json(
@@ -263,16 +457,12 @@ export async function DELETE(
       );
     }
 
-    const deleted =
-      await Team.findByIdAndDelete(
-        id,
-      );
+    const deleted = await Team.findByIdAndDelete(id);
 
     if (!deleted) {
       return NextResponse.json(
         {
-          error:
-            "Team олдсонгүй",
+          error: "Team олдсонгүй",
         },
         {
           status: 404,
@@ -291,15 +481,11 @@ export async function DELETE(
       },
     );
   } catch (error) {
-    console.error(
-      "DELETE TEAM ERROR:",
-      error,
-    );
+    console.error("DELETE TEAM ERROR:", error);
 
     return NextResponse.json(
       {
-        error:
-          "Баг устгахад алдаа гарлаа",
+        error: "Баг устгахад алдаа гарлаа",
       },
       {
         status: 500,

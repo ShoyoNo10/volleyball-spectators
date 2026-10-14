@@ -1,6 +1,11 @@
 import mongoose from "mongoose";
 
 const StandingSchema = new mongoose.Schema({
+  leagueId: {
+  type: mongoose.Schema.Types.ObjectId,
+  ref: "StandingLeague",
+  default: null,
+},
   gender: { type: String, enum: ["men", "women"], required: true },
 
   teamName: { type: String, required: true },

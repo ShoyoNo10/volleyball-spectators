@@ -5,10 +5,13 @@ import { useRouter } from "next/navigation";
 
 /* ================= TYPES ================= */
 
+type Competition = "vnl" | "top_league";
+
 interface Team {
   _id: string;
   name: string;
-  logo: string;
+  flagUrl: string;
+  competition?: Competition;
 }
 
 interface SetScore {
@@ -39,6 +42,9 @@ export default function AdminTeamSchedule() {
   const [teams, setTeams] = useState<Team[]>([]);
   const [matches, setMatches] = useState<Match[]>([]);
   const [editing, setEditing] = useState<Match | null>(null);
+
+  const [competition, setCompetition] =
+  useState<Competition>("vnl");
 
   const [form, setForm] = useState({
     teamId: "",
@@ -79,6 +85,11 @@ export default function AdminTeamSchedule() {
     loadTeams();
     loadMatches();
   }, []);
+
+
+  const filteredTeams = teams.filter(
+  (t) => (t.competition || "vnl") === competition
+);
 
   /* ================= UPLOAD ================= */
 
@@ -167,6 +178,14 @@ export default function AdminTeamSchedule() {
     loadMatches();
   };
 
+  const filteredTeamIds = new Set(
+  filteredTeams.map((t) => t._id)
+);
+
+const filteredMatches = matches.filter((m) =>
+  filteredTeamIds.has(m.teamId)
+);
+
   /* ================= UI CLASSES ================= */
 
   const card = "bg-white rounded-2xl shadow-sm border border-black/10";
@@ -194,33 +213,72 @@ export default function AdminTeamSchedule() {
           <div className="text-lg font-extrabold text-black">➕ Тоглолт нэмэх</div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+
+{/* COMPETITION */}
+<div className="md:col-span-3">
+  <label className={label}>Лиг</label>
+
+  <select
+    className={input}
+    value={competition}
+    onChange={(e) => {
+      const value = e.target.value as Competition;
+
+      setCompetition(value);
+
+      // Лиг солигдоход өмнөх багийг цэвэрлэнэ
+      setForm((p) => ({
+        ...p,
+        teamId: "",
+        teamA: "",
+        logoA: "",
+      }));
+    }}
+  >
+    <option value="vnl">VNL</option>
+
+    <option value="top_league">
+      Үндэсний дээд лиг
+    </option>
+  </select>
+</div>
+
             {/* MAIN TEAM */}
-            <div className="md:col-span-2">
-              <label className={label}>Үндсэн баг</label>
-              <select
-                className={input}
-                value={form.teamId}
-                onChange={(e) => {
-                  const team = teams.find((t) => t._id === e.target.value);
-                  setForm((p) => ({
-                    ...p,
-                    teamId: e.target.value,
-                    teamA: team?.name || "",
-                    logoA: team?.logo || "",
-                  }));
-                }}
-              >
-                <option value="">Баг сонгох...</option>
-                {teams.map((t) => (
-                  <option key={t._id} value={t._id}>
-                    {t.name}
-                  </option>
-                ))}
-              </select>
-              <div className="text-xs text-gray-600 mt-1">
-                Сонгосон баг автоматаар Team A болно.
-              </div>
-            </div>
+{/* MAIN TEAM */}
+<div className="md:col-span-2">
+  <label className={label}>Үндсэн баг</label>
+
+  <select
+    className={input}
+    value={form.teamId}
+    onChange={(e) => {
+      const team = filteredTeams.find(
+        (t) => t._id === e.target.value
+      );
+
+      setForm((p) => ({
+        ...p,
+        teamId: e.target.value,
+        teamA: team?.name || "",
+        logoA: team?.flagUrl || "",
+      }));
+    }}
+  >
+    <option value="">Баг сонгох...</option>
+
+    {filteredTeams.map((t) => (
+      <option key={t._id} value={t._id}>
+        {t.name}
+      </option>
+    ))}
+  </select>
+
+  <div className="text-xs text-gray-600 mt-1">
+    {competition === "vnl"
+      ? "VNL-ийн багуудаас сонгоно."
+      : "Үндэсний дээд лигийн багуудаас сонгоно."}
+  </div>
+</div>
 
             {/* GENDER */}
             <div>
@@ -348,14 +406,14 @@ export default function AdminTeamSchedule() {
         <div className={`${card} overflow-hidden`}>
           <div className="px-4 py-3 border-b border-black/10 flex items-center justify-between">
             <div className="text-lg font-extrabold text-black">Тоглолтын жагсаалт</div>
-            <div className="text-sm text-gray-600">{matches.length} тоглолт</div>
+            <div className="text-sm text-gray-600">{filteredMatches.length} тоглолт</div>
           </div>
 
           <div className="divide-y divide-black/10">
-            {matches.length === 0 ? (
+            {filteredMatches.length === 0 ? (
               <div className="px-4 py-6 text-center text-gray-600">Одоогоор тоглолт алга.</div>
             ) : (
-              matches.map((m) => (
+              filteredMatches.map((m) => (
                 <div key={m._id} className="px-4 py-3 flex items-start justify-between gap-4">
                   <div className="min-w-0 flex items-start gap-3">
                     {/* logos */}

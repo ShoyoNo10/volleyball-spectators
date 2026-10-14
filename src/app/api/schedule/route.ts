@@ -1,559 +1,3 @@
-// import { NextResponse } from "next/server";
-// import mongoose from "mongoose";
-
-// import { connectDB } from "@/src/lib/mongodb";
-// import Game from "@/src/models/Game";
-// import Team from "@/src/models/Team";
-
-// type Gender = "men" | "women";
-
-// type TeamMini = {
-//   name: string;
-//   logo: string;
-// };
-
-// function isGender(x: unknown): x is Gender {
-//   return x === "men" || x === "women";
-// }
-
-// function toStr(x: unknown, fallback = "") {
-//   return typeof x === "string" ? x.trim() : fallback;
-// }
-
-// function toBool(x: unknown, fallback = false) {
-//   return typeof x === "boolean" ? x : fallback;
-// }
-
-// function toNum(x: unknown, fallback = 0) {
-//   return typeof x === "number" && Number.isFinite(x) ? x : fallback;
-// }
-
-// function toScore(x: unknown) {
-//   if (!x || typeof x !== "object") {
-//     return { a: 0, b: 0 };
-//   }
-
-//   const o = x as Record<string, unknown>;
-
-//   return {
-//     a: toNum(o.a),
-//     b: toNum(o.b),
-//   };
-// }
-
-// function toStringArray(x: unknown): string[] {
-//   if (!Array.isArray(x)) return [];
-
-//   return x
-//     .filter((v): v is string => typeof v === "string")
-//     .map((s) => s.trim())
-//     .filter(Boolean);
-// }
-
-// function isValidId(x: unknown): x is string {
-//   return (
-//     typeof x === "string" &&
-//     x.length > 0 &&
-//     mongoose.Types.ObjectId.isValid(x)
-//   );
-// }
-
-// function toTeamMini(x: unknown): TeamMini {
-//   if (!x || typeof x !== "object") {
-//     return {
-//       name: "",
-//       logo: "",
-//     };
-//   }
-
-//   const o = x as Record<string, unknown>;
-
-//   return {
-//     name: toStr(o.name),
-//     logo: toStr(o.logo),
-//   };
-// }
-
-// type PopulatedTeam = {
-//   _id?: {
-//     toString(): string;
-//   };
-//   name?: string;
-//   flagUrl?: string;
-// };
-
-// type GameLean = {
-//   _id: {
-//     toString(): string;
-//   };
-
-//   week?: string;
-//   description?: string;
-//   gender?: Gender;
-
-//   date?: string;
-//   time?: string;
-
-//   teamAId?: PopulatedTeam | null;
-//   teamBId?: PopulatedTeam | null;
-
-//   teamA?: TeamMini;
-//   teamB?: TeamMini;
-
-//   finished?: boolean;
-//   liveUrl?: string;
-
-//   score?: {
-//     a?: number;
-//     b?: number;
-//   };
-
-//   errors?: {
-//     a?: number;
-//     b?: number;
-//   };
-
-//   sets?: string[];
-// };
-
-// function mapGame(g: GameLean) {
-//   const populatedA =
-//     g.teamAId &&
-//     typeof g.teamAId === "object" &&
-//     typeof g.teamAId.name === "string";
-
-//   const populatedB =
-//     g.teamBId &&
-//     typeof g.teamBId === "object" &&
-//     typeof g.teamBId.name === "string";
-
-//   const teamA = populatedA
-//     ? {
-//         name: g.teamAId?.name ?? "",
-//         logo: g.teamAId?.flagUrl ?? "",
-//       }
-//     : {
-//         name: g.teamA?.name ?? "",
-//         logo: g.teamA?.logo ?? "",
-//       };
-
-//   const teamB = populatedB
-//     ? {
-//         name: g.teamBId?.name ?? "",
-//         logo: g.teamBId?.flagUrl ?? "",
-//       }
-//     : {
-//         name: g.teamB?.name ?? "",
-//         logo: g.teamB?.logo ?? "",
-//       };
-
-//   return {
-//     _id: g._id.toString(),
-
-//     week: g.week ?? "",
-//     description: g.description ?? "",
-//     gender: g.gender ?? "men",
-
-//     date: g.date ?? "",
-//     time: g.time ?? "",
-
-//     teamAId: g.teamAId?._id?.toString() ?? "",
-//     teamBId: g.teamBId?._id?.toString() ?? "",
-
-//     teamA,
-//     teamB,
-
-//     finished: g.finished ?? false,
-//     liveUrl: g.liveUrl ?? "",
-
-//     score: {
-//       a: Number(g.score?.a ?? 0),
-//       b: Number(g.score?.b ?? 0),
-//     },
-
-//     errors: {
-//       a: Number(g.errors?.a ?? 0),
-//       b: Number(g.errors?.b ?? 0),
-//     },
-
-//     sets: Array.isArray(g.sets) ? g.sets : [],
-//   };
-// }
-
-// export async function GET(req: Request) {
-//   try {
-//     await connectDB();
-
-//     const { searchParams } = new URL(req.url);
-//     const genderParam = searchParams.get("gender");
-
-//     const filter: Record<string, unknown> = {};
-
-//     if (isGender(genderParam)) {
-//       filter.gender = genderParam;
-//     }
-
-//     const games = await Game.find(filter)
-//       .populate("teamAId")
-//       .populate("teamBId")
-//       .sort({ date: 1, time: 1 })
-//       .lean<GameLean[]>();
-
-//     return NextResponse.json(games.map(mapGame));
-//   } catch (error) {
-//     console.error("SCHEDULE GET ERROR:", error);
-
-//     return NextResponse.json(
-//       { error: "Schedule авахад алдаа гарлаа" },
-//       { status: 500 }
-//     );
-//   }
-// }
-
-// export async function POST(req: Request) {
-//   try {
-//     await connectDB();
-
-//     const body: unknown = await req.json();
-
-//     if (!body || typeof body !== "object") {
-//       return NextResponse.json(
-//         { error: "Invalid body" },
-//         { status: 400 }
-//       );
-//     }
-
-//     const o = body as Record<string, unknown>;
-
-//     const date = toStr(o.date);
-//     const time = toStr(o.time);
-
-//     if (!date || !time) {
-//       return NextResponse.json(
-//         { error: "Date / Time required" },
-//         { status: 400 }
-//       );
-//     }
-
-//     let teamAId: mongoose.Types.ObjectId | null = null;
-//     let teamBId: mongoose.Types.ObjectId | null = null;
-
-//     let teamA: TeamMini = {
-//       name: "",
-//       logo: "",
-//     };
-
-//     let teamB: TeamMini = {
-//       name: "",
-//       logo: "",
-//     };
-
-//     if (isValidId(o.teamAId)) {
-//       const dbTeamA = await Team.findById(o.teamAId).lean();
-
-//       if (!dbTeamA) {
-//         return NextResponse.json(
-//           { error: "Team A олдсонгүй" },
-//           { status: 400 }
-//         );
-//       }
-
-//       teamAId = new mongoose.Types.ObjectId(o.teamAId);
-
-//       teamA = {
-//         name: String(dbTeamA.name ?? ""),
-//         logo: String(dbTeamA.flagUrl ?? ""),
-//       };
-//     } else {
-//       teamA = toTeamMini(o.teamA);
-
-//       if (!teamA.name) {
-//         return NextResponse.json(
-//           { error: "Team A нэр оруулна уу" },
-//           { status: 400 }
-//         );
-//       }
-//     }
-
-//     if (isValidId(o.teamBId)) {
-//       const dbTeamB = await Team.findById(o.teamBId).lean();
-
-//       if (!dbTeamB) {
-//         return NextResponse.json(
-//           { error: "Team B олдсонгүй" },
-//           { status: 400 }
-//         );
-//       }
-
-//       teamBId = new mongoose.Types.ObjectId(o.teamBId);
-
-//       teamB = {
-//         name: String(dbTeamB.name ?? ""),
-//         logo: String(dbTeamB.flagUrl ?? ""),
-//       };
-//     } else {
-//       teamB = toTeamMini(o.teamB);
-
-//       if (!teamB.name) {
-//         return NextResponse.json(
-//           { error: "Team B нэр оруулна уу" },
-//           { status: 400 }
-//         );
-//       }
-//     }
-
-//     if (
-//       teamAId &&
-//       teamBId &&
-//       teamAId.toString() === teamBId.toString()
-//     ) {
-//       return NextResponse.json(
-//         { error: "2 өөр баг сонгоно уу" },
-//         { status: 400 }
-//       );
-//     }
-
-//     const finished = toBool(o.finished, false);
-
-//     const created = await Game.create({
-//       week: toStr(o.week),
-//       description: toStr(o.description),
-
-//       gender: isGender(o.gender) ? o.gender : "men",
-
-//       date,
-//       time,
-
-//       teamAId,
-//       teamBId,
-
-//       teamA,
-//       teamB,
-
-//       liveUrl: toStr(o.liveUrl),
-
-//       finished,
-
-//       score: finished ? toScore(o.score) : { a: 0, b: 0 },
-
-//       errors: finished ? toScore(o.errors) : { a: 0, b: 0 },
-
-//       sets: finished ? toStringArray(o.sets) : [],
-//     });
-
-//     return NextResponse.json(
-//       {
-//         ok: true,
-//         _id: created._id.toString(),
-//       },
-//       { status: 201 }
-//     );
-//   } catch (error) {
-//     console.error("SCHEDULE POST ERROR:", error);
-
-//     return NextResponse.json(
-//       { error: "Тоглолт нэмэхэд алдаа гарлаа" },
-//       { status: 500 }
-//     );
-//   }
-// }
-
-// export async function PUT(req: Request) {
-//   try {
-//     await connectDB();
-
-//     const body: unknown = await req.json();
-
-//     if (!body || typeof body !== "object") {
-//       return NextResponse.json(
-//         { error: "Invalid body" },
-//         { status: 400 }
-//       );
-//     }
-
-//     const o = body as Record<string, unknown>;
-
-//     const id = o._id;
-
-//     if (!isValidId(id)) {
-//       return NextResponse.json(
-//         { error: "_id required" },
-//         { status: 400 }
-//       );
-//     }
-
-//     const update: Record<string, unknown> = {};
-
-//     if (typeof o.week === "string") update.week = o.week.trim();
-
-//     if (typeof o.description === "string") {
-//       update.description = o.description.trim();
-//     }
-
-//     if (isGender(o.gender)) update.gender = o.gender;
-
-//     if (typeof o.date === "string") update.date = o.date.trim();
-
-//     if (typeof o.time === "string") update.time = o.time.trim();
-
-//     if (typeof o.liveUrl === "string") {
-//       update.liveUrl = o.liveUrl.trim();
-//     }
-
-//     if (typeof o.finished === "boolean") {
-//       update.finished = o.finished;
-//     }
-
-//     if (isValidId(o.teamAId)) {
-//       const dbTeamA = await Team.findById(o.teamAId).lean();
-
-//       if (!dbTeamA) {
-//         return NextResponse.json(
-//           { error: "Team A олдсонгүй" },
-//           { status: 400 }
-//         );
-//       }
-
-//       update.teamAId = new mongoose.Types.ObjectId(o.teamAId);
-
-//       update.teamA = {
-//         name: String(dbTeamA.name ?? ""),
-//         logo: String(dbTeamA.flagUrl ?? ""),
-//       };
-//     } else {
-//       const customA = toTeamMini(o.teamA);
-
-//       if (!customA.name) {
-//         return NextResponse.json(
-//           { error: "Team A нэр оруулна уу" },
-//           { status: 400 }
-//         );
-//       }
-
-//       update.teamAId = null;
-//       update.teamA = customA;
-//     }
-
-//     if (isValidId(o.teamBId)) {
-//       const dbTeamB = await Team.findById(o.teamBId).lean();
-
-//       if (!dbTeamB) {
-//         return NextResponse.json(
-//           { error: "Team B олдсонгүй" },
-//           { status: 400 }
-//         );
-//       }
-
-//       update.teamBId = new mongoose.Types.ObjectId(o.teamBId);
-
-//       update.teamB = {
-//         name: String(dbTeamB.name ?? ""),
-//         logo: String(dbTeamB.flagUrl ?? ""),
-//       };
-//     } else {
-//       const customB = toTeamMini(o.teamB);
-
-//       if (!customB.name) {
-//         return NextResponse.json(
-//           { error: "Team B нэр оруулна уу" },
-//           { status: 400 }
-//         );
-//       }
-
-//       update.teamBId = null;
-//       update.teamB = customB;
-//     }
-
-//     if (
-//       isValidId(o.teamAId) &&
-//       isValidId(o.teamBId) &&
-//       o.teamAId === o.teamBId
-//     ) {
-//       return NextResponse.json(
-//         { error: "2 өөр баг сонгоно уу" },
-//         { status: 400 }
-//       );
-//     }
-
-//     if (o.finished === true) {
-//       update.score = toScore(o.score);
-//       update.errors = toScore(o.errors);
-//       update.sets = toStringArray(o.sets);
-//     }
-
-//     if (o.finished === false) {
-//       update.score = { a: 0, b: 0 };
-//       update.errors = { a: 0, b: 0 };
-//       update.sets = [];
-//     }
-
-//     const updated = await Game.findByIdAndUpdate(id, update, {
-//       new: true,
-//     });
-
-//     if (!updated) {
-//       return NextResponse.json(
-//         { error: "Not found" },
-//         { status: 404 }
-//       );
-//     }
-
-//     return NextResponse.json({
-//       ok: true,
-//     });
-//   } catch (error) {
-//     console.error("SCHEDULE PUT ERROR:", error);
-
-//     return NextResponse.json(
-//       { error: "Update хийхэд алдаа гарлаа" },
-//       { status: 500 }
-//     );
-//   }
-// }
-
-// export async function DELETE(req: Request) {
-//   try {
-//     await connectDB();
-
-//     const { searchParams } = new URL(req.url);
-//     const id = searchParams.get("id");
-
-//     if (!isValidId(id)) {
-//       return NextResponse.json(
-//         { error: "id required" },
-//         { status: 400 }
-//       );
-//     }
-
-//     const deleted = await Game.findByIdAndDelete(id);
-
-//     if (!deleted) {
-//       return NextResponse.json(
-//         { error: "Game not found" },
-//         { status: 404 }
-//       );
-//     }
-
-//     return NextResponse.json({
-//       ok: true,
-//     });
-//   } catch (error) {
-//     console.error("SCHEDULE DELETE ERROR:", error);
-
-//     return NextResponse.json(
-//       { error: "Delete failed" },
-//       { status: 500 }
-//     );
-//   }
-// }
-
-
-
-
-
-
-
-
 import { NextResponse } from "next/server";
 import mongoose from "mongoose";
 
@@ -584,9 +28,7 @@ function toBool(x: unknown, fallback = false) {
 }
 
 function toNum(x: unknown, fallback = 0) {
-  return typeof x === "number" && Number.isFinite(x)
-    ? x
-    : fallback;
+  return typeof x === "number" && Number.isFinite(x) ? x : fallback;
 }
 
 function toScore(x: unknown) {
@@ -611,19 +53,14 @@ function toStringArray(x: unknown): string[] {
   }
 
   return x
-    .filter(
-      (v): v is string =>
-        typeof v === "string",
-    )
+    .filter((v): v is string => typeof v === "string")
     .map((s) => s.trim())
     .filter(Boolean);
 }
 
 function isValidId(x: unknown): x is string {
   return (
-    typeof x === "string" &&
-    x.length > 0 &&
-    mongoose.Types.ObjectId.isValid(x)
+    typeof x === "string" && x.length > 0 && mongoose.Types.ObjectId.isValid(x)
   );
 }
 
@@ -662,6 +99,8 @@ type GameLean = {
   week?: string;
   description?: string;
   gender?: Gender;
+
+  competition?: "vnl" | "top_league";
 
   date?: string;
   time?: string;
@@ -728,14 +167,14 @@ function mapGame(g: GameLean) {
     description: g.description ?? "",
     gender: g.gender ?? "men",
 
+     competition: g.competition ?? "vnl",
+
     date: g.date ?? "",
     time: g.time ?? "",
 
-    teamAId:
-      g.teamAId?._id?.toString() ?? "",
+    teamAId: g.teamAId?._id?.toString() ?? "",
 
-    teamBId:
-      g.teamBId?._id?.toString() ?? "",
+    teamBId: g.teamBId?._id?.toString() ?? "",
 
     teamA,
     teamB,
@@ -753,9 +192,7 @@ function mapGame(g: GameLean) {
       b: Number(g.errors?.b ?? 0),
     },
 
-    sets: Array.isArray(g.sets)
-      ? g.sets
-      : [],
+    sets: Array.isArray(g.sets) ? g.sets : [],
   };
 }
 
@@ -785,14 +222,31 @@ export async function GET(req: Request) {
 
     const { searchParams } = new URL(req.url);
 
-    const genderParam =
-      searchParams.get("gender");
+const genderParam = searchParams.get("gender");
+const competitionParam = searchParams.get("competition");
 
-    const filter: Record<string, unknown> = {};
+const filter: Record<string, unknown> = {};
 
-    if (isGender(genderParam)) {
-      filter.gender = genderParam;
-    }
+if (isGender(genderParam)) {
+  filter.gender = genderParam;
+}
+
+if (
+  competitionParam === "vnl" ||
+  competitionParam === "top_league"
+) {
+  if (competitionParam === "vnl") {
+    // хуучин competition field-гүй game-үүдийг бас VNL гэж үзнэ
+    filter.$or = [
+      { competition: "vnl" },
+      { competition: { $exists: false } },
+      { competition: null },
+      { competition: "" },
+    ];
+  } else {
+    filter.competition = "top_league";
+  }
+}
 
     const games = await Game.find(filter)
       .populate("teamAId")
@@ -803,23 +257,16 @@ export async function GET(req: Request) {
       })
       .lean<GameLean[]>();
 
-    return NextResponse.json(
-      games.map(mapGame),
-      {
-        status: 200,
-        headers: corsHeaders,
-      },
-    );
+    return NextResponse.json(games.map(mapGame), {
+      status: 200,
+      headers: corsHeaders,
+    });
   } catch (error) {
-    console.error(
-      "SCHEDULE GET ERROR:",
-      error,
-    );
+    console.error("SCHEDULE GET ERROR:", error);
 
     return NextResponse.json(
       {
-        error:
-          "Schedule авахад алдаа гарлаа",
+        error: "Schedule авахад алдаа гарлаа",
       },
       {
         status: 500,
@@ -871,13 +318,9 @@ export async function POST(req: Request) {
       );
     }
 
-    let teamAId:
-      | mongoose.Types.ObjectId
-      | null = null;
+    let teamAId: mongoose.Types.ObjectId | null = null;
 
-    let teamBId:
-      | mongoose.Types.ObjectId
-      | null = null;
+    let teamBId: mongoose.Types.ObjectId | null = null;
 
     let teamA: TeamMini = {
       name: "",
@@ -892,16 +335,12 @@ export async function POST(req: Request) {
     /* ================= TEAM A ================= */
 
     if (isValidId(o.teamAId)) {
-      const dbTeamA =
-        await Team.findById(
-          o.teamAId,
-        ).lean();
+      const dbTeamA = await Team.findById(o.teamAId).lean();
 
       if (!dbTeamA) {
         return NextResponse.json(
           {
-            error:
-              "Team A олдсонгүй",
+            error: "Team A олдсонгүй",
           },
           {
             status: 400,
@@ -910,19 +349,12 @@ export async function POST(req: Request) {
         );
       }
 
-      teamAId =
-        new mongoose.Types.ObjectId(
-          o.teamAId,
-        );
+      teamAId = new mongoose.Types.ObjectId(o.teamAId);
 
       teamA = {
-        name: String(
-          dbTeamA.name ?? "",
-        ),
+        name: String(dbTeamA.name ?? ""),
 
-        logo: String(
-          dbTeamA.flagUrl ?? "",
-        ),
+        logo: String(dbTeamA.flagUrl ?? ""),
       };
     } else {
       teamA = toTeamMini(o.teamA);
@@ -930,8 +362,7 @@ export async function POST(req: Request) {
       if (!teamA.name) {
         return NextResponse.json(
           {
-            error:
-              "Team A нэр оруулна уу",
+            error: "Team A нэр оруулна уу",
           },
           {
             status: 400,
@@ -944,16 +375,12 @@ export async function POST(req: Request) {
     /* ================= TEAM B ================= */
 
     if (isValidId(o.teamBId)) {
-      const dbTeamB =
-        await Team.findById(
-          o.teamBId,
-        ).lean();
+      const dbTeamB = await Team.findById(o.teamBId).lean();
 
       if (!dbTeamB) {
         return NextResponse.json(
           {
-            error:
-              "Team B олдсонгүй",
+            error: "Team B олдсонгүй",
           },
           {
             status: 400,
@@ -962,19 +389,12 @@ export async function POST(req: Request) {
         );
       }
 
-      teamBId =
-        new mongoose.Types.ObjectId(
-          o.teamBId,
-        );
+      teamBId = new mongoose.Types.ObjectId(o.teamBId);
 
       teamB = {
-        name: String(
-          dbTeamB.name ?? "",
-        ),
+        name: String(dbTeamB.name ?? ""),
 
-        logo: String(
-          dbTeamB.flagUrl ?? "",
-        ),
+        logo: String(dbTeamB.flagUrl ?? ""),
       };
     } else {
       teamB = toTeamMini(o.teamB);
@@ -982,8 +402,7 @@ export async function POST(req: Request) {
       if (!teamB.name) {
         return NextResponse.json(
           {
-            error:
-              "Team B нэр оруулна уу",
+            error: "Team B нэр оруулна уу",
           },
           {
             status: 400,
@@ -995,16 +414,10 @@ export async function POST(req: Request) {
 
     /* ================= SAME TEAM CHECK ================= */
 
-    if (
-      teamAId &&
-      teamBId &&
-      teamAId.toString() ===
-        teamBId.toString()
-    ) {
+    if (teamAId && teamBId && teamAId.toString() === teamBId.toString()) {
       return NextResponse.json(
         {
-          error:
-            "2 өөр баг сонгоно уу",
+          error: "2 өөр баг сонгоно уу",
         },
         {
           status: 400,
@@ -1013,24 +426,24 @@ export async function POST(req: Request) {
       );
     }
 
-    const finished =
-      toBool(o.finished, false);
+    const finished = toBool(o.finished, false);
 
     /* ================= CREATE ================= */
 
     const created = await Game.create({
       week: toStr(o.week),
 
-      description: toStr(
-        o.description,
-      ),
+      description: toStr(o.description),
 
-      gender: isGender(o.gender)
-        ? o.gender
-        : "men",
+  gender: isGender(o.gender) ? o.gender : "men",
 
-      date,
-      time,
+competition:
+  o.competition === "top_league"
+    ? "top_league"
+    : "vnl",
+
+date,
+time,
 
       teamAId,
       teamBId,
@@ -1056,9 +469,7 @@ export async function POST(req: Request) {
             b: 0,
           },
 
-      sets: finished
-        ? toStringArray(o.sets)
-        : [],
+      sets: finished ? toStringArray(o.sets) : [],
     });
 
     return NextResponse.json(
@@ -1072,15 +483,11 @@ export async function POST(req: Request) {
       },
     );
   } catch (error) {
-    console.error(
-      "SCHEDULE POST ERROR:",
-      error,
-    );
+    console.error("SCHEDULE POST ERROR:", error);
 
     return NextResponse.json(
       {
-        error:
-          "Тоглолт нэмэхэд алдаа гарлаа",
+        error: "Тоглолт нэмэхэд алдаа гарлаа",
       },
       {
         status: 500,
@@ -1131,10 +538,7 @@ export async function PUT(req: Request) {
       );
     }
 
-    const update: Record<
-      string,
-      unknown
-    > = {};
+    const update: Record<string, unknown> = {};
 
     /* ================= BASIC ================= */
 
@@ -1142,11 +546,8 @@ export async function PUT(req: Request) {
       update.week = o.week.trim();
     }
 
-    if (
-      typeof o.description === "string"
-    ) {
-      update.description =
-        o.description.trim();
+    if (typeof o.description === "string") {
+      update.description = o.description.trim();
     }
 
     if (isGender(o.gender)) {
@@ -1162,30 +563,28 @@ export async function PUT(req: Request) {
     }
 
     if (typeof o.liveUrl === "string") {
-      update.liveUrl =
-        o.liveUrl.trim();
+      update.liveUrl = o.liveUrl.trim();
     }
 
-    if (
-      typeof o.finished === "boolean"
-    ) {
-      update.finished =
-        o.finished;
+    if (typeof o.finished === "boolean") {
+      update.finished = o.finished;
     }
+    if (
+  o.competition === "vnl" ||
+  o.competition === "top_league"
+) {
+  update.competition = o.competition;
+}
 
     /* ================= TEAM A ================= */
 
     if (isValidId(o.teamAId)) {
-      const dbTeamA =
-        await Team.findById(
-          o.teamAId,
-        ).lean();
+      const dbTeamA = await Team.findById(o.teamAId).lean();
 
       if (!dbTeamA) {
         return NextResponse.json(
           {
-            error:
-              "Team A олдсонгүй",
+            error: "Team A олдсонгүй",
           },
           {
             status: 400,
@@ -1194,29 +593,20 @@ export async function PUT(req: Request) {
         );
       }
 
-      update.teamAId =
-        new mongoose.Types.ObjectId(
-          o.teamAId,
-        );
+      update.teamAId = new mongoose.Types.ObjectId(o.teamAId);
 
       update.teamA = {
-        name: String(
-          dbTeamA.name ?? "",
-        ),
+        name: String(dbTeamA.name ?? ""),
 
-        logo: String(
-          dbTeamA.flagUrl ?? "",
-        ),
+        logo: String(dbTeamA.flagUrl ?? ""),
       };
     } else {
-      const customA =
-        toTeamMini(o.teamA);
+      const customA = toTeamMini(o.teamA);
 
       if (!customA.name) {
         return NextResponse.json(
           {
-            error:
-              "Team A нэр оруулна уу",
+            error: "Team A нэр оруулна уу",
           },
           {
             status: 400,
@@ -1232,16 +622,12 @@ export async function PUT(req: Request) {
     /* ================= TEAM B ================= */
 
     if (isValidId(o.teamBId)) {
-      const dbTeamB =
-        await Team.findById(
-          o.teamBId,
-        ).lean();
+      const dbTeamB = await Team.findById(o.teamBId).lean();
 
       if (!dbTeamB) {
         return NextResponse.json(
           {
-            error:
-              "Team B олдсонгүй",
+            error: "Team B олдсонгүй",
           },
           {
             status: 400,
@@ -1250,29 +636,20 @@ export async function PUT(req: Request) {
         );
       }
 
-      update.teamBId =
-        new mongoose.Types.ObjectId(
-          o.teamBId,
-        );
+      update.teamBId = new mongoose.Types.ObjectId(o.teamBId);
 
       update.teamB = {
-        name: String(
-          dbTeamB.name ?? "",
-        ),
+        name: String(dbTeamB.name ?? ""),
 
-        logo: String(
-          dbTeamB.flagUrl ?? "",
-        ),
+        logo: String(dbTeamB.flagUrl ?? ""),
       };
     } else {
-      const customB =
-        toTeamMini(o.teamB);
+      const customB = toTeamMini(o.teamB);
 
       if (!customB.name) {
         return NextResponse.json(
           {
-            error:
-              "Team B нэр оруулна уу",
+            error: "Team B нэр оруулна уу",
           },
           {
             status: 400,
@@ -1294,8 +671,7 @@ export async function PUT(req: Request) {
     ) {
       return NextResponse.json(
         {
-          error:
-            "2 өөр баг сонгоно уу",
+          error: "2 өөр баг сонгоно уу",
         },
         {
           status: 400,
@@ -1307,14 +683,11 @@ export async function PUT(req: Request) {
     /* ================= SCORE ================= */
 
     if (o.finished === true) {
-      update.score =
-        toScore(o.score);
+      update.score = toScore(o.score);
 
-      update.errors =
-        toScore(o.errors);
+      update.errors = toScore(o.errors);
 
-      update.sets =
-        toStringArray(o.sets);
+      update.sets = toStringArray(o.sets);
     }
 
     if (o.finished === false) {
@@ -1333,14 +706,9 @@ export async function PUT(req: Request) {
 
     /* ================= UPDATE ================= */
 
-    const updated =
-      await Game.findByIdAndUpdate(
-        id,
-        update,
-        {
-          new: true,
-        },
-      );
+    const updated = await Game.findByIdAndUpdate(id, update, {
+      new: true,
+    });
 
     if (!updated) {
       return NextResponse.json(
@@ -1364,15 +732,11 @@ export async function PUT(req: Request) {
       },
     );
   } catch (error) {
-    console.error(
-      "SCHEDULE PUT ERROR:",
-      error,
-    );
+    console.error("SCHEDULE PUT ERROR:", error);
 
     return NextResponse.json(
       {
-        error:
-          "Update хийхэд алдаа гарлаа",
+        error: "Update хийхэд алдаа гарлаа",
       },
       {
         status: 500,
@@ -1393,11 +757,9 @@ export async function DELETE(req: Request) {
   try {
     await connectDB();
 
-    const { searchParams } =
-      new URL(req.url);
+    const { searchParams } = new URL(req.url);
 
-    const id =
-      searchParams.get("id");
+    const id = searchParams.get("id");
 
     if (!isValidId(id)) {
       return NextResponse.json(
@@ -1411,14 +773,12 @@ export async function DELETE(req: Request) {
       );
     }
 
-    const deleted =
-      await Game.findByIdAndDelete(id);
+    const deleted = await Game.findByIdAndDelete(id);
 
     if (!deleted) {
       return NextResponse.json(
         {
-          error:
-            "Game not found",
+          error: "Game not found",
         },
         {
           status: 404,
@@ -1437,15 +797,11 @@ export async function DELETE(req: Request) {
       },
     );
   } catch (error) {
-    console.error(
-      "SCHEDULE DELETE ERROR:",
-      error,
-    );
+    console.error("SCHEDULE DELETE ERROR:", error);
 
     return NextResponse.json(
       {
-        error:
-          "Delete failed",
+        error: "Delete failed",
       },
       {
         status: 500,

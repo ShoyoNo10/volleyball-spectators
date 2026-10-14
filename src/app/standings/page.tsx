@@ -6,16 +6,37 @@ import VolleyballLoader from "@/src/components/PremiumVolleyballLoader";
 
 type Gender = "men" | "women";
 
+interface StandingLeague {
+  _id: string;
+
+  name: string;
+
+  shortName?: string;
+
+  logo?: string;
+
+  type: "domestic" | "international";
+
+  order: number;
+}
+
 interface Standing {
   _id: string;
+
+  leagueId?: string;
+
   gender: Gender;
+
   teamName: string;
   teamCode: string;
   logo: string;
+
   played: number;
   won: number;
   lost: number;
+
   points: number;
+
   setText: string;
 }
 
@@ -25,27 +46,84 @@ export default function StandingsPage() {
 
   const [showInfo, setShowInfo] = useState(false);
   const [data, setData] = useState<Standing[]>([]);
+
+  const [leagues, setLeagues] = useState<StandingLeague[]>([]);
+
+  const [selectedLeagueId, setSelectedLeagueId] = useState("");
+
+  const [internationalOpen, setInternationalOpen] = useState(false);
+
   const [tab, setTab] = useState<Gender>("men");
+
   const [loading, setLoading] = useState(true);
 
-  // useEffect(() => {
-  //   fetch("/api/standings")
-  //     .then((r) => r.json())
-  //     .then((d) => setData(d));
-  // }, []);
-
   useEffect(() => {
-    fetch("/api/standings")
-      .then((r) => r.json())
-      .then((d) => setData(d))
-      .catch((err) => {
-        console.error("Standings fetch error:", err);
+    const load = async () => {
+      setLoading(true);
+
+      try {
+        const [standingsRes, leaguesRes] = await Promise.all([
+          fetch("/api/standings", {
+            cache: "no-store",
+          }),
+
+          fetch("/api/standing-leagues", {
+            cache: "no-store",
+          }),
+        ]);
+
+        const standingsData = await standingsRes.json();
+
+        const leaguesData = await leaguesRes.json();
+
+        const standingsList: Standing[] = Array.isArray(standingsData)
+          ? standingsData
+          : [];
+
+        const leagueList: StandingLeague[] = Array.isArray(leaguesData)
+          ? leaguesData
+          : [];
+
+        setData(standingsList);
+        setLeagues(leagueList);
+
+        // Default = Үндэсний төрөл
+        const domestic =
+          leagueList.find((league) => league.type === "domestic") ||
+          leagueList[0];
+
+        if (domestic) {
+          setSelectedLeagueId(domestic._id);
+        }
+      } catch (err) {
+        console.error("Standings load error:", err);
+
         setData([]);
-      })
-      .finally(() => {
+        setLeagues([]);
+      } finally {
         setLoading(false);
-      });
+      }
+    };
+
+    load();
   }, []);
+
+  const domesticLeague = useMemo(
+    () => leagues.find((league) => league.type === "domestic"),
+    [leagues],
+  );
+
+  const internationalLeagues = useMemo(
+    () => leagues.filter((league) => league.type === "international"),
+    [leagues],
+  );
+
+  const selectedLeague = useMemo(
+    () => leagues.find((league) => league._id === selectedLeagueId),
+    [leagues, selectedLeagueId],
+  );
+
+  const internationalSelected = selectedLeague?.type === "international";
 
   const parseSet = (setText?: string) => {
     if (!setText) return { won: 0, lost: 0, diff: 0 };
@@ -60,86 +138,45 @@ export default function StandingsPage() {
   };
 
   const filtered = useMemo(() => {
-    const arr = data.filter((t) => t.gender === tab);
+    const arr = data.filter(
+      (t) => t.gender === tab && t.leagueId === selectedLeagueId,
+    );
 
     const allZero = arr.length > 0 && arr.every((x) => (x.points ?? 0) === 0);
     if (allZero) return arr;
 
-    // return [...arr].sort((a, b) => {
-    //   // PTS
-    //   if (b.points !== a.points) return b.points - a.points;
+    return [...arr].sort((a, b) => {
+      // 1. PTS
+      if (b.points !== a.points) {
+        return b.points - a.points;
+      }
 
-    //   // SET
-    //   const setA = parseSet(a.setText);
-    //   const setB = parseSet(b.setText);
+      // 2. W (их нь дээр)
+      if (b.won !== a.won) {
+        return b.won - a.won;
+      }
 
-    //   if (setB.diff !== setA.diff) {
-    //     return setB.diff - setA.diff;
-    //   }
+      // 3. L (бага нь дээр)
+      if (a.lost !== b.lost) {
+        return a.lost - b.lost;
+      }
 
-    //   if (setB.won !== setA.won) {
-    //     return setB.won - setA.won;
-    //   }
+      // 4. SET
+      const setA = parseSet(a.setText);
+      const setB = parseSet(b.setText);
 
-    //   // W
-    //   if (b.won !== a.won) {
-    //     return b.won - a.won;
-    //   }
+      if (setB.diff !== setA.diff) {
+        return setB.diff - setA.diff;
+      }
 
-    //   return a.played - b.played;
-    // });
+      if (setB.won !== setA.won) {
+        return setB.won - setA.won;
+      }
 
-
-return [...arr].sort((a, b) => {
-  // 1. PTS
-  if (b.points !== a.points) {
-    return b.points - a.points;
-  }
-
-  // 2. W (их нь дээр)
-  if (b.won !== a.won) {
-    return b.won - a.won;
-  }
-
-  // 3. L (бага нь дээр)
-  if (a.lost !== b.lost) {
-    return a.lost - b.lost;
-  }
-
-  // 4. SET
-  const setA = parseSet(a.setText);
-  const setB = parseSet(b.setText);
-
-  if (setB.diff !== setA.diff) {
-    return setB.diff - setA.diff;
-  }
-
-  if (setB.won !== setA.won) {
-    return setB.won - setA.won;
-  }
-
-  // 5. бүгд адил бол
-  return a.played - b.played;
-});
-
-
-
-  }, [data, tab]);
-
-  //   const filtered = useMemo(() => {
-  //   const arr = data.filter((t) => t.gender === tab);
-
-  //   // ✅ Бүх багийн points = 0 бол mongo дарааллаар нь харуулна
-  //   const allZero = arr.length > 0 && arr.every((x) => (x.points ?? 0) === 0);
-  //   if (allZero) return arr;
-
-  //   // ✅ Оноо орсон үед л ranking sort
-  //   return [...arr].sort((a, b) => {
-  //     if (b.points !== a.points) return b.points - a.points;
-  //     if (b.won !== a.won) return b.won - a.won;
-  //     return a.played - b.played;
-  //   });
-  // }, [data, tab]);
+      // 5. бүгд адил бол
+      return a.played - b.played;
+    });
+  }, [data, tab, selectedLeagueId]);
 
   const leader = filtered[0];
   const avgPts =
@@ -199,6 +236,142 @@ return [...arr].sort((a, b) => {
       {/* CONTENT WRAP */}
       <div className="px-4 pb-16 pt-4">
         <div className="max-w-md lg:max-w-6xl mx-auto">
+          {/* LEAGUE SELECTOR */}
+          <div className="relative grid grid-cols-2 gap-3 mb-4">
+            {/* ҮНДЭСНИЙ ДЭЭД ЛИГ */}
+            <button
+              type="button"
+              disabled={!domesticLeague}
+              onClick={() => {
+                if (!domesticLeague) return;
+
+                setSelectedLeagueId(domesticLeague._id);
+
+                setInternationalOpen(false);
+              }}
+              className={`
+      h-12 px-3 rounded-xl
+      border
+      flex items-center justify-center gap-2
+      text-xs font-extrabold
+      transition-all
+
+      ${
+        selectedLeagueId === domesticLeague?._id
+          ? "bg-white text-black border-white"
+          : "bg-black text-gray-300 border-white/10"
+      }
+    `}
+            >
+              {domesticLeague?.logo ? (
+                <img
+                  src={domesticLeague.logo}
+                  alt={domesticLeague.name}
+                  className="w-6 h-6 object-contain shrink-0"
+                />
+              ) : (
+                <span className="w-6 h-6 flex items-center justify-center">
+                  🏆
+                </span>
+              )}
+
+              <span className="truncate">
+                {domesticLeague?.name || "Үндэсний дээд лиг"}
+              </span>
+            </button>
+
+            {/* ОЛОН УЛС */}
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setInternationalOpen((prev) => !prev)}
+                className={`
+        w-full h-12 px-3 rounded-xl
+        border
+        flex items-center justify-center gap-2
+        text-xs font-extrabold
+        transition-all
+
+        ${
+          internationalSelected
+            ? "border-purple-500 text-purple-300 bg-purple-500/10"
+            : "border-white/10 text-gray-300 bg-black"
+        }
+      `}
+              >
+                <span>🌐</span>
+
+                <span className="truncate">
+                  {internationalSelected ? selectedLeague?.name : "Олон улс"}
+                </span>
+
+                <span className="ml-auto">{internationalOpen ? "⌃" : "⌄"}</span>
+              </button>
+
+              {/* DROPDOWN */}
+              {internationalOpen && (
+                <div
+                  className="
+          absolute
+          top-[56px]
+          right-0
+          z-50
+          w-[300px]
+          max-w-[calc(100vw-32px)]
+          overflow-hidden
+          rounded-xl
+          border border-purple-500/50
+          bg-[#08090d]
+          shadow-[0_20px_60px_rgba(0,0,0,0.7)]
+        "
+                >
+                  {internationalLeagues.length === 0 ? (
+                    <div className="px-4 py-4 text-sm text-gray-400">
+                      Олон улсын лиг алга
+                    </div>
+                  ) : (
+                    internationalLeagues.map((league) => (
+                      <button
+                        key={league._id}
+                        type="button"
+                        onClick={() => {
+                          setSelectedLeagueId(league._id);
+
+                          setInternationalOpen(false);
+                        }}
+                        className="
+                  w-full
+                  flex items-center gap-3
+                  px-4 py-3
+                  text-left text-sm
+                  border-b border-white/10
+                  last:border-b-0
+                  hover:bg-white/10
+                  transition
+                "
+                      >
+                        {league.logo ? (
+                          <img
+                            src={league.logo}
+                            alt={league.name}
+                            className="w-6 h-6 object-contain shrink-0"
+                          />
+                        ) : (
+                          <span className="w-6 text-center">🌐</span>
+                        )}
+
+                        <span className="flex-1 truncate font-semibold">
+                          {league.name}
+                        </span>
+
+                        <span className="text-gray-500">›</span>
+                      </button>
+                    ))
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
           {/* Desktop layout: 2 columns */}
           <div className="grid lg:grid-cols-[1.6fr_1fr] gap-6">
             {/* LEFT: TABLE */}

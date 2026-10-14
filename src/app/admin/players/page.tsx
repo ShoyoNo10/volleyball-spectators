@@ -5,9 +5,12 @@ import { useRouter } from "next/navigation";
 
 /* ================= TYPES ================= */
 
+type Competition = "vnl" | "top_league";
+
 interface Team {
   _id: string;
   name: string;
+  competition?: Competition;
 }
 
 interface PlayerStats {
@@ -19,7 +22,6 @@ interface PlayerStats {
   blockSuccess: number;
   servePoints: number;
 }
-
 
 interface PlayerForm {
   teamId: string;
@@ -197,6 +199,8 @@ export default function AdminPlayers() {
   const [teams, setTeams] = useState<Team[]>([]);
   const [players, setPlayers] = useState<Player[]>([]);
 
+  const [competition, setCompetition] = useState<Competition>("vnl");
+
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState(false);
 
@@ -211,6 +215,10 @@ export default function AdminPlayers() {
       router.push("/admin/login");
     }
   }, [router]);
+
+  const filteredTeams = teams.filter(
+    (t) => (t.competition || "vnl") === competition,
+  );
 
   /* ================= LOAD TEAMS ================= */
 
@@ -562,27 +570,70 @@ export default function AdminPlayers() {
         </div>
 
         {/* TEAM SELECT */}
-        <div className={`${card} p-4`}>
-          <label className={label}>Team сонгох</label>
-          <select
-            className={input}
-            value={form.teamId}
-            onChange={(e) => {
-              const id = e.target.value;
-              setForm((prev) => ({ ...prev, teamId: id }));
-              if (id) loadPlayers(id);
-              reset();
-            }}
-          >
-            <option value="">Select Team</option>
-            {teams.map((t) => (
-              <option key={t._id} value={t._id}>
-                {t.name}
-              </option>
-            ))}
-          </select>
-          <div className={hint}>
-            Team сонгосны дараа доор тоглогчдын list гарна.
+        {/* COMPETITION + TEAM SELECT */}
+        <div className={`${card} p-4 space-y-4`}>
+          <div>
+            <label className={label}>Competition сонгох</label>
+
+            <select
+              className={input}
+              value={competition}
+              onChange={(e) => {
+                const value = e.target.value as Competition;
+
+                setCompetition(value);
+
+                // Лиг солигдоход өмнөх team/player сонголтыг цэвэрлэнэ
+                setEditingId(null);
+                setAvatarFile(null);
+                setPlayers([]);
+                setForm(toForm());
+              }}
+            >
+              <option value="vnl">VNL</option>
+
+              <option value="top_league">Үндэсний дээд лиг</option>
+            </select>
+          </div>
+
+          <div>
+            <label className={label}>Team сонгох</label>
+
+            <select
+              className={input}
+              value={form.teamId}
+              onChange={(e) => {
+                const id = e.target.value;
+
+                setEditingId(null);
+                setAvatarFile(null);
+
+                setForm({
+                  ...toForm(),
+                  teamId: id,
+                });
+
+                if (id) {
+                  loadPlayers(id);
+                } else {
+                  setPlayers([]);
+                }
+              }}
+            >
+              <option value="">Select Team</option>
+
+              {filteredTeams.map((t) => (
+                <option key={t._id} value={t._id}>
+                  {t.name}
+                </option>
+              ))}
+            </select>
+
+            <div className={hint}>
+              {competition === "vnl"
+                ? "VNL-ийн багуудаас сонгоно."
+                : "Үндэсний дээд лигийн багуудаас сонгоно."}
+            </div>
           </div>
         </div>
 
@@ -1106,39 +1157,39 @@ export default function AdminPlayers() {
                     </div>
                   </div>
 
-<div className="flex gap-2 shrink-0">
-  <button
-    onClick={async () => {
-      await fetch("/api/players", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          ...p,
-          id: p._id,
-          teamId: form.teamId || p.teamId,
-          isVisible: !(p.isVisible ?? true),
-        }),
-      });
+                  <div className="flex gap-2 shrink-0">
+                    <button
+                      onClick={async () => {
+                        await fetch("/api/players", {
+                          method: "PUT",
+                          headers: { "Content-Type": "application/json" },
+                          body: JSON.stringify({
+                            ...p,
+                            id: p._id,
+                            teamId: form.teamId || p.teamId,
+                            isVisible: !(p.isVisible ?? true),
+                          }),
+                        });
 
-      loadPlayers(form.teamId);
-    }}
-    className={
-      (p.isVisible ?? true)
-        ? "px-4 py-2 rounded-xl font-bold bg-green-600 text-white"
-        : "px-4 py-2 rounded-xl font-bold bg-gray-500 text-white"
-    }
-  >
-    {(p.isVisible ?? true) ? "Show" : "Hide"}
-  </button>
+                        loadPlayers(form.teamId);
+                      }}
+                      className={
+                        (p.isVisible ?? true)
+                          ? "px-4 py-2 rounded-xl font-bold bg-green-600 text-white"
+                          : "px-4 py-2 rounded-xl font-bold bg-gray-500 text-white"
+                      }
+                    >
+                      {(p.isVisible ?? true) ? "Show" : "Hide"}
+                    </button>
 
-  <button onClick={() => startEdit(p)} className={btnSoft}>
-    Edit
-  </button>
+                    <button onClick={() => startEdit(p)} className={btnSoft}>
+                      Edit
+                    </button>
 
-  <button onClick={() => remove(p._id)} className={btnDanger}>
-    Delete
-  </button>
-</div>
+                    <button onClick={() => remove(p._id)} className={btnDanger}>
+                      Delete
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>

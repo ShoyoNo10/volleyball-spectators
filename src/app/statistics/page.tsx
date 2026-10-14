@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import VolleyballLoader from "@/src/components/PremiumVolleyballLoader";
 
 type Gender = "men" | "women";
+type Competition = "vnl" | "top_league";
 
 type CategoryKey = "points" | "block" | "serve" | "set" | "defense" | "receive";
 
@@ -13,6 +14,7 @@ type Team = {
   _id: string;
   code: string;
   gender: Gender;
+  competition?: Competition;
 };
 
 type Player = {
@@ -72,8 +74,11 @@ const SCORE_FIELD: Record<CategoryKey, string> = {
 export default function StatisticsPage() {
   const router = useRouter();
 
-  const [gender, setGender] = useState<Gender>("men");
-  const [cat, setCat] = useState<CategoryKey>("points");
+const [competition, setCompetition] =
+  useState<Competition>("vnl");
+
+const [gender, setGender] = useState<Gender>("men");
+const [cat, setCat] = useState<CategoryKey>("points");
 
   const [players, setPlayers] = useState<Player[]>([]);
   const [teams, setTeams] = useState<Team[]>([]);
@@ -110,46 +115,123 @@ export default function StatisticsPage() {
     load();
   }, []);
 
-  const genericFiltered = useMemo(() => {
-    const mapped: GenericStat[] = players
-      .map((p) => {
-        const team = teams.find((t) => t._id === p.teamId) || p.team;
+const genericFiltered = useMemo(() => {
+  const mapped: GenericStat[] = players
+    .filter((p) => {
+      const team =
+        teams.find((t) => t._id === p.teamId) ||
+        p.team;
 
-        const playerGender: Gender = team?.gender === "women" ? "women" : "men";
+      if (!team) return false;
 
-        const field = SCORE_FIELD[cat];
+      const teamCompetition =
+        team.competition || "vnl";
 
-        const score =
-          Number((p.stats as Record<string, number | undefined>)?.[field]) || 0;
+      return (
+        team.gender === gender &&
+        teamCompetition === competition
+      );
+    })
+    .map((p) => {
+      const team =
+        teams.find((t) => t._id === p.teamId) ||
+        p.team;
 
-        return {
-          _id: p._id,
-          gender: playerGender,
-          playerNumber: p.number,
-          playerName: p.name,
-          avatar: p.avatarUrl,
-          teamCode: team?.code || "-",
-          score,
-        };
-      })
-      .filter((p) => p.gender === gender)
-      .sort((a, b) => {
-        if (b.score !== a.score) {
-          return b.score - a.score;
-        }
+      const field = SCORE_FIELD[cat];
 
-        return a.playerNumber - b.playerNumber;
-      })
-      .slice(0, 10);
+      const score =
+        Number(
+          (
+            p.stats as Record<
+              string,
+              number | undefined
+            >
+          )?.[field]
+        ) || 0;
 
-    return mapped;
-  }, [players, teams, gender, cat]);
+      return {
+        _id: p._id,
+gender: (team?.gender === "women" ? "women" : "men") as Gender,
+        playerNumber: p.number,
+        playerName: p.name,
+        avatar: p.avatarUrl,
+        teamCode: team?.code || "-",
+        score,
+      };
+    })
+    .sort((a, b) => {
+      if (b.score !== a.score) {
+        return b.score - a.score;
+      }
+
+      return a.playerNumber - b.playerNumber;
+    })
+    .slice(0, 10);
+
+  return mapped;
+}, [
+  players,
+  teams,
+  gender,
+  competition,
+  cat,
+]);
 
   return (
     <div className="min-h-screen bg-black text-white mb-15">
       {/* HEADER */}
       <div className="sticky top-0 z-10 bg-black/80 backdrop-blur border-b border-white/10">
         <div className="max-w-md mx-auto px-4 pt-4 pb-3 space-y-4 lg:max-w-5xl">
+          {/* Competition Toggle */}
+<div className="flex w-full bg-black border border-white/10 rounded-full p-1">
+  <button
+    type="button"
+    onClick={() => setCompetition("vnl")}
+    className={`flex-1 py-2.5 rounded-full text-xs font-bold transition-all duration-300 ${
+      competition === "vnl"
+        ? `
+          text-white
+          bg-gradient-to-r
+          from-[#173B7A]
+          via-[#3346A3]
+          to-[#7C3AED]
+          shadow-[0_0_18px_rgba(80,120,255,0.35)]
+        `
+        : `
+          text-gray-400
+          hover:text-white
+          hover:bg-white/5
+        `
+    }`}
+  >
+    VNL
+  </button>
+
+  <button
+    type="button"
+    onClick={() =>
+      setCompetition("top_league")
+    }
+    className={`flex-1 py-2.5 rounded-full text-xs font-bold transition-all duration-300 ${
+      competition === "top_league"
+        ? `
+          text-white
+          bg-gradient-to-r
+          from-[#173B7A]
+          via-[#3346A3]
+          to-[#7C3AED]
+          shadow-[0_0_18px_rgba(80,120,255,0.35)]
+        `
+        : `
+          text-gray-400
+          hover:text-white
+          hover:bg-white/5
+        `
+    }`}
+  >
+    ҮНДЭСНИЙ ДЭЭД ЛИГ
+  </button>
+</div>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 relative lg:w-12 lg:h-12">

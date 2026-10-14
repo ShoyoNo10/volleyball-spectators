@@ -1,242 +1,3 @@
-// import { NextResponse } from "next/server";
-// import mongoose from "mongoose";
-// import { connectDB } from "../../../lib/mongodb";
-// import Player from "../../../models/Player";
-
-// /* ================= TYPES ================= */
-
-// interface AchievementEntry {
-//   year?: number | string;
-//   medals?: string[];
-//   trophies?: string[];
-//   note?: string;
-// }
-
-// interface AchievementGroup {
-//   competition?: string;
-//   entries?: AchievementEntry[];
-// }
-
-// interface PlayerStats {
-//   totalPoints: number;
-//   avgByMatch: number;
-//   attackPoints: number;
-//   attackEfficiency: number;
-//   blockPoints: number;
-//   blockSuccess: number;
-//   servePoints: number;
-// }
-
-// interface PlayerPayload {
-//   teamId: string;
-//   number: number;
-//   name: string;
-//   position: string;
-//   nationality?: string;
-//   birthDate?: string;
-//   height?: number;
-//   avatarUrl?: string;
-//   stats?: Partial<PlayerStats>;
-//   isVisible?: boolean;
-
-//   // NEW
-//   handedness?: "right" | "left";
-//   nationalTeamFromYear?: number;
-//   nationalTeamToYear?: number;
-//   spikeHeight?: number;
-//   blockHeight?: number;
-//   achievements?: AchievementGroup[];
-// }
-
-// /* ================= HELPERS ================= */
-
-// function normalizeStats(raw?: Partial<PlayerStats>): PlayerStats {
-//   return {
-//     totalPoints: Number(raw?.totalPoints ?? 0),
-//     avgByMatch: Number(raw?.avgByMatch ?? 0),
-//     attackPoints: Number(raw?.attackPoints ?? 0),
-//     attackEfficiency: Number(raw?.attackEfficiency ?? 0),
-//     blockPoints: Number(raw?.blockPoints ?? 0),
-//     blockSuccess: Number(raw?.blockSuccess ?? 0),
-//     servePoints: Number(raw?.servePoints ?? 0),
-//   };
-// }
-
-// /* ================= ROUTES ================= */
-
-// export async function GET(req: Request) {
-//   await connectDB();
-//   const { searchParams } = new URL(req.url);
-//   const teamId = searchParams.get("teamId");
-//   const playerId = searchParams.get("playerId");
-
-// if (playerId) {
-//   const player = await Player.findOne({
-//     _id: playerId,
-//     isVisible: true,
-//   });
-
-//   return NextResponse.json(player);
-// }
-
-//   const query = teamId ? { teamId: new mongoose.Types.ObjectId(teamId) } : {};
-
-//   const players = await Player.find(query).sort({
-//     number: 1,
-//   });
-//   return NextResponse.json(players);
-// }
-
-// export async function POST(req: Request) {
-//   await connectDB();
-//   const body = await req.json();
-
-//   const stats = normalizeStats(body.stats);
-
-//   const created = await Player.create({
-//     teamId: body.teamId,
-//     number: Number(body.number),
-//     name: body.name,
-//     position: body.position,
-//     nationality: body.nationality || "",
-//     birthDate: body.birthDate || "",
-//     height: Number(body.height || 0),
-//     avatarUrl: body.avatarUrl || "",
-//     stats,
-
-//     // NEW
-//     handedness: body.handedness,
-//     nationalTeamFromYear: body.nationalTeamFromYear,
-//     nationalTeamToYear: body.nationalTeamToYear,
-//     spikeHeight: body.spikeHeight,
-//     blockHeight: body.blockHeight,
-//     isVisible: body.isVisible ?? true,
-//     achievements: Array.isArray(body.achievements)
-//       ? body.achievements.map((g: AchievementGroup) => ({
-//           competition: g.competition || "",
-//           entries: Array.isArray(g.entries)
-//             ? g.entries.map((e: AchievementEntry) => ({
-//                 year: e.year,
-//                 medals: Array.isArray(e.medals) ? e.medals : [],
-//                 trophies: Array.isArray(e.trophies) ? e.trophies : [],
-//                 note: e.note || "",
-//               }))
-//             : [],
-//         }))
-//       : [],
-//   });
-
-//   return NextResponse.json(created);
-// }
-
-// export async function PATCH(req: Request) {
-//   await connectDB();
-//   const { id, ...body }: { id: string } & PlayerPayload =
-//     (await req.json()) as {
-//       id: string;
-//     } & PlayerPayload;
-
-//   const stats = normalizeStats(body.stats);
-
-//   await Player.findByIdAndUpdate(id, {
-//     teamId: body.teamId,
-//     number: body.number,
-//     name: body.name,
-//     position: body.position,
-//     nationality: body.nationality,
-//     birthDate: body.birthDate,
-//     height: body.height,
-//     avatarUrl: body.avatarUrl,
-//     stats,
-
-//     // NEW
-//     handedness: body.handedness,
-//     nationalTeamFromYear: body.nationalTeamFromYear,
-//     nationalTeamToYear: body.nationalTeamToYear,
-//     spikeHeight: body.spikeHeight,
-//     blockHeight: body.blockHeight,
-//     isVisible: body.isVisible ?? true,
-//     achievements: Array.isArray(body.achievements)
-//       ? body.achievements.map((g: AchievementGroup) => ({
-//           competition: g.competition || "",
-//           entries: Array.isArray(g.entries)
-//             ? g.entries.map((e: AchievementEntry) => ({
-//                 year: e.year,
-//                 medals: Array.isArray(e.medals) ? e.medals : [],
-//                 trophies: Array.isArray(e.trophies) ? e.trophies : [],
-//                 note: e.note || "",
-//               }))
-//             : [],
-//         }))
-//       : [],
-//   });
-
-//   return NextResponse.json({ success: true });
-// }
-
-// export async function PUT(req: Request) {
-//   await connectDB();
-//   const { id, ...body }: { id: string } & PlayerPayload =
-//     (await req.json()) as {
-//       id: string;
-//     } & PlayerPayload;
-
-//   if (!id) {
-//     return NextResponse.json({ error: "id required" }, { status: 400 });
-//   }
-
-//   const stats = normalizeStats(body.stats);
-
-//   await Player.findByIdAndUpdate(id, {
-//     teamId: body.teamId,
-//     number: body.number,
-//     name: body.name,
-//     position: body.position,
-//     nationality: body.nationality,
-//     birthDate: body.birthDate,
-//     height: body.height,
-//     avatarUrl: body.avatarUrl,
-//     stats,
-
-//     // NEW
-//     handedness: body.handedness,
-//     nationalTeamFromYear: body.nationalTeamFromYear,
-//     nationalTeamToYear: body.nationalTeamToYear,
-//     spikeHeight: body.spikeHeight,
-//     blockHeight: body.blockHeight,
-//     isVisible: body.isVisible ?? true,
-//     achievements: Array.isArray(body.achievements)
-
-//       ? body.achievements.map((g: AchievementGroup) => ({
-//           competition: g.competition || "",
-//           entries: Array.isArray(g.entries)
-//             ? g.entries.map((e: AchievementEntry) => ({
-//                 year: e.year,
-//                 medals: Array.isArray(e.medals) ? e.medals : [],
-//                 trophies: Array.isArray(e.trophies) ? e.trophies : [],
-//                 note: e.note || "",
-//               }))
-//             : [],
-//         }))
-//       : [],
-//   });
-
-//   return NextResponse.json({ success: true });
-// }
-
-// export async function DELETE(req: Request) {
-//   await connectDB();
-//   const body: { id: string } = (await req.json()) as { id: string };
-
-//   await Player.findByIdAndDelete(body.id);
-//   return NextResponse.json({ success: true });
-// }
-
-
-
-
-
-
 import { NextResponse } from "next/server";
 import mongoose from "mongoose";
 
@@ -290,47 +51,28 @@ interface PlayerPayload {
 
 /* ================= HELPERS ================= */
 
-function normalizeStats(
-  raw?: Partial<PlayerStats>,
-): PlayerStats {
+function normalizeStats(raw?: Partial<PlayerStats>): PlayerStats {
   return {
-    totalPoints: Number(
-      raw?.totalPoints ?? 0,
-    ),
+    totalPoints: Number(raw?.totalPoints ?? 0),
 
-    avgByMatch: Number(
-      raw?.avgByMatch ?? 0,
-    ),
+    avgByMatch: Number(raw?.avgByMatch ?? 0),
 
-    attackPoints: Number(
-      raw?.attackPoints ?? 0,
-    ),
+    attackPoints: Number(raw?.attackPoints ?? 0),
 
-    attackEfficiency: Number(
-      raw?.attackEfficiency ?? 0,
-    ),
+    attackEfficiency: Number(raw?.attackEfficiency ?? 0),
 
-    blockPoints: Number(
-      raw?.blockPoints ?? 0,
-    ),
+    blockPoints: Number(raw?.blockPoints ?? 0),
 
-    blockSuccess: Number(
-      raw?.blockSuccess ?? 0,
-    ),
+    blockSuccess: Number(raw?.blockSuccess ?? 0),
 
-    servePoints: Number(
-      raw?.servePoints ?? 0,
-    ),
+    servePoints: Number(raw?.servePoints ?? 0),
   };
 }
 
 /* ================= OPTIONS ================= */
 
-export async function OPTIONS(
-  req: Request,
-) {
-  const origin =
-    req.headers.get("origin");
+export async function OPTIONS(req: Request) {
+  const origin = req.headers.get("origin");
 
   return new NextResponse(null, {
     status: 204,
@@ -340,39 +82,27 @@ export async function OPTIONS(
 
 /* ================= GET ================= */
 
-export async function GET(
-  req: Request,
-) {
-  const origin =
-    req.headers.get("origin");
+export async function GET(req: Request) {
+  const origin = req.headers.get("origin");
 
-  const corsHeaders =
-    getCorsHeaders(origin);
+  const corsHeaders = getCorsHeaders(origin);
 
   try {
     await connectDB();
 
-    const { searchParams } =
-      new URL(req.url);
+    const { searchParams } = new URL(req.url);
 
-    const teamId =
-      searchParams.get("teamId");
+    const teamId = searchParams.get("teamId");
 
-    const playerId =
-      searchParams.get("playerId");
+    const playerId = searchParams.get("playerId");
 
     /* SINGLE PLAYER */
 
     if (playerId) {
-      if (
-        !mongoose.Types.ObjectId.isValid(
-          playerId,
-        )
-      ) {
+      if (!mongoose.Types.ObjectId.isValid(playerId)) {
         return NextResponse.json(
           {
-            error:
-              "Invalid playerId",
+            error: "Invalid playerId",
           },
           {
             status: 400,
@@ -381,19 +111,15 @@ export async function GET(
         );
       }
 
-      const player =
-        await Player.findOne({
-          _id: playerId,
-          isVisible: true,
-        });
+      const player = await Player.findOne({
+        _id: playerId,
+        isVisible: true,
+      });
 
-      return NextResponse.json(
-        player,
-        {
-          status: 200,
-          headers: corsHeaders,
-        },
-      );
+      return NextResponse.json(player, {
+        status: 200,
+        headers: corsHeaders,
+      });
     }
 
     /* PLAYERS LIST */
@@ -403,15 +129,10 @@ export async function GET(
     } = {};
 
     if (teamId) {
-      if (
-        !mongoose.Types.ObjectId.isValid(
-          teamId,
-        )
-      ) {
+      if (!mongoose.Types.ObjectId.isValid(teamId)) {
         return NextResponse.json(
           {
-            error:
-              "Invalid teamId",
+            error: "Invalid teamId",
           },
           {
             status: 400,
@@ -421,30 +142,20 @@ export async function GET(
       }
 
       query = {
-        teamId:
-          new mongoose.Types.ObjectId(
-            teamId,
-          ),
+        teamId: new mongoose.Types.ObjectId(teamId),
       };
     }
 
-    const players =
-      await Player.find(query).sort({
-        number: 1,
-      });
+    const players = await Player.find(query).sort({
+      number: 1,
+    });
 
-    return NextResponse.json(
-      players,
-      {
-        status: 200,
-        headers: corsHeaders,
-      },
-    );
+    return NextResponse.json(players, {
+      status: 200,
+      headers: corsHeaders,
+    });
   } catch (error) {
-    console.error(
-      "GET PLAYERS ERROR:",
-      error,
-    );
+    console.error("GET PLAYERS ERROR:", error);
 
     return NextResponse.json(
       {
@@ -460,128 +171,73 @@ export async function GET(
 
 /* ================= POST ================= */
 
-export async function POST(
-  req: Request,
-) {
-  const origin =
-    req.headers.get("origin");
+export async function POST(req: Request) {
+  const origin = req.headers.get("origin");
 
-  const corsHeaders =
-    getCorsHeaders(origin);
+  const corsHeaders = getCorsHeaders(origin);
 
   try {
     await connectDB();
 
-    const body =
-      await req.json();
+    const body = await req.json();
 
-    const stats =
-      normalizeStats(body.stats);
+    const stats = normalizeStats(body.stats);
 
-    const created =
-      await Player.create({
-        teamId: body.teamId,
+    const created = await Player.create({
+      teamId: body.teamId,
 
-        number: Number(
-          body.number,
-        ),
+      number: Number(body.number),
 
-        name: body.name,
-        position: body.position,
+      name: body.name,
+      position: body.position,
 
-        nationality:
-          body.nationality || "",
+      nationality: body.nationality || "",
 
-        birthDate:
-          body.birthDate || "",
+      birthDate: body.birthDate || "",
 
-        height: Number(
-          body.height || 0,
-        ),
+      height: Number(body.height || 0),
 
-        avatarUrl:
-          body.avatarUrl || "",
+      avatarUrl: body.avatarUrl || "",
 
-        stats,
+      stats,
 
-        handedness:
-          body.handedness,
+      handedness: body.handedness,
 
-        nationalTeamFromYear:
-          body.nationalTeamFromYear,
+      nationalTeamFromYear: body.nationalTeamFromYear,
 
-        nationalTeamToYear:
-          body.nationalTeamToYear,
+      nationalTeamToYear: body.nationalTeamToYear,
 
-        spikeHeight:
-          body.spikeHeight,
+      spikeHeight: body.spikeHeight,
 
-        blockHeight:
-          body.blockHeight,
+      blockHeight: body.blockHeight,
 
-        isVisible:
-          body.isVisible ?? true,
+      isVisible: body.isVisible ?? true,
 
-        achievements:
-          Array.isArray(
-            body.achievements,
-          )
-            ? body.achievements.map(
-                (
-                  g: AchievementGroup,
-                ) => ({
-                  competition:
-                    g.competition ||
-                    "",
+      achievements: Array.isArray(body.achievements)
+        ? body.achievements.map((g: AchievementGroup) => ({
+            competition: g.competition || "",
 
-                  entries:
-                    Array.isArray(
-                      g.entries,
-                    )
-                      ? g.entries.map(
-                          (
-                            e: AchievementEntry,
-                          ) => ({
-                            year:
-                              e.year,
+            entries: Array.isArray(g.entries)
+              ? g.entries.map((e: AchievementEntry) => ({
+                  year: e.year,
 
-                            medals:
-                              Array.isArray(
-                                e.medals,
-                              )
-                                ? e.medals
-                                : [],
+                  medals: Array.isArray(e.medals) ? e.medals : [],
 
-                            trophies:
-                              Array.isArray(
-                                e.trophies,
-                              )
-                                ? e.trophies
-                                : [],
+                  trophies: Array.isArray(e.trophies) ? e.trophies : [],
 
-                            note:
-                              e.note ||
-                              "",
-                          }),
-                        )
-                      : [],
-                }),
-              )
-            : [],
-      });
+                  note: e.note || "",
+                }))
+              : [],
+          }))
+        : [],
+    });
 
-    return NextResponse.json(
-      created,
-      {
-        status: 201,
-        headers: corsHeaders,
-      },
-    );
+    return NextResponse.json(created, {
+      status: 201,
+      headers: corsHeaders,
+    });
   } catch (error) {
-    console.error(
-      "CREATE PLAYER ERROR:",
-      error,
-    );
+    console.error("CREATE PLAYER ERROR:", error);
 
     return NextResponse.json(
       {
@@ -597,14 +253,10 @@ export async function POST(
 
 /* ================= PATCH ================= */
 
-export async function PATCH(
-  req: Request,
-) {
-  const origin =
-    req.headers.get("origin");
+export async function PATCH(req: Request) {
+  const origin = req.headers.get("origin");
 
-  const corsHeaders =
-    getCorsHeaders(origin);
+  const corsHeaders = getCorsHeaders(origin);
 
   try {
     await connectDB();
@@ -614,17 +266,11 @@ export async function PATCH(
       ...body
     }: {
       id: string;
-    } & PlayerPayload =
-      (await req.json()) as {
-        id: string;
-      } & PlayerPayload;
+    } & PlayerPayload = (await req.json()) as {
+      id: string;
+    } & PlayerPayload;
 
-    if (
-      !id ||
-      !mongoose.Types.ObjectId.isValid(
-        id,
-      )
-    ) {
+    if (!id || !mongoose.Types.ObjectId.isValid(id)) {
       return NextResponse.json(
         {
           error: "Invalid id",
@@ -636,96 +282,54 @@ export async function PATCH(
       );
     }
 
-    const stats =
-      normalizeStats(body.stats);
+    const stats = normalizeStats(body.stats);
 
-    await Player.findByIdAndUpdate(
-      id,
-      {
-        teamId: body.teamId,
-        number: body.number,
-        name: body.name,
-        position: body.position,
+    await Player.findByIdAndUpdate(id, {
+      teamId: body.teamId,
+      number: body.number,
+      name: body.name,
+      position: body.position,
 
-        nationality:
-          body.nationality,
+      nationality: body.nationality,
 
-        birthDate:
-          body.birthDate,
+      birthDate: body.birthDate,
 
-        height: body.height,
+      height: body.height,
 
-        avatarUrl:
-          body.avatarUrl,
+      avatarUrl: body.avatarUrl,
 
-        stats,
+      stats,
 
-        handedness:
-          body.handedness,
+      handedness: body.handedness,
 
-        nationalTeamFromYear:
-          body.nationalTeamFromYear,
+      nationalTeamFromYear: body.nationalTeamFromYear,
 
-        nationalTeamToYear:
-          body.nationalTeamToYear,
+      nationalTeamToYear: body.nationalTeamToYear,
 
-        spikeHeight:
-          body.spikeHeight,
+      spikeHeight: body.spikeHeight,
 
-        blockHeight:
-          body.blockHeight,
+      blockHeight: body.blockHeight,
 
-        isVisible:
-          body.isVisible ?? true,
+      isVisible: body.isVisible ?? true,
 
-        achievements:
-          Array.isArray(
-            body.achievements,
-          )
-            ? body.achievements.map(
-                (
-                  g: AchievementGroup,
-                ) => ({
-                  competition:
-                    g.competition ||
-                    "",
+      achievements: Array.isArray(body.achievements)
+        ? body.achievements.map((g: AchievementGroup) => ({
+            competition: g.competition || "",
 
-                  entries:
-                    Array.isArray(
-                      g.entries,
-                    )
-                      ? g.entries.map(
-                          (
-                            e: AchievementEntry,
-                          ) => ({
-                            year:
-                              e.year,
+            entries: Array.isArray(g.entries)
+              ? g.entries.map((e: AchievementEntry) => ({
+                  year: e.year,
 
-                            medals:
-                              Array.isArray(
-                                e.medals,
-                              )
-                                ? e.medals
-                                : [],
+                  medals: Array.isArray(e.medals) ? e.medals : [],
 
-                            trophies:
-                              Array.isArray(
-                                e.trophies,
-                              )
-                                ? e.trophies
-                                : [],
+                  trophies: Array.isArray(e.trophies) ? e.trophies : [],
 
-                            note:
-                              e.note ||
-                              "",
-                          }),
-                        )
-                      : [],
-                }),
-              )
-            : [],
-      },
-    );
+                  note: e.note || "",
+                }))
+              : [],
+          }))
+        : [],
+    });
 
     return NextResponse.json(
       {
@@ -737,10 +341,7 @@ export async function PATCH(
       },
     );
   } catch (error) {
-    console.error(
-      "PATCH PLAYER ERROR:",
-      error,
-    );
+    console.error("PATCH PLAYER ERROR:", error);
 
     return NextResponse.json(
       {
@@ -756,14 +357,10 @@ export async function PATCH(
 
 /* ================= PUT ================= */
 
-export async function PUT(
-  req: Request,
-) {
-  const origin =
-    req.headers.get("origin");
+export async function PUT(req: Request) {
+  const origin = req.headers.get("origin");
 
-  const corsHeaders =
-    getCorsHeaders(origin);
+  const corsHeaders = getCorsHeaders(origin);
 
   try {
     await connectDB();
@@ -773,17 +370,11 @@ export async function PUT(
       ...body
     }: {
       id: string;
-    } & PlayerPayload =
-      (await req.json()) as {
-        id: string;
-      } & PlayerPayload;
+    } & PlayerPayload = (await req.json()) as {
+      id: string;
+    } & PlayerPayload;
 
-    if (
-      !id ||
-      !mongoose.Types.ObjectId.isValid(
-        id,
-      )
-    ) {
+    if (!id || !mongoose.Types.ObjectId.isValid(id)) {
       return NextResponse.json(
         {
           error: "id required",
@@ -795,96 +386,54 @@ export async function PUT(
       );
     }
 
-    const stats =
-      normalizeStats(body.stats);
+    const stats = normalizeStats(body.stats);
 
-    await Player.findByIdAndUpdate(
-      id,
-      {
-        teamId: body.teamId,
-        number: body.number,
-        name: body.name,
-        position: body.position,
+    await Player.findByIdAndUpdate(id, {
+      teamId: body.teamId,
+      number: body.number,
+      name: body.name,
+      position: body.position,
 
-        nationality:
-          body.nationality,
+      nationality: body.nationality,
 
-        birthDate:
-          body.birthDate,
+      birthDate: body.birthDate,
 
-        height: body.height,
+      height: body.height,
 
-        avatarUrl:
-          body.avatarUrl,
+      avatarUrl: body.avatarUrl,
 
-        stats,
+      stats,
 
-        handedness:
-          body.handedness,
+      handedness: body.handedness,
 
-        nationalTeamFromYear:
-          body.nationalTeamFromYear,
+      nationalTeamFromYear: body.nationalTeamFromYear,
 
-        nationalTeamToYear:
-          body.nationalTeamToYear,
+      nationalTeamToYear: body.nationalTeamToYear,
 
-        spikeHeight:
-          body.spikeHeight,
+      spikeHeight: body.spikeHeight,
 
-        blockHeight:
-          body.blockHeight,
+      blockHeight: body.blockHeight,
 
-        isVisible:
-          body.isVisible ?? true,
+      isVisible: body.isVisible ?? true,
 
-        achievements:
-          Array.isArray(
-            body.achievements,
-          )
-            ? body.achievements.map(
-                (
-                  g: AchievementGroup,
-                ) => ({
-                  competition:
-                    g.competition ||
-                    "",
+      achievements: Array.isArray(body.achievements)
+        ? body.achievements.map((g: AchievementGroup) => ({
+            competition: g.competition || "",
 
-                  entries:
-                    Array.isArray(
-                      g.entries,
-                    )
-                      ? g.entries.map(
-                          (
-                            e: AchievementEntry,
-                          ) => ({
-                            year:
-                              e.year,
+            entries: Array.isArray(g.entries)
+              ? g.entries.map((e: AchievementEntry) => ({
+                  year: e.year,
 
-                            medals:
-                              Array.isArray(
-                                e.medals,
-                              )
-                                ? e.medals
-                                : [],
+                  medals: Array.isArray(e.medals) ? e.medals : [],
 
-                            trophies:
-                              Array.isArray(
-                                e.trophies,
-                              )
-                                ? e.trophies
-                                : [],
+                  trophies: Array.isArray(e.trophies) ? e.trophies : [],
 
-                            note:
-                              e.note ||
-                              "",
-                          }),
-                        )
-                      : [],
-                }),
-              )
-            : [],
-      },
-    );
+                  note: e.note || "",
+                }))
+              : [],
+          }))
+        : [],
+    });
 
     return NextResponse.json(
       {
@@ -896,10 +445,7 @@ export async function PUT(
       },
     );
   } catch (error) {
-    console.error(
-      "PUT PLAYER ERROR:",
-      error,
-    );
+    console.error("PUT PLAYER ERROR:", error);
 
     return NextResponse.json(
       {
@@ -915,14 +461,10 @@ export async function PUT(
 
 /* ================= DELETE ================= */
 
-export async function DELETE(
-  req: Request,
-) {
-  const origin =
-    req.headers.get("origin");
+export async function DELETE(req: Request) {
+  const origin = req.headers.get("origin");
 
-  const corsHeaders =
-    getCorsHeaders(origin);
+  const corsHeaders = getCorsHeaders(origin);
 
   try {
     await connectDB();
@@ -933,12 +475,7 @@ export async function DELETE(
       id: string;
     };
 
-    if (
-      !body.id ||
-      !mongoose.Types.ObjectId.isValid(
-        body.id,
-      )
-    ) {
+    if (!body.id || !mongoose.Types.ObjectId.isValid(body.id)) {
       return NextResponse.json(
         {
           error: "Invalid id",
@@ -950,9 +487,7 @@ export async function DELETE(
       );
     }
 
-    await Player.findByIdAndDelete(
-      body.id,
-    );
+    await Player.findByIdAndDelete(body.id);
 
     return NextResponse.json(
       {
@@ -964,10 +499,7 @@ export async function DELETE(
       },
     );
   } catch (error) {
-    console.error(
-      "DELETE PLAYER ERROR:",
-      error,
-    );
+    console.error("DELETE PLAYER ERROR:", error);
 
     return NextResponse.json(
       {

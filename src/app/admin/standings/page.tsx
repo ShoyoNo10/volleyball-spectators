@@ -5,15 +5,33 @@ import { useRouter } from "next/navigation";
 
 type Gender = "men" | "women";
 
+type LeagueType = "domestic" | "international";
+
+interface StandingLeague {
+  _id: string;
+  name: string;
+  shortName?: string;
+  logo?: string;
+  type: LeagueType;
+  order: number;
+  active: boolean;
+}
+
 interface Standing {
   _id: string;
+
+  leagueId?: string;
+
   gender: Gender;
+
   teamName: string;
   teamCode: string;
   logo: string;
+
   played: number;
   won: number;
   lost: number;
+
   points: number;
   setText: string;
 }
@@ -23,7 +41,21 @@ export default function AdminStandings() {
   const [logoFile, setLogoFile] = useState<File | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
-    const router = useRouter();
+  const router = useRouter();
+
+  const [leagues, setLeagues] = useState<StandingLeague[]>([]);
+
+  const [leagueName, setLeagueName] = useState("");
+
+  const [leagueType, setLeagueType] = useState<LeagueType>("international");
+
+  const [leagueSaving, setLeagueSaving] = useState(false);
+
+  const [leagueLogoFile, setLeagueLogoFile] =
+  useState<File | null>(null);
+
+const [leagueLogoPreview, setLeagueLogoPreview] =
+  useState("");
 
   useEffect(() => {
     const auth = localStorage.getItem("adminAuth");
@@ -33,18 +65,61 @@ export default function AdminStandings() {
   }, [router]);
 
   const emptyForm: Omit<Standing, "_id"> = {
+    leagueId: "",
+
     gender: "men",
+
     teamName: "",
     teamCode: "",
     logo: "",
+
     played: 0,
     won: 0,
     lost: 0,
+
     points: 0,
+
     setText: "0-0",
   };
 
   const [form, setForm] = useState<Omit<Standing, "_id">>(emptyForm);
+
+  const loadLeagues = async () => {
+    try {
+      const res = await fetch("/api/standing-leagues", {
+        cache: "no-store",
+      });
+
+      const d = await res.json();
+
+      const list: StandingLeague[] = Array.isArray(d) ? d : [];
+
+      setLeagues(list);
+
+      // Form дээр league сонгогдоогүй бол
+      // domestic буюу Үндэсний дээд лигийг default болгоно
+      setForm((prev) => {
+        if (prev.leagueId) {
+          return prev;
+        }
+
+        const domestic = list.find((x) => x.type === "domestic") || list[0];
+
+        if (!domestic) {
+          return prev;
+        }
+
+        return {
+          ...prev,
+          leagueId: domestic._id,
+        };
+      });
+    } catch (err) {
+      console.error("League load error:", err);
+
+      setLeagues([]);
+    }
+  };
 
   /* LOAD */
   const load = async () => {
@@ -55,6 +130,7 @@ export default function AdminStandings() {
 
   useEffect(() => {
     load();
+    loadLeagues();
   }, []);
 
   /* UPLOAD LOGO */
@@ -66,7 +142,10 @@ export default function AdminStandings() {
 
     const res = await fetch("/api/upload/logo", { method: "POST", body: fd });
     const data: unknown = await res.json();
-    const obj = data && typeof data === "object" ? (data as Record<string, unknown>) : null;
+    const obj =
+      data && typeof data === "object"
+        ? (data as Record<string, unknown>)
+        : null;
 
     const url =
       (obj?.url as string | undefined) ??
@@ -94,6 +173,11 @@ export default function AdminStandings() {
         lost: Number(form.lost),
         points: Number(form.points),
       };
+
+      if (!payload.leagueId) {
+        alert("Лиг сонгоно уу");
+        return;
+      }
 
       if (!payload.teamName || !payload.teamCode) {
         alert("Багийн нэр / код хоосон байна");
@@ -137,17 +221,25 @@ export default function AdminStandings() {
   /* EDIT */
   const edit = (t: Standing) => {
     setEditingId(t._id);
+
     setForm({
+      leagueId: t.leagueId || "",
+
       gender: t.gender,
+
       teamName: t.teamName,
       teamCode: t.teamCode,
       logo: t.logo,
+
       played: t.played,
       won: t.won,
       lost: t.lost,
+
       points: t.points,
+
       setText: t.setText,
     });
+
     setLogoFile(null);
   };
 
@@ -155,6 +247,122 @@ export default function AdminStandings() {
     setEditingId(null);
     setForm(emptyForm);
     setLogoFile(null);
+  };
+
+
+  const uploadLeagueLogo = async (
+  file: File
+): Promise<string> => {
+  const fd = new FormData();
+
+  fd.append("file", file);
+
+  const res = await fetch("/api/upload/logo", {
+    method: "POST",
+    body: fd,
+  });
+
+  if (!res.ok) {
+    throw new Error(
+      "League logo upload failed"
+    );
+  }
+
+  const data = await res.json();
+
+  return data.url;
+};
+
+
+const addLeague = async () => {
+  const name = leagueName.trim();
+
+  if (!name) {
+    alert("Лигийн нэр оруулна уу");
+    return;
+  }
+
+  try {
+    setLeagueSaving(true);
+
+    let logoUrl = "";
+
+    // Logo сонгосон бол эхлээд R2 руу upload
+    if (leagueLogoFile) {
+      logoUrl = await uploadLeagueLogo(
+        leagueLogoFile
+      );
+    }
+
+    const res = await fetch(
+      "/api/standing-leagues",
+      {
+        method: "POST",
+
+        headers: {
+          "Content-Type": "application/json",
+        },
+
+        body: JSON.stringify({
+          name,
+          type: leagueType,
+          logo: logoUrl,
+        }),
+      }
+    );
+
+    const result = await res.json();
+
+    if (!res.ok) {
+      alert(
+        result?.error ||
+          "League нэмэхэд алдаа гарлаа"
+      );
+      return;
+    }
+
+    // form reset
+    setLeagueName("");
+    setLeagueType("international");
+    setLeagueLogoFile(null);
+    setLeagueLogoPreview("");
+
+    await loadLeagues();
+  } catch (err) {
+    console.error(
+      "Add league error:",
+      err
+    );
+
+    alert("League нэмэхэд алдаа гарлаа");
+  } finally {
+    setLeagueSaving(false);
+  }
+};
+
+  const deleteLeague = async (id: string) => {
+    if (!confirm("Энэ лигийг устгах уу?")) {
+      return;
+    }
+
+    const res = await fetch("/api/standing-leagues", {
+      method: "DELETE",
+
+      headers: {
+        "Content-Type": "application/json",
+      },
+
+      body: JSON.stringify({
+        id,
+      }),
+    });
+
+    if (!res.ok) {
+      alert("League устгахад алдаа гарлаа");
+      return;
+    }
+
+    await loadLeagues();
   };
 
   /* UI helpers */
@@ -173,10 +381,169 @@ export default function AdminStandings() {
       <div className="p-6 max-w-6xl mx-auto space-y-6">
         {/* Header */}
         <div>
-          <h1 className="text-3xl font-extrabold text-black">Админ — Standings</h1>
+          <h1 className="text-3xl font-extrabold text-black">
+            Админ — Standings
+          </h1>
           <div className="text-sm text-gray-600">
             Баг нэмэх / засах / устгах. Logo upload ажиллана.
           </div>
+        </div>
+
+        {/* LEAGUE MANAGEMENT */}
+        <div className={`${card} p-5 space-y-4`}>
+          <div>
+            <div className="text-lg font-extrabold text-black">
+              🏆 League Management
+            </div>
+
+            <div className="text-sm text-gray-600">
+              Үндэсний болон олон улсын лигүүдээ эндээс нэмнэ.
+            </div>
+          </div>
+
+     <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
+            <div>
+              <label className={label}>Лигийн нэр</label>
+
+              <input
+                className={input}
+                placeholder="Ж: VNL / Японы лиг"
+                value={leagueName}
+                onChange={(e) => setLeagueName(e.target.value)}
+              />
+            </div>
+<div>
+  <label className={label}>
+    Лого
+  </label>
+
+  <label
+    className="
+      h-[42px]
+      border border-black/20
+      rounded-xl
+      flex items-center
+      px-3 gap-3
+      cursor-pointer
+      bg-white
+      hover:bg-gray-50
+    "
+  >
+    {leagueLogoPreview ? (
+      <img
+        src={leagueLogoPreview}
+        alt="League logo"
+        className="w-7 h-7 object-contain"
+      />
+    ) : (
+      <div className="w-7 h-7 rounded-lg bg-gray-100 flex items-center justify-center text-xs">
+        🏆
+      </div>
+    )}
+
+    <span className="text-sm text-gray-700 truncate">
+      {leagueLogoFile
+        ? leagueLogoFile.name
+        : "Лого сонгох"}
+    </span>
+
+    <input
+      type="file"
+      accept="image/*"
+      className="hidden"
+      onChange={(e) => {
+        const file =
+          e.target.files?.[0];
+
+        if (!file) return;
+
+        setLeagueLogoFile(file);
+
+        setLeagueLogoPreview(
+          URL.createObjectURL(file)
+        );
+      }}
+    />
+  </label>
+</div>
+            <div>
+              <label className={label}>Төрөл</label>Z
+
+              <select
+                className={input}
+                value={leagueType}
+                onChange={(e) => setLeagueType(e.target.value as LeagueType)}
+              >
+                <option value="domestic">🇲🇳 Үндэсний</option>
+
+                <option value="international">🌐 Олон улс</option>
+              </select>
+            </div>
+
+            <div className="flex items-end">
+              <button
+                type="button"
+                onClick={addLeague}
+                disabled={leagueSaving}
+                className={`${btnPrimary} w-full`}
+              >
+                {leagueSaving ? "Нэмж байна..." : "+ League нэмэх"}
+              </button>
+            </div>
+          </div>
+
+          {leagues.length > 0 && (
+            <div className="space-y-2">
+              {leagues.map((league) => (
+                <div
+                  key={league._id}
+                  className="flex items-center justify-between gap-3 border border-black/10 rounded-xl p-3"
+                >
+                  <div>
+         <div className="flex items-center gap-3">
+  <div className="w-10 h-10 rounded-xl bg-gray-100 border border-black/10 flex items-center justify-center overflow-hidden shrink-0">
+    {league.logo ? (
+      <img
+        src={league.logo}
+        alt={league.name}
+        className="w-full h-full object-contain p-1"
+      />
+    ) : (
+      <span className="text-lg">
+        🏆
+      </span>
+    )}
+  </div>
+
+  <div>
+    <div className="font-extrabold text-black">
+      {league.name}
+    </div>
+
+    <div className="text-xs text-gray-500">
+      {league.type === "domestic"
+        ? "Үндэсний"
+        : "Олон улс"}
+    </div>
+  </div>
+</div>
+
+                    <div className="text-xs text-gray-500">
+                      {league.type === "domestic" ? "Үндэсний" : "Олон улс"}
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => deleteLeague(league._id)}
+                    className={btnDanger}
+                  >
+                    🗑
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* FORM */}
@@ -197,6 +564,30 @@ export default function AdminStandings() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            {/* League */}
+            <div>
+              <label className={label}>Лиг</label>
+
+              <select
+                className={input}
+                value={form.leagueId || ""}
+                onChange={(e) =>
+                  setForm((p) => ({
+                    ...p,
+                    leagueId: e.target.value,
+                  }))
+                }
+              >
+                <option value="">Лиг сонгох</option>
+
+                {leagues.map((league) => (
+                  <option key={league._id} value={league._id}>
+                    {league.type === "domestic" ? "🇲🇳 " : "🌐 "}
+                    {league.name}
+                  </option>
+                ))}
+              </select>
+            </div>
             {/* Gender */}
             <div>
               <label className={label}>Төрөл</label>
@@ -219,7 +610,9 @@ export default function AdminStandings() {
                 className={input}
                 placeholder="Argentina"
                 value={form.teamName}
-                onChange={(e) => setForm((p) => ({ ...p, teamName: e.target.value }))}
+                onChange={(e) =>
+                  setForm((p) => ({ ...p, teamName: e.target.value }))
+                }
               />
             </div>
 
@@ -230,7 +623,9 @@ export default function AdminStandings() {
                 className={input}
                 placeholder="ARG"
                 value={form.teamCode}
-                onChange={(e) => setForm((p) => ({ ...p, teamCode: e.target.value }))}
+                onChange={(e) =>
+                  setForm((p) => ({ ...p, teamCode: e.target.value }))
+                }
               />
             </div>
 
@@ -250,14 +645,22 @@ export default function AdminStandings() {
                   <div className="w-12 h-12 rounded-xl border border-black/10 bg-gray-50 overflow-hidden flex items-center justify-center">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
-                      src={logoFile ? URL.createObjectURL(logoFile) : form.logo || "/user.png"}
+                      src={
+                        logoFile
+                          ? URL.createObjectURL(logoFile)
+                          : form.logo || "/user.png"
+                      }
                       alt="logo"
                       className="w-12 h-12 object-contain"
                     />
                   </div>
 
                   <div className="text-xs text-gray-600">
-                    {logoFile ? "Шинэ зураг сонгосон" : form.logo ? "Одоо байгаа logo" : "Logo байхгүй"}
+                    {logoFile
+                      ? "Шинэ зураг сонгосон"
+                      : form.logo
+                        ? "Одоо байгаа logo"
+                        : "Logo байхгүй"}
                   </div>
                 </div>
               </div>
@@ -270,7 +673,9 @@ export default function AdminStandings() {
                 type="number"
                 className={input}
                 value={form.played}
-                onChange={(e) => setForm((p) => ({ ...p, played: Number(e.target.value) }))}
+                onChange={(e) =>
+                  setForm((p) => ({ ...p, played: Number(e.target.value) }))
+                }
               />
             </div>
 
@@ -280,7 +685,9 @@ export default function AdminStandings() {
                 type="number"
                 className={input}
                 value={form.won}
-                onChange={(e) => setForm((p) => ({ ...p, won: Number(e.target.value) }))}
+                onChange={(e) =>
+                  setForm((p) => ({ ...p, won: Number(e.target.value) }))
+                }
               />
             </div>
 
@@ -290,7 +697,9 @@ export default function AdminStandings() {
                 type="number"
                 className={input}
                 value={form.lost}
-                onChange={(e) => setForm((p) => ({ ...p, lost: Number(e.target.value) }))}
+                onChange={(e) =>
+                  setForm((p) => ({ ...p, lost: Number(e.target.value) }))
+                }
               />
             </div>
 
@@ -300,7 +709,9 @@ export default function AdminStandings() {
                 type="number"
                 className={input}
                 value={form.points}
-                onChange={(e) => setForm((p) => ({ ...p, points: Number(e.target.value) }))}
+                onChange={(e) =>
+                  setForm((p) => ({ ...p, points: Number(e.target.value) }))
+                }
               />
             </div>
 
@@ -310,7 +721,9 @@ export default function AdminStandings() {
                 className={input}
                 placeholder="Ж: 3-1 / 5-3 / +2"
                 value={form.setText}
-                onChange={(e) => setForm((p) => ({ ...p, setText: e.target.value }))}
+                onChange={(e) =>
+                  setForm((p) => ({ ...p, setText: e.target.value }))
+                }
               />
               <div className="text-xs text-gray-600 mt-1">
                 Жишээ: “3-1” эсвэл “5-3” гэх мэтээр бөглөнө.
@@ -331,76 +744,86 @@ export default function AdminStandings() {
         </div>
 
         {/* LIST */}
-  {/* LIST */}
-<div className={`${card} overflow-hidden`}>
-  <div className="px-4 py-3 border-b border-black/10 flex items-center justify-between">
-    <div className="text-lg font-extrabold text-black">Жагсаалт</div>
-    <div className="text-sm text-gray-600">{data.length} баг</div>
-  </div>
-
-  <div className="grid grid-cols-[.7fr_2fr_1fr_1fr_1fr_1fr_1.4fr] gap-2 px-4 py-2 bg-gray-50 text-xs font-extrabold text-gray-700 border-b border-black/10">
-    <span>LOGO</span>
-    <span>БАГ</span>
-    <span>P</span>
-    <span>W</span>
-    <span>L</span>
-    <span>ОНОО</span>
-    <span className="text-right">ACTIONS</span>
-  </div>
-
-  {data.length === 0 ? (
-    <div className="px-4 py-6 text-center text-gray-600">Мэдээлэл алга</div>
-  ) : (
-    data
-      .slice()
-      .sort((a, b) => {
-        if (a.gender !== b.gender) return a.gender === "men" ? -1 : 1;
-        return b.points - a.points;
-      })
-      .map((t, idx, arr) => (
-        <div key={t._id}>
-          {(idx === 0 || arr[idx - 1].gender !== t.gender) && (
-            <div className="px-4 py-2 bg-gray-100 border-y border-black/10 font-extrabold text-sm text-black">
-              {t.gender === "men" ? "🏐 ЭРЭГТЭЙ" : "🏐 ЭМЭГТЭЙ"}
-            </div>
-          )}
-
-          <div className="grid grid-cols-[.7fr_2fr_1fr_1fr_1fr_1fr_1.4fr] gap-2 px-4 py-2 items-center border-b border-black/5 hover:bg-gray-50/60 transition">
-            <div className="w-10 h-10 rounded-xl border border-black/10 bg-gray-50 overflow-hidden flex items-center justify-center">
-              <img
-                src={t.logo || "/user.png"}
-                alt={t.teamCode}
-                className="w-10 h-10 object-contain"
-              />
-            </div>
-
-            <div className="min-w-0">
-              <div className="font-extrabold text-black truncate">
-                {t.teamCode} — {t.teamName}
-              </div>
-              <div className="text-xs text-gray-600">
-                {t.gender === "women" ? "ЭМЭГТЭЙ" : "ЭРЭГТЭЙ"} • SET: {t.setText}
-              </div>
-            </div>
-
-            <div className="font-bold text-black">{t.played}</div>
-            <div className="font-bold text-black">{t.won}</div>
-            <div className="font-bold text-black">{t.lost}</div>
-            <div className="font-extrabold text-black">{t.points}</div>
-
-            <div className="flex justify-end gap-2">
-              <button onClick={() => edit(t)} className={btnSoft}>
-                ✏️
-              </button>
-              <button onClick={() => remove(t._id)} className={btnDanger}>
-                🗑
-              </button>
-            </div>
+        {/* LIST */}
+        <div className={`${card} overflow-hidden`}>
+          <div className="px-4 py-3 border-b border-black/10 flex items-center justify-between">
+            <div className="text-lg font-extrabold text-black">Жагсаалт</div>
+            <div className="text-sm text-gray-600">{data.length} баг</div>
           </div>
+
+          <div className="grid grid-cols-[.7fr_2fr_1fr_1fr_1fr_1fr_1.4fr] gap-2 px-4 py-2 bg-gray-50 text-xs font-extrabold text-gray-700 border-b border-black/10">
+            <span>LOGO</span>
+            <span>БАГ</span>
+            <span>P</span>
+            <span>W</span>
+            <span>L</span>
+            <span>ОНОО</span>
+            <span className="text-right">ACTIONS</span>
+          </div>
+
+          {data.length === 0 ? (
+            <div className="px-4 py-6 text-center text-gray-600">
+              Мэдээлэл алга
+            </div>
+          ) : (
+            data
+              .slice()
+              .sort((a, b) => {
+                if (a.gender !== b.gender) return a.gender === "men" ? -1 : 1;
+                return b.points - a.points;
+              })
+              .map((t, idx, arr) => (
+                <div key={t._id}>
+                  {(idx === 0 || arr[idx - 1].gender !== t.gender) && (
+                    <div className="px-4 py-2 bg-gray-100 border-y border-black/10 font-extrabold text-sm text-black">
+                      {t.gender === "men" ? "🏐 ЭРЭГТЭЙ" : "🏐 ЭМЭГТЭЙ"}
+                    </div>
+                  )}
+
+                  <div className="grid grid-cols-[.7fr_2fr_1fr_1fr_1fr_1fr_1.4fr] gap-2 px-4 py-2 items-center border-b border-black/5 hover:bg-gray-50/60 transition">
+                    <div className="w-10 h-10 rounded-xl border border-black/10 bg-gray-50 overflow-hidden flex items-center justify-center">
+                      <img
+                        src={t.logo || "/user.png"}
+                        alt={t.teamCode}
+                        className="w-10 h-10 object-contain"
+                      />
+                    </div>
+
+                    <div className="min-w-0">
+                      <div className="font-extrabold text-black truncate">
+                        {t.teamCode} — {t.teamName}
+                      </div>
+                      <div className="text-xs text-gray-600">
+                        {leagues.find((l) => l._id === t.leagueId)?.name ||
+                          "League байхгүй"}
+                        {" • "}
+                        {t.gender === "women" ? "ЭМЭГТЭЙ" : "ЭРЭГТЭЙ"}
+                        {" • "}
+                        SET: {t.setText}
+                      </div>
+                    </div>
+
+                    <div className="font-bold text-black">{t.played}</div>
+                    <div className="font-bold text-black">{t.won}</div>
+                    <div className="font-bold text-black">{t.lost}</div>
+                    <div className="font-extrabold text-black">{t.points}</div>
+
+                    <div className="flex justify-end gap-2">
+                      <button onClick={() => edit(t)} className={btnSoft}>
+                        ✏️
+                      </button>
+                      <button
+                        onClick={() => remove(t._id)}
+                        className={btnDanger}
+                      >
+                        🗑
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))
+          )}
         </div>
-      ))
-  )}
-</div>
       </div>
     </div>
   );

@@ -1,82 +1,3 @@
-// import { NextResponse } from "next/server";
-// import { connectDB } from "@/src/lib/mongodb";
-// import Standing from "@/src/models/Standing";
-
-// type StandingDoc = {
-//   _id: string;
-//   gender: "men" | "women";
-//   teamName: string;
-//   teamCode: string;
-//   logo: string;
-//   played: number;
-//   won: number;
-//   lost: number;
-//   points: number;
-//   setText: string;
-// };
-
-// export async function GET() {
-//   await connectDB();
-
-//   // 1️⃣ Mongo хадгалсан дарааллаар авна
-//   const data: StandingDoc[] = await Standing.find().sort({ _id: 1 }).lean();
-
-//   // 2️⃣ Бүгд 0 эсэх
-//   const allZero =
-//     data.length > 0 &&
-//     data.every((t) => (t.points ?? 0) === 0);
-
-//   if (allZero) {
-//     return NextResponse.json(data); // mongo order
-//   }
-
-//   // 3️⃣ Оноо орсон үед ranking sort
-//   const ranked = [...data].sort((a, b) => {
-//     if (b.points !== a.points) return b.points - a.points;
-//     if (b.won !== a.won) return b.won - a.won;
-//     return a.played - b.played;
-//   });
-
-//   return NextResponse.json(ranked);
-// }
-
-// // export async function GET() {
-// //   await connectDB();
-// //   const data = await Standing.find().sort({
-// //     points: -1,
-// //     won: -1,
-// //     played: 1,
-// //   });
-// //   return NextResponse.json(data);
-// // }
-
-// export async function POST(req: Request) {
-//   await connectDB();
-//   const body = await req.json();
-//   const created = await Standing.create(body);
-//   return NextResponse.json(created);
-// }
-
-// export async function PATCH(req: Request) {
-//   await connectDB();
-//   const { id, update } = await req.json();
-//   await Standing.findByIdAndUpdate(id, update);
-//   return NextResponse.json({ success: true });
-// }
-
-// export async function DELETE(req: Request) {
-//   await connectDB();
-//   const { id } = await req.json();
-//   await Standing.findByIdAndDelete(id);
-//   return NextResponse.json({ success: true });
-// }
-
-
-
-
-
-
-
 import { NextResponse } from "next/server";
 
 import { connectDB } from "@/src/lib/mongodb";
@@ -127,77 +48,45 @@ export async function GET(req: Request) {
     await connectDB();
 
     // 1️⃣ Mongo хадгалсан дарааллаар авна
-    const data: StandingDoc[] =
-      await Standing.find()
-        .sort({
-          _id: 1,
-        })
-        .lean();
+    const data: StandingDoc[] = await Standing.find()
+      .sort({
+        _id: 1,
+      })
+      .lean();
 
     // 2️⃣ Бүгд 0 эсэх
-    const allZero =
-      data.length > 0 &&
-      data.every(
-        (t) =>
-          (t.points ?? 0) === 0,
-      );
+    const allZero = data.length > 0 && data.every((t) => (t.points ?? 0) === 0);
 
     if (allZero) {
-      return NextResponse.json(
-        data,
-        {
-          status: 200,
-          headers: corsHeaders,
-        },
-      );
+      return NextResponse.json(data, {
+        status: 200,
+        headers: corsHeaders,
+      });
     }
 
     // 3️⃣ Оноо орсон үед ranking sort
-    const ranked = [
-      ...data,
-    ].sort((a, b) => {
-      if (
-        b.points !==
-        a.points
-      ) {
-        return (
-          b.points -
-          a.points
-        );
+    const ranked = [...data].sort((a, b) => {
+      if (b.points !== a.points) {
+        return b.points - a.points;
       }
 
-      if (
-        b.won !== a.won
-      ) {
-        return (
-          b.won -
-          a.won
-        );
+      if (b.won !== a.won) {
+        return b.won - a.won;
       }
 
-      return (
-        a.played -
-        b.played
-      );
+      return a.played - b.played;
     });
 
-    return NextResponse.json(
-      ranked,
-      {
-        status: 200,
-        headers: corsHeaders,
-      },
-    );
+    return NextResponse.json(ranked, {
+      status: 200,
+      headers: corsHeaders,
+    });
   } catch (err) {
-    console.error(
-      "GET STANDINGS ERROR:",
-      err,
-    );
+    console.error("GET STANDINGS ERROR:", err);
 
     return NextResponse.json(
       {
-        error:
-          "Хүснэгтийн мэдээлэл авахад алдаа гарлаа",
+        error: "Хүснэгтийн мэдээлэл авахад алдаа гарлаа",
       },
       {
         status: 500,
@@ -218,31 +107,20 @@ export async function POST(req: Request) {
   try {
     await connectDB();
 
-    const body =
-      await req.json();
+    const body = await req.json();
 
-    const created =
-      await Standing.create(
-        body,
-      );
+    const created = await Standing.create(body);
 
-    return NextResponse.json(
-      created,
-      {
-        status: 200,
-        headers: corsHeaders,
-      },
-    );
+    return NextResponse.json(created, {
+      status: 200,
+      headers: corsHeaders,
+    });
   } catch (err) {
-    console.error(
-      "POST STANDINGS ERROR:",
-      err,
-    );
+    console.error("POST STANDINGS ERROR:", err);
 
     return NextResponse.json(
       {
-        error:
-          "Хүснэгт нэмэхэд алдаа гарлаа",
+        error: "Хүснэгт нэмэхэд алдаа гарлаа",
       },
       {
         status: 500,
@@ -263,17 +141,12 @@ export async function PATCH(req: Request) {
   try {
     await connectDB();
 
-    const {
-      id,
-      update,
-    } =
-      await req.json();
+    const { id, update } = await req.json();
 
     if (!id) {
       return NextResponse.json(
         {
-          error:
-            "id байхгүй байна",
+          error: "id байхгүй байна",
         },
         {
           status: 400,
@@ -282,10 +155,7 @@ export async function PATCH(req: Request) {
       );
     }
 
-    await Standing.findByIdAndUpdate(
-      id,
-      update,
-    );
+    await Standing.findByIdAndUpdate(id, update);
 
     return NextResponse.json(
       {
@@ -297,15 +167,11 @@ export async function PATCH(req: Request) {
       },
     );
   } catch (err) {
-    console.error(
-      "PATCH STANDINGS ERROR:",
-      err,
-    );
+    console.error("PATCH STANDINGS ERROR:", err);
 
     return NextResponse.json(
       {
-        error:
-          "Хүснэгт шинэчлэхэд алдаа гарлаа",
+        error: "Хүснэгт шинэчлэхэд алдаа гарлаа",
       },
       {
         status: 500,
@@ -326,14 +192,12 @@ export async function DELETE(req: Request) {
   try {
     await connectDB();
 
-    const { id } =
-      await req.json();
+    const { id } = await req.json();
 
     if (!id) {
       return NextResponse.json(
         {
-          error:
-            "id байхгүй байна",
+          error: "id байхгүй байна",
         },
         {
           status: 400,
@@ -342,9 +206,7 @@ export async function DELETE(req: Request) {
       );
     }
 
-    await Standing.findByIdAndDelete(
-      id,
-    );
+    await Standing.findByIdAndDelete(id);
 
     return NextResponse.json(
       {
@@ -356,15 +218,11 @@ export async function DELETE(req: Request) {
       },
     );
   } catch (err) {
-    console.error(
-      "DELETE STANDINGS ERROR:",
-      err,
-    );
+    console.error("DELETE STANDINGS ERROR:", err);
 
     return NextResponse.json(
       {
-        error:
-          "Хүснэгт устгахад алдаа гарлаа",
+        error: "Хүснэгт устгахад алдаа гарлаа",
       },
       {
         status: 500,

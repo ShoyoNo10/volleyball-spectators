@@ -61,6 +61,8 @@ export default function TeamPage() {
   const [openLegend, setOpenLegend] = useState(false);
   const params = useParams();
   const sp = useSearchParams();
+  const competitionFromQuery =
+  sp.get("competition") || "vnl";
   const teamNameFromQuery = sp.get("name");
   const teamIdRaw = params?.teamId;
   const teamId =

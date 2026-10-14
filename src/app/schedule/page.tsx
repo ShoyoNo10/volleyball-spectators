@@ -7,6 +7,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import VolleyballLoader from "@/src/components/PremiumVolleyballLoader";
 
 type Gender = "men" | "women";
+type Competition = "vnl" | "top_league";
 
 interface Game {
   _id: string;
@@ -17,6 +18,7 @@ interface Game {
   week?: string;
   description?: string;
   gender?: Gender;
+  competition?: Competition;
 
   finished?: boolean;
   liveUrl?: string;
@@ -59,61 +61,75 @@ function getWeekLabelMN(dateStr: string) {
 
 export default function SchedulePage() {
   const [games, setGames] = useState<Game[]>([]);
+  const [competition, setCompetition] = useState<Competition>("vnl");
+
   const [selectedDate, setSelectedDate] = useState<string>("");
+
   const [page, setPage] = useState(0);
   const [loading, setLoading] = useState(true);
 
+  useEffect(() => {
+    fetch("/api/schedule")
+      .then(async (r) => {
+        const text = await r.text();
 
-useEffect(() => {
-  fetch("/api/schedule")
-    .then(async (r) => {
-      const text = await r.text();
+        if (!r.ok) {
+          throw new Error(text || "Schedule API error");
+        }
 
-      if (!r.ok) {
-        throw new Error(text || "Schedule API error");
-      }
+        if (!text) {
+          return [];
+        }
 
-      if (!text) {
-        return [];
-      }
+        return JSON.parse(text) as Game[];
+      })
+      .then((data: Game[]) => {
+        setGames(Array.isArray(data) ? data : []);
+      })
+      .catch((err) => {
+        console.error("Schedule fetch error:", err);
+        setGames([]);
+      })
+      .finally(() => {
+        setLoading(false);
+      });
+  }, []);
 
-      return JSON.parse(text) as Game[];
-    })
-    .then((data: Game[]) => {
-      setGames(data);
-
-      const sorted = [...data].sort(
-        (a, b) =>
-          new Date(a.date).getTime() - new Date(b.date).getTime()
-      );
-
-      const todayStr = new Date().toLocaleDateString("sv-SE");
-
-      const nearest = sorted.find((g) => g.date >= todayStr) || sorted[0];
-
-      if (nearest) {
-        setSelectedDate(nearest.date);
-      }
-    })
-.catch((err) => {
-  console.error("Schedule fetch error:", err);
-  setGames([]);
-})
-.finally(() => {
-  setLoading(false);
-});
-}, []);
-
+  const competitionGames = useMemo(() => {
+    return games.filter((g) => (g.competition || "vnl") === competition);
+  }, [games, competition]);
   const days = useMemo(() => {
     const map = new Map<string, Game>();
-    games.forEach((g) => {
-      if (!map.has(g.date)) map.set(g.date, g);
+
+    competitionGames.forEach((g) => {
+      if (!map.has(g.date)) {
+        map.set(g.date, g);
+      }
     });
 
     return Array.from(map.values()).sort(
       (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime(),
     );
-  }, [games]);
+  }, [competitionGames]);
+
+  useEffect(() => {
+    if (competitionGames.length === 0) {
+      setSelectedDate("");
+      setPage(0);
+      return;
+    }
+
+    const sorted = [...competitionGames].sort(
+      (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime(),
+    );
+
+    const todayStr = new Date().toLocaleDateString("sv-SE");
+
+    const nearest = sorted.find((g) => g.date >= todayStr) || sorted[0];
+
+    setSelectedDate(nearest.date);
+    setPage(0);
+  }, [competition, competitionGames]);
 
   const totalPages = useMemo(() => {
     return Math.max(1, Math.ceil(days.length / 4));
@@ -131,8 +147,8 @@ useEffect(() => {
   }, [days, page]);
 
   const filteredGames = useMemo(
-    () => games.filter((g) => g.date === selectedDate),
-    [games, selectedDate],
+    () => competitionGames.filter((g) => g.date === selectedDate),
+    [competitionGames, selectedDate],
   );
 
   const monthTitle = useMemo(() => {
@@ -145,6 +161,34 @@ useEffect(() => {
 
   return (
     <div className="max-w-md mx-auto min-h-screen bg-black">
+      {/* COMPETITION SELECTOR */}
+      <div className="px-4 pt-4">
+        <div className="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            onClick={() => setCompetition("vnl")}
+            className={`py-2.5 rounded-xl text-sm font-bold border transition ${
+              competition === "vnl"
+                ? "bg-white text-black border-white"
+                : "bg-black text-white border-white/20"
+            }`}
+          >
+            VNL
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setCompetition("top_league")}
+            className={`py-2.5 rounded-xl text-sm font-bold border transition ${
+              competition === "top_league"
+                ? "bg-white text-black border-white"
+                : "bg-black text-white border-white/20"
+            }`}
+          >
+            Үндэсний дээд лиг
+          </button>
+        </div>
+      </div>
       {/* HEADER */}
       <div className="px-4 pt-4 pb-2 sticky top-0 bg-black z-10 ">
         <div className="flex items-center justify-between">
@@ -154,42 +198,66 @@ useEffect(() => {
         </div>
 
         {/* DATE SELECTOR (7-day) */}
-        <div className="flex items-center gap-1 mt-3 pb-2">
+
+        {/* DATE SELECTOR */}
+        <div className="flex items-center gap-2 mt-3 pb-3">
           <button
             onClick={() => canPrev && setPage((p) => Math.max(0, p - 1))}
             disabled={!canPrev}
-            className={`
-              border border-gray-700 rounded-md p-1.5
-              ${canPrev ? "text-gray-200 hover:bg-gray-800" : "text-gray-600 opacity-50"}
-              transition
-            `}
-            aria-label="Previous 7 days"
+            className={`shrink-0 p-1 transition ${
+              canPrev
+                ? "text-gray-300 hover:text-white"
+                : "text-gray-600 opacity-40"
+            }`}
+            aria-label="Previous days"
           >
-            <ChevronLeft size={16} />
+            <ChevronLeft size={18} />
           </button>
 
-          <div className="flex flex-1 justify-between gap-1">
+          <div className="flex flex-1 items-center justify-between gap-2 min-w-0">
             {pageDays.map((d) => {
               const isSelected = d.date === selectedDate;
+              const date = new Date(`${d.date}T12:00:00`);
 
               return (
-         <button
-  key={d.date}
-  onClick={() => setSelectedDate(d.date)}
-  className={`flex-1 px-1 py-1.5 rounded-lg text-center transition
-    ${
-      isSelected
-        ? "bg-white text-black border border-gray-300"
-        : "bg-black text-white border border-white/20 hover:bg-gray-900"
-    }
-  `}
->
-                  <div className="text-[12px] font-bold leading-none">
-                    {new Date(d.date).getDate()}
-                  </div>
-                  <div className="text-[10px] leading-none">
+                <button
+                  key={d.date}
+                  onClick={() => setSelectedDate(d.date)}
+                  className={`
+            flex-1 min-w-0 h-[70px]
+            flex flex-col items-center justify-center
+            rounded-[17px] border
+            transition-all duration-300 ease-out
+            ${
+              isSelected
+                ? "bg-[#6048B5] border-[#6048B5] text-white -translate-y-1.5 scale-[1.04] shadow-[0_8px_18px_rgba(96,72,181,0.35)]"
+                : "bg-white border-gray-200 text-gray-400 shadow-[0_2px_6px_rgba(0,0,0,0.08)] hover:-translate-y-0.5"
+            }
+          `}
+                >
+                  <span
+                    className={`text-[10px] font-semibold uppercase leading-tight ${
+                      isSelected ? "text-white/75" : "text-gray-400"
+                    }`}
+                  >
                     {getWeekLabelMN(d.date)}
-                  </div>
+                  </span>
+
+                  <span
+                    className={`text-[21px] font-extrabold leading-tight tabular-nums ${
+                      isSelected ? "text-white" : "text-gray-500"
+                    }`}
+                  >
+                    {String(date.getDate()).padStart(2, "0")}
+                  </span>
+
+                  <span
+                    className={`text-[10px] leading-tight ${
+                      isSelected ? "text-white/70" : "text-gray-400"
+                    }`}
+                  >
+                    {String(date.getMonth() + 1).padStart(2, "0")} сар
+                  </span>
                 </button>
               );
             })}
@@ -200,14 +268,14 @@ useEffect(() => {
               canNext && setPage((p) => Math.min(totalPages - 1, p + 1))
             }
             disabled={!canNext}
-            className={`
-              border border-gray-700 rounded-md p-1.5
-              ${canNext ? "text-gray-200 hover:bg-gray-800" : "text-gray-600 opacity-50"}
-              transition
-            `}
-            aria-label="Next 7 days"
+            className={`shrink-0 p-1 transition ${
+              canNext
+                ? "text-gray-300 hover:text-white"
+                : "text-gray-600 opacity-40"
+            }`}
+            aria-label="Next days"
           >
-            <ChevronRight size={16} />
+            <ChevronRight size={18} />
           </button>
         </div>
 
@@ -217,8 +285,9 @@ useEffect(() => {
       </div>
 
       {/* MATCH LIST */}
-    <div className="px-4 mt-4 space-y-3 pb-16">
 
+{/* MATCH LIST */}
+<div className="px-4 mt-4 space-y-3 pb-16">
   {loading && (
     <div className="py-20">
       <VolleyballLoader />
@@ -231,206 +300,227 @@ useEffect(() => {
     </div>
   )}
 
-  {!loading && filteredGames.map((m) => {
-          return (
-            <Link
-              key={m._id}
-              href={`/games/${m._id}`}
-              className=" block  bg-linear-to-b from-[#0b1220] to-black text-white border border-white/10 rounded-2xl shadow-[0_10px_40px_rgba(0,0,0,0.6)] hover:border-white/15 hover:-translate-y-0.5 transition active:scale-[0.995]"
-            >
-              <div className="p-4">
-                {/* TOP LINE */}
-                {/* TOP LINE */}
-                <div className="flex items-start justify-between gap-4">
-                  <div className="min-w-0 w-full">
-                    {/* GENDER (left) + WEEK (right) */}
-                    <div className="flex items-center justify-between gap-3">
-                      <span className="px-2 py-0.5 text-[11px] font-extrabold rounded bg-white/10 text-gray-100 border border-white/10">
-                        {(() => {
-                          const g = (m.gender ?? "men").toLowerCase();
-                          return g === "women" ? "ЭМЭГТЭЙ" : "ЭРЭГТЭЙ";
-                        })()}
-                      </span>
+  {!loading &&
+    filteredGames.map((m) => {
+      return (
+        <Link
+          key={m._id}
+          href={`/games/${m._id}`}
+          className="
+            block
+            bg-[#18191F]
+            text-[#E5E5EA]
+            border border-[#292B34]
+            rounded-[21px]
+            shadow-[0_4px_14px_rgba(0,0,0,0.12)]
+            hover:bg-[#1D1E25]
+            hover:border-[#383A46]
+            transition-all duration-300
+            active:scale-[0.99]
+          "
+        >
+          <div className="px-4 py-4">
+            {/* TOP LINE */}
+            <div className="flex items-start justify-between gap-4">
+              <div className="min-w-0 w-full">
+                {/* GENDER + WEEK */}
+                <div className="flex items-center justify-between gap-3">
+                  <span className="px-2 py-0.5 text-[11px] font-semibold rounded-md bg-white/5 text-[#9899A8] border border-white/5">
+                    {(() => {
+                      const g = (m.gender ?? "men").toLowerCase();
+                      return g === "women" ? "ЭМЭГТЭЙ" : "ЭРЭГТЭЙ";
+                    })()}
+                  </span>
 
-                      <span className="text-[12px] font-semibold text-gray-100 truncate ">
-                        {m.week && m.week.trim().length > 0 ? m.week : "Week"}
-                      </span>
+                  <span className="text-[11px] font-medium text-[#9899A8] truncate">
+                    {m.week && m.week.trim().length > 0
+                      ? m.week
+                      : "Week"}
+                  </span>
+                </div>
+
+                {m.description ? (
+                  <div className="mt-1 text-xs font-medium text-[#A2A3AE] line-clamp-1">
+                    {m.description}
+                  </div>
+                ) : null}
+              </div>
+            </div>
+
+            {/* MAIN GRID */}
+            <div className="mt-4 grid grid-cols-[1fr_auto] gap-4 items-start">
+              {/* LEFT: TEAMS */}
+              <div className="relative space-y-4 min-w-0 pr-14">
+                {/* UPCOMING TIME */}
+                {!m.finished ? (
+                  <div className="absolute right-0 top-1/2 -translate-y-1/2 text-right">
+                    <div className="text-[10px] text-[#888B9B] tracking-wide">
+                      Эхлэх цаг
                     </div>
 
-                    {m.description ? (
-                      <div className="mt-1 text-xs font-bold text-gray-400 line-clamp-1">
-                        {m.description}
-                      </div>
-                    ) : null}
+                    <div className="text-[22px] font-bold text-[#D5D5DD] tabular-nums">
+                      {m.time}
+                    </div>
+                  </div>
+                ) : null}
+
+                {/* TEAM A */}
+                <div className="flex items-center gap-3 min-w-0">
+                  <Image
+                    src={m.teamA.logo}
+                    alt={m.teamA.name}
+                    width={34}
+                    height={34}
+                    className="rounded-full border border-white/10 object-contain bg-[#242630] p-1 shrink-0"
+                  />
+
+                  <div className="min-w-0">
+                    <div className="text-[14px] font-medium text-[#D5D5DD]">
+                      {m.teamA.name}
+                    </div>
                   </div>
                 </div>
 
-                {/* MAIN GRID */}
-                <div className="mt-4 grid grid-cols-[1fr_auto] gap-4 items-start">
-                  {/* LEFT: 2 TEAMS */}
-                  <div className="relative space-y-3 min-w-0 pr-14 ">
-                    {/* TIME on the right empty space (upcoming only) */}
-                    {!m.finished ? (
-                      <div className="absolute right-0 top-1/2 -translate-y-1/2 text-right">
-                        {/* label */}
-                        <div className="text-[10px] text-gray-500 tracking-wide">
-                          Эхлэх цаг
-                        </div>
+                {/* TEAM B */}
+                <div className="flex items-center gap-3 min-w-0">
+                  <Image
+                    src={m.teamB.logo}
+                    alt={m.teamB.name}
+                    width={34}
+                    height={34}
+                    className="rounded-full border border-white/10 object-contain bg-[#242630] p-1 shrink-0"
+                  />
 
-                        {/* time */}
-                        <div className="text-[25px] font-extrabold text-gray-200 tabular-nums">
-                          {m.time}
-                        </div>
-                      </div>
-                    ) : null}
-
-                    {/* Team A row */}
-                    <div className="flex items-center gap-3 min-w-0">
-                      <Image
-                        src={m.teamA.logo}
-                        alt={m.teamA.name}
-                        width={34}
-                        height={24}
-                        className="rounded border border-white/10 object-cover bg-black"
-                      />
-                      <div className="min-w-0">
-                        <div className="text-sm font-semibold text-gray-100 ">
-                          {m.teamA.name}
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Team B row */}
-                    <div className="flex items-center gap-3 min-w-0">
-                      <Image
-                        src={m.teamB.logo}
-                        alt={m.teamB.name}
-                        width={34}
-                        height={24}
-                        className="rounded border border-white/10 object-cover bg-black"
-                      />
-                      <div className="min-w-0">
-                        <div className="text-sm font-semibold text-gray-100  ">
-                          {m.teamB.name}
-                        </div>
-                      </div>
+                  <div className="min-w-0">
+                    <div className="text-[14px] font-medium text-[#D5D5DD]">
+                      {m.teamB.name}
                     </div>
                   </div>
-
-                  {/* RIGHT: SETS first, SCORE after (finished only) */}
-                  {m.finished ? (
-                    <div className="shrink-0 flex items-center gap-3">
-                      {/* sets row (left) */}
-                      {(m.sets?.length ?? 0) > 0 ? (
-                        <div className="flex flex-col justify-between h-[56px]">
-                          {/* Set A points (row) */}
-                          <div className="flex justify-end gap-2 text-[12px] tabular-nums font-normal">
-                            {m.sets!.map((s, i) => {
-                              const norm = String(s)
-                                .replace(":", "-")
-                                .replace("–", "-");
-                              const [aStr, bStr] = norm
-                                .split("-")
-                                .map((x) => x?.trim());
-                              const a = Number(aStr);
-                              const b = Number(bStr);
-
-                              const aWin =
-                                Number.isFinite(a) && Number.isFinite(b)
-                                  ? a > b
-                                  : false;
-
-                              return (
-                                <span
-                                  key={i}
-                                  className={
-                                    aWin ? "text-gray-100" : "text-gray-500"
-                                  }
-                                >
-                                  {aStr}
-                                </span>
-                              );
-                            })}
-                          </div>
-
-                          {/* Set B points (row) */}
-                          <div className=" flex justify-end gap-2 text-[12px] tabular-nums font-semibold">
-                            {m.sets!.map((s, i) => {
-                              const norm = String(s)
-                                .replace(":", "-")
-                                .replace("–", "-");
-                              const [aStr, bStr] = norm
-                                .split("-")
-                                .map((x) => x?.trim());
-                              const a = Number(aStr);
-                              const b = Number(bStr);
-
-                              const bWin =
-                                Number.isFinite(a) && Number.isFinite(b)
-                                  ? b > a
-                                  : false;
-
-                              return (
-                                <span
-                                  key={i}
-                                  className={
-                                    bWin ? "text-gray-100" : "text-gray-500"
-                                  }
-                                >
-                                  {bStr}
-                                </span>
-                              );
-                            })}
-                          </div>
-                        </div>
-                      ) : (
-                        <div className="pt-1 text-sm text-gray-500"> </div>
-                      )}
-
-                      {/* big score column (right) */}
-            {(() => {
-  const scoreA = m.score?.a ?? 0;
-  const scoreB = m.score?.b ?? 0;
-
-  const aWin = scoreA > scoreB;
-  const bWin = scoreB > scoreA;
-
-  return (
-    <div className="text-right flex flex-col justify-center h-[56px]">
-      <div className="flex flex-col items-end gap-3">
-        <div
-          className={`text-3xl font-extrabold leading-none tabular-nums ${
-            aWin ? "text-gray-100" : "text-gray-500"
-          }`}
-        >
-          {scoreA}
-        </div>
-
-        <div
-          className={`text-3xl font-extrabold leading-none tabular-nums ${
-            bWin ? "text-gray-100" : "text-gray-500"
-          }`}
-        >
-          {scoreB}
-        </div>
-      </div>
-    </div>
-  );
-})()}
-                    </div>
-                  ) : (
-                    // UPCOMING: no sets/score (like screenshot)
-                    <div className="shrink-0 text-right">
-                      {/* (optional) if you still want date under time, uncomment */}
-                      {/* <div className="text-xs text-gray-400 tabular-nums">{m.date}</div> */}
-                    </div>
-                  )}
                 </div>
               </div>
-            </Link>
-          );
-        })}
-      </div>
+
+              {/* RIGHT: SETS + SCORE */}
+              {m.finished ? (
+                <div className="shrink-0 flex items-center gap-3">
+                  {(m.sets?.length ?? 0) > 0 ? (
+                    <div className="flex flex-col justify-between h-[56px]">
+                      {/* SET A */}
+                      <div className="flex justify-end gap-2 text-[12px] tabular-nums font-normal">
+                        {m.sets!.map((s, i) => {
+                          const norm = String(s)
+                            .replace(":", "-")
+                            .replace("–", "-");
+
+                          const [aStr, bStr] = norm
+                            .split("-")
+                            .map((x) => x?.trim());
+
+                          const a = Number(aStr);
+                          const b = Number(bStr);
+
+                          const aWin =
+                            Number.isFinite(a) && Number.isFinite(b)
+                              ? a > b
+                              : false;
+
+                          return (
+                            <span
+                              key={i}
+                              className={
+                                aWin
+                                  ? "text-gray-100"
+                                  : "text-gray-500"
+                              }
+                            >
+                              {aStr}
+                            </span>
+                          );
+                        })}
+                      </div>
+
+                      {/* SET B */}
+                      <div className="flex justify-end gap-2 text-[12px] tabular-nums font-semibold">
+                        {m.sets!.map((s, i) => {
+                          const norm = String(s)
+                            .replace(":", "-")
+                            .replace("–", "-");
+
+                          const [aStr, bStr] = norm
+                            .split("-")
+                            .map((x) => x?.trim());
+
+                          const a = Number(aStr);
+                          const b = Number(bStr);
+
+                          const bWin =
+                            Number.isFinite(a) && Number.isFinite(b)
+                              ? b > a
+                              : false;
+
+                          return (
+                            <span
+                              key={i}
+                              className={
+                                bWin
+                                  ? "text-gray-100"
+                                  : "text-gray-500"
+                              }
+                            >
+                              {bStr}
+                            </span>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="pt-1 text-sm text-gray-500"></div>
+                  )}
+
+                  {/* FINAL SCORE */}
+                  {(() => {
+                    const scoreA = m.score?.a ?? 0;
+                    const scoreB = m.score?.b ?? 0;
+
+                    const aWin = scoreA > scoreB;
+                    const bWin = scoreB > scoreA;
+
+                    return (
+                      <div className="text-right flex flex-col justify-center h-[56px]">
+                        <div className="flex flex-col items-end gap-3">
+                          <div
+                            className={`text-3xl font-extrabold leading-none tabular-nums ${
+                              aWin
+                                ? "text-gray-100"
+                                : "text-gray-500"
+                            }`}
+                          >
+                            {scoreA}
+                          </div>
+
+                          <div
+                            className={`text-3xl font-extrabold leading-none tabular-nums ${
+                              bWin
+                                ? "text-gray-100"
+                                : "text-gray-500"
+                            }`}
+                          >
+                            {scoreB}
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })()}
+                </div>
+              ) : (
+                <div className="shrink-0 text-right"></div>
+              )}
+            </div>
+          </div>
+        </Link>
+      );
+    })}
+</div>
+
     </div>
   );
 }

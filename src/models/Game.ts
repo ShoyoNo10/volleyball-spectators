@@ -13,7 +13,7 @@ const TeamSnapshotSchema = new Schema(
       trim: true,
     },
   },
-  { _id: false }
+  { _id: false },
 );
 
 const ScoreSchema = new Schema(
@@ -27,7 +27,7 @@ const ScoreSchema = new Schema(
       default: 0,
     },
   },
-  { _id: false }
+  { _id: false },
 );
 
 const GameSchema = new Schema(
@@ -46,6 +46,12 @@ const GameSchema = new Schema(
       type: String,
       enum: ["men", "women"],
       default: "men",
+    },
+
+    competition: {
+      type: String,
+      enum: ["vnl", "top_league"],
+      default: "vnl",
     },
 
     date: {
@@ -119,7 +125,7 @@ const GameSchema = new Schema(
   },
   {
     timestamps: true,
-  }
+  },
 );
 
 const Game = models.Game || model("Game", GameSchema);
