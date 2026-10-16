@@ -74,11 +74,10 @@ const SCORE_FIELD: Record<CategoryKey, string> = {
 export default function StatisticsPage() {
   const router = useRouter();
 
-const [competition, setCompetition] =
-  useState<Competition>("vnl");
+  const [competition, setCompetition] = useState<Competition>("vnl");
 
-const [gender, setGender] = useState<Gender>("men");
-const [cat, setCat] = useState<CategoryKey>("points");
+  const [gender, setGender] = useState<Gender>("men");
+  const [cat, setCat] = useState<CategoryKey>("points");
 
   const [players, setPlayers] = useState<Player[]>([]);
   const [teams, setTeams] = useState<Team[]>([]);
@@ -115,67 +114,46 @@ const [cat, setCat] = useState<CategoryKey>("points");
     load();
   }, []);
 
-const genericFiltered = useMemo(() => {
-  const mapped: GenericStat[] = players
-    .filter((p) => {
-      const team =
-        teams.find((t) => t._id === p.teamId) ||
-        p.team;
+  const genericFiltered = useMemo(() => {
+    const mapped: GenericStat[] = players
+      .filter((p) => {
+        const team = teams.find((t) => t._id === p.teamId) || p.team;
 
-      if (!team) return false;
+        if (!team) return false;
 
-      const teamCompetition =
-        team.competition || "vnl";
+        const teamCompetition = team.competition || "vnl";
 
-      return (
-        team.gender === gender &&
-        teamCompetition === competition
-      );
-    })
-    .map((p) => {
-      const team =
-        teams.find((t) => t._id === p.teamId) ||
-        p.team;
+        return team.gender === gender && teamCompetition === competition;
+      })
+      .map((p) => {
+        const team = teams.find((t) => t._id === p.teamId) || p.team;
 
-      const field = SCORE_FIELD[cat];
+        const field = SCORE_FIELD[cat];
 
-      const score =
-        Number(
-          (
-            p.stats as Record<
-              string,
-              number | undefined
-            >
-          )?.[field]
-        ) || 0;
+        const score =
+          Number((p.stats as Record<string, number | undefined>)?.[field]) || 0;
 
-      return {
-        _id: p._id,
-gender: (team?.gender === "women" ? "women" : "men") as Gender,
-        playerNumber: p.number,
-        playerName: p.name,
-        avatar: p.avatarUrl,
-        teamCode: team?.code || "-",
-        score,
-      };
-    })
-    .sort((a, b) => {
-      if (b.score !== a.score) {
-        return b.score - a.score;
-      }
+        return {
+          _id: p._id,
+          gender: (team?.gender === "women" ? "women" : "men") as Gender,
+          playerNumber: p.number,
+          playerName: p.name,
+          avatar: p.avatarUrl,
+          teamCode: team?.code || "-",
+          score,
+        };
+      })
+      .sort((a, b) => {
+        if (b.score !== a.score) {
+          return b.score - a.score;
+        }
 
-      return a.playerNumber - b.playerNumber;
-    })
-    .slice(0, 10);
+        return a.playerNumber - b.playerNumber;
+      })
+      .slice(0, 10);
 
-  return mapped;
-}, [
-  players,
-  teams,
-  gender,
-  competition,
-  cat,
-]);
+    return mapped;
+  }, [players, teams, gender, competition, cat]);
 
   return (
     <div className="min-h-screen bg-black text-white mb-15">
@@ -183,13 +161,13 @@ gender: (team?.gender === "women" ? "women" : "men") as Gender,
       <div className="sticky top-0 z-10 bg-black/80 backdrop-blur border-b border-white/10">
         <div className="max-w-md mx-auto px-4 pt-4 pb-3 space-y-4 lg:max-w-5xl">
           {/* Competition Toggle */}
-<div className="flex w-full bg-black border border-white/10 rounded-full p-1">
-  <button
-    type="button"
-    onClick={() => setCompetition("vnl")}
-    className={`flex-1 py-2.5 rounded-full text-xs font-bold transition-all duration-300 ${
-      competition === "vnl"
-        ? `
+          <div className="flex w-full bg-black border border-white/10 rounded-full p-1">
+            <button
+              type="button"
+              onClick={() => setCompetition("vnl")}
+              className={`flex-1 py-2.5 rounded-full text-xs font-bold transition-all duration-300 ${
+                competition === "vnl"
+                  ? `
           text-white
           bg-gradient-to-r
           from-[#173B7A]
@@ -197,24 +175,22 @@ gender: (team?.gender === "women" ? "women" : "men") as Gender,
           to-[#7C3AED]
           shadow-[0_0_18px_rgba(80,120,255,0.35)]
         `
-        : `
+                  : `
           text-gray-400
           hover:text-white
           hover:bg-white/5
         `
-    }`}
-  >
-    Дэлхийн Волейбол
-  </button>
+              }`}
+            >
+              Дэлхийн Волейбол
+            </button>
 
-  <button
-    type="button"
-    onClick={() =>
-      setCompetition("top_league")
-    }
-    className={`flex-1 py-2.5 rounded-full text-xs font-bold transition-all duration-300 ${
-      competition === "top_league"
-        ? `
+            <button
+              type="button"
+              onClick={() => setCompetition("top_league")}
+              className={`flex-1 py-2.5 rounded-full text-xs font-bold transition-all duration-300 ${
+                competition === "top_league"
+                  ? `
           text-white
           bg-gradient-to-r
           from-[#173B7A]
@@ -222,16 +198,16 @@ gender: (team?.gender === "women" ? "women" : "men") as Gender,
           to-[#7C3AED]
           shadow-[0_0_18px_rgba(80,120,255,0.35)]
         `
-        : `
+                  : `
           text-gray-400
           hover:text-white
           hover:bg-white/5
         `
-    }`}
-  >
-    ҮНДЭСНИЙ ДЭЭД ЛИГ
-  </button>
-</div>
+              }`}
+            >
+              ҮНДЭСНИЙ ДЭЭД ЛИГ
+            </button>
+          </div>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 relative lg:w-12 lg:h-12">
@@ -307,11 +283,11 @@ gender: (team?.gender === "women" ? "women" : "men") as Gender,
 
       {/* TABLE */}
       <div className="p-4">
-{loading ? (
-  <div className="max-w-md mx-auto lg:max-w-5xl">
-    <VolleyballLoader />
-  </div>
-) : (
+        {loading ? (
+          <div className="max-w-md mx-auto lg:max-w-5xl">
+            <VolleyballLoader />
+          </div>
+        ) : (
           <div className="max-w-md mx-auto bg-[#020617] rounded-2xl overflow-hidden border border-white/10 lg:max-w-5xl">
             <div
               className={`${cols} px-3 py-2 text-[11px] font-bold text-gray-400 border-b border-white/10 lg:px-6 lg:py-3 lg:text-sm`}
