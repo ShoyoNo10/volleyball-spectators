@@ -211,7 +211,11 @@ export async function POST(req: Request) {
     // Native MongoDB collection ашиглана.
     // Ингэснээр createdAt: {} алдаа like-д нөлөөлөхгүй.
 
-    const collection = Player.collection;
+const collection =
+  mongoose.connection.db!.collection<{
+    likes?: number;
+    likedBy?: string[];
+  }>(Player.collection.name);
 
     const player = await collection.findOne(
       { _id },
@@ -261,14 +265,14 @@ export async function POST(req: Request) {
           _id,
           likedBy: deviceId,
         },
-        {
-          $pull: {
-            likedBy: deviceId,
-          },
-          $inc: {
-            likes: -1,
-          },
-        }
+{
+  $pull: {
+    likedBy: deviceId,
+  },
+  $inc: {
+    likes: -1,
+  },
+}
       );
 
       liked = unlikeResult.modifiedCount === 0;
