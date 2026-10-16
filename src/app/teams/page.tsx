@@ -203,109 +203,79 @@ const competitions: {
 
       {/* ================= COMPETITION TOGGLE ================= */}
 
-      <div className="flex justify-center gap-2 mb-4">
-        {competitions.map((c) => (
-          <button
-            key={c.key}
-            onClick={() => setCompetition(c.key)}
-            className={`
-              px-4 py-2
-              rounded-full
-              text-[12px]
-              font-semibold
-              whitespace-nowrap
-              transition-all
-              duration-300
 
-              ${
-                competition === c.key
-                  ? `
-                    text-white
-                    bg-gradient-to-r
-                    from-[#173B7A]
-                    via-[#3346A3]
-                    to-[#7C3AED]
+{/* ================= COMPETITION TOGGLE ================= */}
 
-                    shadow-[0_0_18px_rgba(80,120,255,0.35)]
-                  `
-                  : `
-                    bg-[#0B0F16]
-                    text-gray-400
-                    border border-white/10
-                    hover:text-white
-                    hover:bg-white/5
-                  `
-              }
-            `}
-          >
-            {c.label}
-          </button>
-        ))}
-      </div>
+<div className="flex justify-center mb-4">
+  <div className="flex p-[3px] rounded-[14px] bg-transparent border border-white/10 gap-[2px]">
+    {competitions.map((c) => (
+      <button
+        key={c.key}
+        onClick={() => setCompetition(c.key)}
+        className={`
+          px-3 py-2
+          min-h-[46px]
+          rounded-[11px]
+          text-[11px] font-bold
+          whitespace-nowrap
+          transition-all duration-300
+          ${
+            competition === c.key
+              ? "bg-[#6550B8] text-white shadow-[0_5px_18px_rgba(101,80,184,0.4)]"
+              : "bg-transparent text-[#858895]"
+          }
+        `}
+      >
+        {c.label}
+      </button>
+    ))}
+  </div>
+</div>
 
-      {/* ================= GENDER TOGGLE ================= */}
+{/* ================= GENDER TOGGLE ================= */}
 
-      <div className="flex justify-center gap-3 mb-6">
-        <button
-          onClick={() => setGender("men")}
-          className={`
-            px-6 py-2 rounded-full text-sm font-semibold
-            transition-all duration-300
+<div className="flex justify-center mb-6">
+  <div className="flex p-[3px] rounded-[14px] bg-transparent border border-white/10 gap-[2px]">
+    <button
+      onClick={() => setGender("men")}
+      className={`
+        px-5 py-2
+        min-h-[46px]
+        rounded-[11px]
+        text-[12px] font-bold
+        transition-all duration-300
+        ${
+          gender === "men"
+            ? "bg-[#6550B8] text-white shadow-[0_5px_18px_rgba(101,80,184,0.4)]"
+            : "bg-transparent text-[#858895]"
+        }
+      `}
+    >
+      Эрэгтэй
+    </button>
 
-            ${
-              gender === "men"
-                ? `
-                  text-white
-                  bg-gradient-to-r
-                  from-[#173B7A]
-                  via-[#3346A3]
-                  to-[#7C3AED]
+    <button
+      onClick={() => setGender("women")}
+      className={`
+        px-5 py-2
+        min-h-[46px]
+        rounded-[11px]
+        text-[12px] font-bold
+        transition-all duration-300
+        ${
+          gender === "women"
+            ? "bg-[#6550B8] text-white shadow-[0_5px_18px_rgba(101,80,184,0.4)]"
+            : "bg-transparent text-[#858895]"
+        }
+      `}
+    >
+      Эмэгтэй
+    </button>
+  </div>
+</div>
 
-                  shadow-[0_0_18px_rgba(80,120,255,0.35)]
-                `
-                : `
-                  bg-[#0B0F16]
-                  text-gray-300
-                  border-white/10
-                  hover:text-white
-                  hover:bg-white/5
-                `
-            }
-          `}
-        >
-          Эрэгтэй
-        </button>
+{/* ================= TEAMS GRID ================= */}
 
-        <button
-          onClick={() => setGender("women")}
-          className={`
-            px-6 py-2 rounded-full text-sm font-semibold
-            transition-all duration-300
-
-            ${
-              gender === "women"
-                ? `
-                  text-white
-                  bg-gradient-to-r
-                  from-[#173B7A]
-                  via-[#3346A3]
-                  to-[#7C3AED]
-
-                  shadow-[0_0_18px_rgba(80,120,255,0.35)]
-                `
-                : `
-                  bg-[#0B0F16]
-                  text-gray-300
-                  border-white/10
-                  hover:text-white
-                  hover:bg-white/5
-                `
-            }
-          `}
-        >
-          Эмэгтэй
-        </button>
-      </div>
 
       {/* ================= TEAMS GRID ================= */}
 

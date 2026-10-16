@@ -925,70 +925,181 @@ export default function TeamPage() {
 
         {/* ================= SUCCESS ================= */}
 
-        {tab === "success" && (
-          <div className="space-y-4 mb-15">
-            {loadingTab && (
-              <div className="text-gray-500 text-center">
-                Loading success...
-              </div>
-            )}
+        {/* ================= SUCCESS ================= */}
 
-            {!loadingTab &&
-              (!success ||
-                !Array.isArray(success.competitions) ||
-                success.competitions.length === 0) && (
-                <div className="text-gray-400 text-center">No success data</div>
-              )}
+{tab === "success" && (
+  <div className="space-y-4 mb-15">
 
-            {success?.competitions.map((c) => (
-              <div
-                key={c._id}
-                className="bg-gray-950 border border-gray-800 rounded-xl overflow-hidden"
-              >
-                {/* Competition title */}
+    {loadingTab && (
+      <div className="text-center py-8 text-gray-500 text-sm">
+        Loading success...
+      </div>
+    )}
 
-                <div className="bg-gray-900 text-center py-2 font-bold text-white">
-                  {c.competitionName}
-                </div>
+    {!loadingTab &&
+      (!success ||
+        !Array.isArray(success.competitions) ||
+        success.competitions.length === 0) && (
+        <div className="text-center py-8 text-gray-400 text-sm">
+          No success data
+        </div>
+      )}
 
-                {/* Best results list (no labels) */}
+    {success?.competitions.map((c) => (
+      <div
+        key={c._id}
+        className="
+          overflow-hidden
+          rounded-[22px]
+          border border-white/[0.08]
+          bg-[#191a20]
+          shadow-[0_8px_30px_rgba(0,0,0,0.25)]
+        "
+      >
 
-                <div className="p-3">
-                  {Array.isArray(c.bestResults) && c.bestResults.length > 0 ? (
-                    <div className="divide-y divide-white/10">
-                      {c.bestResults
+        {/* COMPETITION HEADER */}
 
-                        // optional: year-ээр эрэмбэлж болно (шинээс нь)
+        <div
+          className="
+            relative overflow-hidden
+            bg-gradient-to-r
+            from-[#352044]
+            via-[#44265b]
+            to-[#241d31]
+            px-4 py-4
+            border-b border-white/[0.08]
+          "
+        >
+          <div
+            className="
+              pointer-events-none
+              absolute inset-0
+              bg-[radial-gradient(ellipse_at_80%_50%,rgba(172,85,235,0.18),transparent_65%)]
+            "
+          />
 
-                        .slice()
+          <div className="relative flex items-center gap-3">
 
-                        .sort((a, b) => b.year - a.year)
+            <div
+              className="
+                flex h-11 w-11 shrink-0
+                items-center justify-center
+                rounded-2xl
+                border border-purple-400/20
+                bg-purple-400/10
+                text-xl
+              "
+            >
+              🏆
+            </div>
 
-                        .map((r, idx) => (
-                          <div
-                            key={`${r.title}-${r.year}-${idx}`}
-                            className="py-2 flex items-center justify-between"
-                          >
-                            <div className="text-[13px] font-semibold text-white">
-                              {r.year}
-                            </div>
+            <div className="min-w-0 flex-1">
+              <h3 className="text-[14px] font-bold text-white">
+                {c.competitionName}
+              </h3>
 
-                            <div className="text-[13px] text-gray-300 text-right">
-                              {r.title}
-                            </div>
-                          </div>
-                        ))}
-                    </div>
-                  ) : (
-                    <div className="text-gray-500 text-sm text-center py-2">
-                      —
-                    </div>
-                  )}
-                </div>
-              </div>
-            ))}
+              <p className="mt-1 text-[11px] text-white/45">
+                Тэмцээний амжилтууд
+              </p>
+            </div>
+
           </div>
-        )}
+        </div>
+
+        {/* RESULTS */}
+
+        <div className="p-3 space-y-2.5">
+
+          {Array.isArray(c.bestResults) &&
+          c.bestResults.length > 0 ? (
+
+            c.bestResults
+              .slice()
+              .sort((a, b) => b.year - a.year)
+              .map((r, idx) => (
+
+                <div
+                  key={`${r.title}-${r.year}-${idx}`}
+                  className="
+                    flex items-center gap-3
+                    rounded-[17px]
+                    border border-white/[0.07]
+                    bg-[#22232b]
+                    px-3 py-3
+                    transition-all duration-300
+                    hover:bg-[#292a35]
+                    hover:border-purple-400/20
+                  "
+                >
+
+                  {/* YEAR */}
+
+                  <div
+                    className="
+                      flex h-11 min-w-[65px]
+                      shrink-0 items-center justify-center
+                      rounded-[13px]
+                      bg-gradient-to-br
+                      from-[#67338e]
+                      to-[#39234f]
+                      border border-purple-400/20
+                      text-[13px]
+                      font-extrabold text-white
+                    "
+                  >
+                    {r.year}
+                  </div>
+
+                  {/* RESULT TITLE */}
+
+                  <div className="min-w-0 flex-1">
+
+                    <div
+                      className="
+                        text-[13px]
+                        font-semibold
+                        leading-relaxed
+                        text-[#e9e9ee]
+                      "
+                    >
+                      {r.title}
+                    </div>
+
+                  </div>
+
+                  {/* DECORATION */}
+
+                  <div
+                    className="
+                      flex h-8 w-8 shrink-0
+                      items-center justify-center
+                      rounded-full
+                      bg-[#30303d]
+                      text-purple-300/70
+                    "
+                  >
+                    ★
+                  </div>
+
+                </div>
+
+              ))
+
+          ) : (
+
+            <div className="py-5 text-center text-sm text-gray-500">
+              —
+            </div>
+
+          )}
+
+        </div>
+
+      </div>
+    ))}
+
+  </div>
+)}
 
         {/* ================= SCHEDULE ================= */}
 
