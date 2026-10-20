@@ -168,11 +168,8 @@ export default function StatisticsPage() {
               className={`flex-1 py-2.5 rounded-full text-xs font-bold transition-all duration-300 ${
                 competition === "vnl"
                   ? `
-          text-white
-          bg-gradient-to-r
-          from-[#173B7A]
-          via-[#3346A3]
-          to-[#7C3AED]
+          text-black
+          bg-white
           shadow-[0_0_18px_rgba(80,120,255,0.35)]
         `
                   : `
@@ -191,11 +188,8 @@ export default function StatisticsPage() {
               className={`flex-1 py-2.5 rounded-full text-xs font-bold transition-all duration-300 ${
                 competition === "top_league"
                   ? `
-          text-white
-          bg-gradient-to-r
-          from-[#173B7A]
-          via-[#3346A3]
-          to-[#7C3AED]
+          text-black
+          bg-white
           shadow-[0_0_18px_rgba(80,120,255,0.35)]
         `
                   : `
@@ -264,17 +258,39 @@ export default function StatisticsPage() {
           </div>
 
           {/* Category Tabs */}
-          <div className="grid grid-cols-3 gap-2 lg:grid-cols-6 lg:gap-3">
+
+          {/* Category Tabs */}
+          <div className="flex w-full items-stretch border-b border-white/15">
             {CATEGORIES.map((c) => (
               <button
                 key={c.key}
+                type="button"
                 onClick={() => setCat(c.key)}
-                className={`py-2 rounded-xl text-xs font-bold border border-white/10
-                lg:py-3 lg:text-sm lg:rounded-2xl ${
-                  cat === c.key ? "bg-white text-black" : "bg-gray-900"
-                }`}
+                className={`
+        relative min-w-0 flex-1
+        rounded-none bg-transparent
+        px-0.5 py-3.5
+        text-center
+        text-[8px] sm:text-[10px] lg:text-sm
+        font-bold
+        whitespace-nowrap
+        transition-colors duration-200
+        ${
+          cat === c.key ? "text-[#ff3b85]" : "text-white/50 hover:text-white/80"
+        }
+      `}
               >
                 {c.label}
+
+                {cat === c.key && (
+                  <span
+                    className="
+            absolute bottom-0 left-0
+            h-[3px] w-full
+            bg-[#ff3b85]
+          "
+                  />
+                )}
               </button>
             ))}
           </div>
