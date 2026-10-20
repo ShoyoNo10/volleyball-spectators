@@ -433,7 +433,7 @@ const domesticLeagues = useMemo(
     `}
   >
     <span className="text-center">#</span>
-    <span>Улс</span>
+    <span>Баг</span>
     <span className="text-center">P</span>
     <span className="text-center">W</span>
     <span className="text-center">L</span>
