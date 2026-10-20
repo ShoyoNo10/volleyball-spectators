@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import VolleyballLoader from "@/src/components/PremiumVolleyballLoader";
 
 type Gender = "men" | "women";
@@ -155,6 +155,11 @@ export default function StatisticsPage() {
     return mapped;
   }, [players, teams, gender, competition, cat]);
 
+const categoryRefs = useRef<
+  Partial<Record<CategoryKey, HTMLButtonElement | null>>
+>({});
+
+
   return (
     <div className="min-h-screen bg-black text-white mb-15">
       {/* HEADER */}
@@ -259,41 +264,59 @@ export default function StatisticsPage() {
 
           {/* Category Tabs */}
 
-          {/* Category Tabs */}
-          <div className="flex w-full items-stretch border-b border-white/15">
-            {CATEGORIES.map((c) => (
-              <button
-                key={c.key}
-                type="button"
-                onClick={() => setCat(c.key)}
-                className={`
-        relative min-w-0 flex-1
-        rounded-none bg-transparent
-        px-0.5 py-3.5
-        text-center
-        text-[8px] sm:text-[10px] lg:text-sm
-        font-bold
-        whitespace-nowrap
-        transition-colors duration-200
-        ${
-          cat === c.key ? "text-[#ff3b85]" : "text-white/50 hover:text-white/80"
-        }
-      `}
-              >
-                {c.label}
 
-                {cat === c.key && (
-                  <span
-                    className="
-            absolute bottom-0 left-0
-            h-[3px] w-full
-            bg-[#ff3b85]
-          "
-                  />
-                )}
-              </button>
-            ))}
-          </div>
+{/* Category Tabs */}
+<div className="w-full overflow-x-auto overscroll-x-contain border-b border-white/15 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+  <div className="flex w-max min-w-full items-stretch">
+    {CATEGORIES.map((c) => (
+      <button
+        key={c.key}
+        ref={(el) => {
+          categoryRefs.current[c.key] = el;
+        }}
+        type="button"
+        onClick={() => {
+          setCat(c.key);
+
+          categoryRefs.current[c.key]?.scrollIntoView({
+            behavior: "smooth",
+            block: "nearest",
+            inline: "center",
+          });
+        }}
+        className={`
+          relative shrink-0
+          min-w-[95px] sm:min-w-[115px]
+          rounded-none bg-transparent
+          px-4 py-4
+          text-center
+          text-[12px] sm:text-[13px] lg:text-sm
+          font-bold whitespace-nowrap
+          transition-colors duration-200
+          ${
+            cat === c.key
+              ? "text-[#ff3b85]"
+              : "text-white/50 hover:text-white/80"
+          }
+        `}
+      >
+        {c.label}
+
+        {cat === c.key && (
+          <span
+            className="
+              absolute bottom-0 left-0
+              h-[3px] w-full
+              bg-[#ff3b85]
+            "
+          />
+        )}
+      </button>
+    ))}
+  </div>
+</div>
+
+
         </div>
       </div>
 
