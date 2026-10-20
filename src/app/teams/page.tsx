@@ -207,22 +207,22 @@ const competitions: {
 {/* ================= COMPETITION TOGGLE ================= */}
 
 <div className="flex justify-center mb-4">
-  <div className="flex p-[3px] rounded-[14px] bg-transparent border border-white/10 gap-[2px]">
+  <div className="flex w-full max-w-[340px] p-[3px] rounded-full bg-black border border-white/10">
     {competitions.map((c) => (
       <button
         key={c.key}
         onClick={() => setCompetition(c.key)}
         className={`
-          px-3 py-2
-          min-h-[46px]
-          rounded-[11px]
-          text-[11px] font-bold
+          flex-1 min-w-0
+          px-2 py-2
+          rounded-full
+          text-[10px] font-semibold
           whitespace-nowrap
           transition-all duration-300
           ${
             competition === c.key
-              ? "bg-[#6550B8] text-white shadow-[0_5px_18px_rgba(101,80,184,0.4)]"
-              : "bg-transparent text-[#858895]"
+              ? "bg-white text-black shadow-[0_0_12px_rgba(100,80,255,0.5)]"
+              : "bg-transparent text-gray-400 hover:text-white"
           }
         `}
       >
@@ -235,13 +235,13 @@ const competitions: {
 {/* ================= GENDER TOGGLE ================= */}
 
 <div className="flex justify-center mb-6">
-  <div className="flex p-[3px] rounded-[14px] bg-transparent border border-white/10 gap-[2px]">
+  <div className="flex p-[3px] rounded-[16px] bg-transparent border border-white/10 gap-[2px]">
     <button
       onClick={() => setGender("men")}
       className={`
         px-5 py-2
         min-h-[46px]
-        rounded-[11px]
+        rounded-[16px]
         text-[12px] font-bold
         transition-all duration-300
         ${
@@ -259,7 +259,7 @@ const competitions: {
       className={`
         px-5 py-2
         min-h-[46px]
-        rounded-[11px]
+        rounded-[16px]
         text-[12px] font-bold
         transition-all duration-300
         ${
