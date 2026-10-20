@@ -52,6 +52,7 @@ export default function StandingsPage() {
   const [selectedLeagueId, setSelectedLeagueId] = useState("");
 
   const [internationalOpen, setInternationalOpen] = useState(false);
+  const [domesticOpen, setDomesticOpen] = useState(false);
 
   const [tab, setTab] = useState<Gender>("men");
 
@@ -108,10 +109,10 @@ export default function StandingsPage() {
     load();
   }, []);
 
-  const domesticLeague = useMemo(
-    () => leagues.find((league) => league.type === "domestic"),
-    [leagues],
-  );
+const domesticLeagues = useMemo(
+  () => leagues.filter((league) => league.type === "domestic"),
+  [leagues],
+);
 
   const internationalLeagues = useMemo(
     () => leagues.filter((league) => league.type === "international"),
@@ -124,6 +125,7 @@ export default function StandingsPage() {
   );
 
   const internationalSelected = selectedLeague?.type === "international";
+  const domesticSelected = selectedLeague?.type === "domestic";
 
   const parseSet = (setText?: string) => {
     if (!setText) return { won: 0, lost: 0, diff: 0 };
@@ -237,301 +239,331 @@ export default function StandingsPage() {
       <div className="px-4 pb-16 pt-4">
         <div className="max-w-md lg:max-w-6xl mx-auto">
           {/* LEAGUE SELECTOR */}
-          <div className="relative grid grid-cols-2 gap-3 mb-4">
-            {/* ҮНДЭСНИЙ ДЭЭД ЛИГ */}
+
+{/* LEAGUE SELECTOR */}
+<div className="relative grid grid-cols-2 gap-3 mb-4">
+
+  {/* ҮНДЭСНИЙ ЛИГ */}
+  <div className="relative">
+    <button
+      type="button"
+      onClick={() => {
+        setDomesticOpen((prev) => !prev);
+        setInternationalOpen(false);
+      }}
+      className={`
+        w-full h-12 px-3 rounded-xl
+        border flex items-center justify-center gap-2
+        text-xs font-extrabold transition-all
+        ${
+          domesticSelected
+            ? "bg-white text-black border-white"
+            : "bg-black text-gray-300 border-white/10"
+        }
+      `}
+    >
+      <span>🇲🇳</span>
+
+      <span className="truncate">
+        {domesticSelected
+          ? selectedLeague?.name
+          : "Үндэсний"}
+      </span>
+
+      <span className="ml-auto">
+        {domesticOpen ? "⌃" : "⌄"}
+      </span>
+    </button>
+
+    {domesticOpen && (
+      <div
+        className="
+          absolute top-[56px] left-0 z-50
+          w-[300px] max-w-[calc(100vw-32px)]
+          overflow-hidden rounded-xl
+          border border-purple-500/50
+          bg-[#08090d]
+          shadow-[0_20px_60px_rgba(0,0,0,0.7)]
+        "
+      >
+        {domesticLeagues.length === 0 ? (
+          <div className="px-4 py-4 text-sm text-gray-400">
+            Үндэсний лиг алга
+          </div>
+        ) : (
+          domesticLeagues.map((league) => (
             <button
+              key={league._id}
               type="button"
-              disabled={!domesticLeague}
               onClick={() => {
-                if (!domesticLeague) return;
-
-                setSelectedLeagueId(domesticLeague._id);
-
-                setInternationalOpen(false);
+                setSelectedLeagueId(league._id);
+                setDomesticOpen(false);
               }}
-              className={`
-      h-12 px-3 rounded-xl
-      border
-      flex items-center justify-center gap-2
-      text-xs font-extrabold
-      transition-all
-
-      ${
-        selectedLeagueId === domesticLeague?._id
-          ? "bg-white text-black border-white"
-          : "bg-black text-gray-300 border-white/10"
-      }
-    `}
+              className="
+                w-full flex items-center gap-3
+                px-4 py-3 text-left text-sm
+                border-b border-white/10
+                last:border-b-0
+                hover:bg-white/10 transition
+              "
             >
-              {domesticLeague?.logo ? (
+              {league.logo ? (
                 <img
-                  src={domesticLeague.logo}
-                  alt={domesticLeague.name}
+                  src={league.logo}
+                  alt={league.name}
                   className="w-6 h-6 object-contain shrink-0"
                 />
               ) : (
-                <span className="w-6 h-6 flex items-center justify-center">
-                  🏆
-                </span>
+                <span className="w-6 text-center">🏆</span>
               )}
 
-              <span className="truncate">
-                {domesticLeague?.name || "Үндэсний дээд лиг"}
+              <span className="flex-1 truncate font-semibold text-white">
+                {league.name}
               </span>
+
+              <span className="text-gray-500">›</span>
             </button>
+          ))
+        )}
+      </div>
+    )}
+  </div>
 
-            {/* ОЛОН УЛС */}
-            <div className="relative">
-              <button
-                type="button"
-                onClick={() => setInternationalOpen((prev) => !prev)}
-                className={`
+  {/* ОЛОН УЛС */}
+  <div className="relative">
+    <button
+      type="button"
+      onClick={() => {
+        setInternationalOpen((prev) => !prev);
+        setDomesticOpen(false);
+      }}
+      className={`
         w-full h-12 px-3 rounded-xl
-        border
-        flex items-center justify-center gap-2
-        text-xs font-extrabold
-        transition-all
-
+        border flex items-center justify-center gap-2
+        text-xs font-extrabold transition-all
         ${
           internationalSelected
             ? "border-purple-500 text-purple-300 bg-purple-500/10"
             : "border-white/10 text-gray-300 bg-black"
         }
       `}
-              >
-                <span>🌐</span>
+    >
+      <span>🌐</span>
 
-                <span className="truncate">
-                  {internationalSelected ? selectedLeague?.name : "Олон улс"}
-                </span>
+      <span className="truncate">
+        {internationalSelected
+          ? selectedLeague?.name
+          : "Олон улс"}
+      </span>
 
-                <span className="ml-auto">{internationalOpen ? "⌃" : "⌄"}</span>
-              </button>
+      <span className="ml-auto">
+        {internationalOpen ? "⌃" : "⌄"}
+      </span>
+    </button>
 
-              {/* DROPDOWN */}
-              {internationalOpen && (
-                <div
-                  className="
-          absolute
-          top-[56px]
-          right-0
-          z-50
-          w-[300px]
-          max-w-[calc(100vw-32px)]
-          overflow-hidden
-          rounded-xl
+    {internationalOpen && (
+      <div
+        className="
+          absolute top-[56px] right-0 z-50
+          w-[300px] max-w-[calc(100vw-32px)]
+          overflow-hidden rounded-xl
           border border-purple-500/50
           bg-[#08090d]
           shadow-[0_20px_60px_rgba(0,0,0,0.7)]
         "
-                >
-                  {internationalLeagues.length === 0 ? (
-                    <div className="px-4 py-4 text-sm text-gray-400">
-                      Олон улсын лиг алга
-                    </div>
-                  ) : (
-                    internationalLeagues.map((league) => (
-                      <button
-                        key={league._id}
-                        type="button"
-                        onClick={() => {
-                          setSelectedLeagueId(league._id);
-
-                          setInternationalOpen(false);
-                        }}
-                        className="
-                  w-full
-                  flex items-center gap-3
-                  px-4 py-3
-                  text-left text-sm
-                  border-b border-white/10
-                  last:border-b-0
-                  hover:bg-white/10
-                  transition
-                "
-                      >
-                        {league.logo ? (
-                          <img
-                            src={league.logo}
-                            alt={league.name}
-                            className="w-6 h-6 object-contain shrink-0"
-                          />
-                        ) : (
-                          <span className="w-6 text-center">🌐</span>
-                        )}
-
-                        <span className="flex-1 truncate font-semibold">
-                          {league.name}
-                        </span>
-
-                        <span className="text-gray-500">›</span>
-                      </button>
-                    ))
-                  )}
-                </div>
-              )}
-            </div>
+      >
+        {internationalLeagues.length === 0 ? (
+          <div className="px-4 py-4 text-sm text-gray-400">
+            Олон улсын лиг алга
           </div>
+        ) : (
+          internationalLeagues.map((league) => (
+            <button
+              key={league._id}
+              type="button"
+              onClick={() => {
+                setSelectedLeagueId(league._id);
+                setInternationalOpen(false);
+              }}
+              className="
+                w-full flex items-center gap-3
+                px-4 py-3 text-left text-sm
+                border-b border-white/10
+                last:border-b-0
+                hover:bg-white/10 transition
+              "
+            >
+              {league.logo ? (
+                <img
+                  src={league.logo}
+                  alt={league.name}
+                  className="w-6 h-6 object-contain shrink-0"
+                />
+              ) : (
+                <span className="w-6 text-center">🌐</span>
+              )}
+
+              <span className="flex-1 truncate font-semibold text-white">
+                {league.name}
+              </span>
+
+              <span className="text-gray-500">›</span>
+            </button>
+          ))
+        )}
+      </div>
+    )}
+  </div>
+</div>
+
           {/* Desktop layout: 2 columns */}
           <div className="grid lg:grid-cols-[1.6fr_1fr] gap-6">
             {/* LEFT: TABLE */}
-            <div className="bg-[#020617] overflow-hidden lg:rounded-2xl lg:border lg:border-white/10 lg:shadow-[0_0_40px_rgba(0,0,0,0.45)]">
-              {/* Desktop header bar */}
-              {/* HEADER ROW */}
-              <div
-                className={`
-                  grid ${COLS_MOBILE} lg:${COLS_DESKTOP}
-                  px-3 lg:px-5 py-2 text-[11px] font-extrabold text-gray-400
-                  border-b border-white/10 bg-[#030817]
-                `}
-              >
-                <span>#</span>
-                <span>Улс</span>
-                <span className="text-center">P</span>
-                <span className="text-center">W</span>
-                <span className="text-center">L</span>
-                <span className="text-center">SET</span>
-                <span className="text-center">PTS</span>
+
+{/* LEFT: TABLE */}
+<div className="overflow-hidden bg-[#17181e] lg:rounded-xl">
+  {/* HEADER ROW */}
+  <div
+    className={`
+      grid ${COLS_MOBILE} lg:${COLS_DESKTOP}
+      items-center
+      bg-[#17181e]
+      px-3 lg:px-5 py-3
+      text-[11px] font-semibold text-[#858692]
+    `}
+  >
+    <span className="text-center">#</span>
+    <span>Улс</span>
+    <span className="text-center">P</span>
+    <span className="text-center">W</span>
+    <span className="text-center">L</span>
+    <span className="text-center">SET</span>
+    <span className="text-center">PTS</span>
+  </div>
+
+  {loading ? (
+    <div className="py-20">
+      <VolleyballLoader />
+    </div>
+  ) : filtered.length === 0 ? (
+    <div className="p-6 text-center text-gray-400">
+      Мэдээлэл алга
+    </div>
+  ) : (
+    <div>
+      {filtered.map((t, i) => {
+        const isTop = i < 3;
+
+        return (
+          <div
+            key={t._id}
+            className="
+              bg-[#17181e]
+              transition-colors duration-200
+              hover:bg-[#202128]
+            "
+          >
+            <div
+              className={`
+                grid ${COLS_MOBILE} lg:${COLS_DESKTOP}
+                items-center
+                px-3 lg:px-5
+                py-3.5
+                min-h-[54px]
+                text-[12px] sm:text-sm
+              `}
+            >
+              {/* RANK */}
+              <div className="flex justify-center">
+                <span
+                  className={`
+                    flex h-7 w-7
+                    items-center justify-center
+                    rounded-full
+                    text-[12px] font-bold
+                    ${
+                      i === 0
+                        ? "bg-[#3a3020] text-[#d4b06c]"
+                        : i === 1
+                          ? "bg-[#303139] text-[#a6a8b4]"
+                          : i === 2
+                            ? "bg-[#392b24] text-[#cb9569]"
+                            : "bg-transparent text-[#9697a5]"
+                    }
+                  `}
+                >
+                  {i + 1}
+                </span>
               </div>
 
-              {loading ? (
-                <div className="py-20">
-                  <VolleyballLoader />
+              {/* TEAM */}
+              <div className="flex min-w-0 items-center gap-2.5">
+                {t.logo && (
+                  <div
+                    className="
+                      flex h-8 w-8
+                      shrink-0 items-center justify-center
+                      overflow-hidden rounded-full
+                      bg-[#252630]
+                    "
+                  >
+                    <img
+                      src={t.logo}
+                      alt={t.teamName}
+                      className="h-7 w-7 object-contain"
+                    />
+                  </div>
+                )}
+
+                <div className="min-w-0">
+                  <div
+                    className="
+                      line-clamp-2
+                      font-medium leading-tight
+                      text-[#e4e4ea]
+                    "
+                  >
+                    {t.teamName}
+                  </div>
+
+                  <div className="hidden lg:block truncate text-xs text-[#858692]">
+                    {t.teamCode ? t.teamCode : " "}
+                  </div>
                 </div>
-              ) : filtered.length === 0 ? (
-                <div className="p-6 text-center text-gray-400">
-                  Мэдээлэл алга
-                </div>
-              ) : (
-                <div className="lg:divide-y lg:divide-white/10">
-                  {filtered.map((t, i) => {
-                    const isLast = i === filtered.length - 1;
-                    const isTop = i === 0;
+              </div>
 
-                    const isTop7 = i < 7;
+              {/* PLAYED */}
+              <span className="text-center font-medium tabular-nums text-[#a0a1ad]">
+                {t.played}
+              </span>
 
-                    const isChina =
-                      t.teamName === "Хятад" || t.teamCode === "ХЯТАД";
+              {/* WON */}
+              <span className="text-center font-bold tabular-nums text-[#32d583]">
+                {t.won}
+              </span>
 
-                    const isHighlighted = isTop7 || isChina;
+              {/* LOST */}
+              <span className="text-center font-bold tabular-nums text-[#ff5266]">
+                {t.lost}
+              </span>
 
-                    return (
-                      <div
-                        key={t._id}
-                        className={`
-                          my-1 lg:my-0 rounded-xl lg:rounded-none
-                          border lg:border-0
-                     ${
-                       isLast
-                         ? "border-red-500/50"
-                         : isHighlighted
-                           ? "border-emerald-500/50"
-                           : "border-[#0f2747]"
-                     }
-                         ${
-                           isLast
-                             ? "bg-gradient-to-r from-red-950/40 to-[#051a3a]"
-                             : isHighlighted
-                               ? "bg-gradient-to-r from-emerald-950/40 to-[#051a3a]"
-                               : "bg-gradient-to-r from-[#020617] to-[#051a3a]"
-                         }
-                  ${
-                    isLast
-                      ? "hover:from-red-900/40 hover:to-[#07224d]"
-                      : isHighlighted
-                        ? "hover:from-emerald-900/40 hover:to-[#07224d]"
-                        : "hover:from-[#04122b] hover:to-[#07224d]"
-                  }
-                          transition
-                          lg:hover:bg-white/[0.03]
-                        `}
-                      >
-                        <div
-                          className={`
-                            grid ${COLS_MOBILE} lg:${COLS_DESKTOP}
-                            px-3 lg:px-5 py-3 items-center text-sm
-                          `}
-                        >
-                          {/* RANK */}
-                          <span
-                            className={`
-                              font-extrabold
-                            ${
-                              isLast
-                                ? "text-red-400"
-                                : isHighlighted
-                                  ? "text-emerald-400"
-                                  : "text-red-500"
-                            }
-                              ${isTop ? "lg:text-emerald-300" : ""}
-                            `}
-                          >
-                            {i + 1}
-                          </span>
+              {/* SET */}
+              <span className="text-center font-medium tabular-nums text-[#c9c9d2]">
+                {t.setText || "-"}
+              </span>
 
-                          {/* TEAM */}
-                          <div className="flex items-center gap-2 min-w-0">
-                            {t.logo && (
-                              <img
-                                src={t.logo}
-                                alt={t.teamName}
-                                className={`
-                                  w-7 h-7 lg:w-8 lg:h-8 object-contain shrink-0
-                                  rounded-md bg-black/30 
-                                `}
-                              />
-                            )}
-
-                            <div className="min-w-0">
-                              <div
-                                className={`
-                                  font-extrabold leading-tight line-clamp-2
-                                 ${
-                                   isLast
-                                     ? "text-red-100"
-                                     : isHighlighted
-                                       ? "text-emerald-100"
-                                       : "text-white"
-                                 }
-                                `}
-                              >
-                                {t.teamName}
-                              </div>
-                              {/* desktop subline */}
-                              <div className="hidden lg:block text-xs text-gray-400 truncate">
-                                {t.teamCode ? t.teamCode : " "}
-                              </div>
-                            </div>
-
-                            {/* desktop badge */}
-                          </div>
-
-                          <span className="text-center tabular-nums">
-                            {t.played}
-                          </span>
-                          <span className="text-center tabular-nums">
-                            {t.won}
-                          </span>
-                          <span className="text-center tabular-nums">
-                            {t.lost}
-                          </span>
-
-                          {/* SET */}
-                          <span className="text-center font-bold text-white tabular-nums">
-                            {t.setText || "-"}
-                          </span>
-
-                          {/* PTS */}
-                          <span className="text-center font-extrabold text-cyan-400 tabular-nums">
-                            {t.points}
-                          </span>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
+              {/* POINTS */}
+              <span className="text-center font-bold tabular-nums text-[#e4e4ea]">
+                {t.points}
+              </span>
             </div>
+          </div>
+        );
+      })}
+    </div>
+  )}
+</div>
+
 
             {/* RIGHT: DESKTOP SIDE PANEL */}
             <aside className="hidden lg:block">

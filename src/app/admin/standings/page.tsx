@@ -467,7 +467,7 @@ const addLeague = async () => {
   </label>
 </div>
             <div>
-              <label className={label}>Төрөл</label>Z
+              <label className={label}>Төрөл</label>
 
               <select
                 className={input}
