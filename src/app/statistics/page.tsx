@@ -155,10 +155,9 @@ export default function StatisticsPage() {
     return mapped;
   }, [players, teams, gender, competition, cat]);
 
-const categoryRefs = useRef<
-  Partial<Record<CategoryKey, HTMLButtonElement | null>>
->({});
-
+  const categoryRefs = useRef<
+    Partial<Record<CategoryKey, HTMLButtonElement | null>>
+  >({});
 
   return (
     <div className="min-h-screen bg-black text-white mb-15">
@@ -264,27 +263,26 @@ const categoryRefs = useRef<
 
           {/* Category Tabs */}
 
+          {/* Category Tabs */}
+          <div className="w-full overflow-x-auto overscroll-x-contain border-b border-white/15 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <div className="flex w-max min-w-full items-stretch">
+              {CATEGORIES.map((c) => (
+                <button
+                  key={c.key}
+                  ref={(el) => {
+                    categoryRefs.current[c.key] = el;
+                  }}
+                  type="button"
+                  onClick={() => {
+                    setCat(c.key);
 
-{/* Category Tabs */}
-<div className="w-full overflow-x-auto overscroll-x-contain border-b border-white/15 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-  <div className="flex w-max min-w-full items-stretch">
-    {CATEGORIES.map((c) => (
-      <button
-        key={c.key}
-        ref={(el) => {
-          categoryRefs.current[c.key] = el;
-        }}
-        type="button"
-        onClick={() => {
-          setCat(c.key);
-
-          categoryRefs.current[c.key]?.scrollIntoView({
-            behavior: "smooth",
-            block: "nearest",
-            inline: "center",
-          });
-        }}
-        className={`
+                    categoryRefs.current[c.key]?.scrollIntoView({
+                      behavior: "smooth",
+                      block: "nearest",
+                      inline: "center",
+                    });
+                  }}
+                  className={`
           relative shrink-0
           min-w-[95px] sm:min-w-[115px]
           rounded-none bg-transparent
@@ -299,84 +297,102 @@ const categoryRefs = useRef<
               : "text-white/50 hover:text-white/80"
           }
         `}
-      >
-        {c.label}
+                >
+                  {c.label}
 
-        {cat === c.key && (
-          <span
-            className="
+                  {cat === c.key && (
+                    <span
+                      className="
               absolute bottom-0 left-0
               h-[3px] w-full
               bg-[#ff3b85]
             "
-          />
-        )}
-      </button>
-    ))}
-  </div>
-</div>
-
-
+                    />
+                  )}
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
       </div>
 
       {/* TABLE */}
-      <div className="p-4">
-        {loading ? (
-          <div className="max-w-md mx-auto lg:max-w-5xl">
-            <VolleyballLoader />
-          </div>
-        ) : (
-          <div className="max-w-md mx-auto bg-[#020617] rounded-2xl overflow-hidden border border-white/10 lg:max-w-5xl">
-            <div
-              className={`${cols} px-3 py-2 text-[11px] font-bold text-gray-400 border-b border-white/10 lg:px-6 lg:py-3 lg:text-sm`}
-            >
-              <span>#</span>
-              <span>Тоглогч</span>
-              <span>Баг</span>
-              <span>Оноо</span>
+
+<div className="p-4">
+  {loading ? (
+    <div className="max-w-md mx-auto lg:max-w-5xl">
+      <VolleyballLoader />
+    </div>
+  ) : (
+    <div className="max-w-md mx-auto overflow-hidden rounded-2xl border border-white/10 bg-[#0b0b12] lg:max-w-5xl">
+      {/* HEADER */}
+      <div
+        className={`${cols} items-center border-b border-[#ff3b85]/25 bg-[#17111f] px-3 py-3 text-[11px] font-extrabold tracking-wide text-white/50 lg:px-6 lg:py-4 lg:text-sm`}
+      >
+        <span>#</span>
+        <span>Тоглогч</span>
+        <span>Баг</span>
+        <span>Оноо</span>
+      </div>
+
+      {genericFiltered.length === 0 ? (
+        <div className="p-6 text-center text-gray-400">
+          Мэдээлэл алга
+        </div>
+      ) : (
+        genericFiltered.map((p, i) => (
+          <div
+            key={p._id}
+            onClick={() => router.push(`/players/${p._id}`)}
+            className={`
+              ${cols}
+              group relative cursor-pointer items-center
+              border-b border-white/[0.06]
+              bg-[#111018]
+              px-3 py-3 text-sm
+              transition-all duration-200
+              hover:bg-[#211526]
+              lg:px-6 lg:py-4 lg:text-base
+            `}
+          >
+            {/* RANK */}
+            <span className="font-extrabold text-[#ff3b85] tabular-nums">
+              {i + 1}
+            </span>
+
+            {/* PLAYER */}
+            <div className="flex min-w-0 items-center gap-3">
+              <div className="h-10 w-10 shrink-0 overflow-hidden rounded-full border border-[#ff3b85]/25 bg-[#211827] lg:h-12 lg:w-12">
+                <Image
+                  src={p.avatar || "/user.png"}
+                  alt={p.playerName}
+                  width={48}
+                  height={48}
+                  className="h-full w-full object-cover"
+                />
+              </div>
+
+              <div className="min-w-0 truncate font-bold text-white transition-colors group-hover:text-[#ff6aa5]">
+                {p.playerName}
+              </div>
             </div>
 
-            {genericFiltered.length === 0 ? (
-              <div className="p-6 text-center text-gray-400">Мэдээлэл алга</div>
-            ) : (
-              genericFiltered.map((p, i) => (
-                <div
-                  key={p._id}
-                  onClick={() => router.push(`/players/${p._id}`)}
-                  className={`${cols} cursor-pointer px-3 py-2 text-sm border-b border-white/5 hover:bg-white/10 transition items-center bg-gradient-to-r from-[#020617] to-[#051a3a] lg:px-6 lg:py-4 lg:text-base`}
-                >
-                  <span className="font-extrabold text-yellow-400 tabular-nums">
-                    {i + 1}
-                  </span>
+            {/* TEAM */}
+            <span className="font-bold text-white/60 tabular-nums">
+              {p.teamCode}
+            </span>
 
-                  <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-9 h-9 rounded-full overflow-hidden bg-white/5 border border-white/10 shrink-0 lg:w-12 lg:h-12">
-                      <Image
-                        src={p.avatar || "/user.png"}
-                        alt={p.playerName}
-                        width={48}
-                        height={48}
-                        className="object-cover"
-                      />
-                    </div>
-
-                    <div className="truncate font-semibold">{p.playerName}</div>
-                  </div>
-
-                  <span className="font-bold text-cyan-400 tabular-nums">
-                    {p.teamCode}
-                  </span>
-
-                  <span className="font-extrabold tabular-nums flex justify-end">
-                    {p.score}
-                  </span>
-                </div>
-              ))
-            )}
+            {/* SCORE */}
+            <span className="flex justify-end font-extrabold text-[#ff3b85] tabular-nums">
+              {p.score}
+            </span>
           </div>
-        )}
-      </div>
+        ))
+      )}
+    </div>
+  )}
+</div>
+
     </div>
   );
 }
