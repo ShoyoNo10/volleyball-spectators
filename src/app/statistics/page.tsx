@@ -318,33 +318,31 @@ export default function StatisticsPage() {
 
       {/* TABLE */}
 
-<div className="p-4">
-  {loading ? (
-    <div className="max-w-md mx-auto lg:max-w-5xl">
-      <VolleyballLoader />
-    </div>
-  ) : (
-    <div className="max-w-md mx-auto overflow-hidden rounded-2xl border border-white/10 bg-[#0b0b12] lg:max-w-5xl">
-      {/* HEADER */}
-      <div
-        className={`${cols} items-center border-b border-[#ff3b85]/25 bg-[#17111f] px-3 py-3 text-[11px] font-extrabold tracking-wide text-white/50 lg:px-6 lg:py-4 lg:text-sm`}
-      >
-        <span>#</span>
-        <span>Тоглогч</span>
-        <span>Баг</span>
-        <span>Оноо</span>
-      </div>
+      <div className="p-4">
+        {loading ? (
+          <div className="max-w-md mx-auto lg:max-w-5xl">
+            <VolleyballLoader />
+          </div>
+        ) : (
+          <div className="max-w-md mx-auto overflow-hidden rounded-2xl border border-white/10 bg-[#0b0b12] lg:max-w-5xl">
+            {/* HEADER */}
+            <div
+              className={`${cols} items-center border-b border-[#ff3b85]/25 bg-[#17111f] px-3 py-3 text-[11px] font-extrabold tracking-wide text-white/50 lg:px-6 lg:py-4 lg:text-sm`}
+            >
+              <span>#</span>
+              <span>Тоглогч</span>
+              <span>Баг</span>
+              <span>Оноо</span>
+            </div>
 
-      {genericFiltered.length === 0 ? (
-        <div className="p-6 text-center text-gray-400">
-          Мэдээлэл алга
-        </div>
-      ) : (
-        genericFiltered.map((p, i) => (
-          <div
-            key={p._id}
-            onClick={() => router.push(`/players/${p._id}`)}
-            className={`
+            {genericFiltered.length === 0 ? (
+              <div className="p-6 text-center text-gray-400">Мэдээлэл алга</div>
+            ) : (
+              genericFiltered.map((p, i) => (
+                <div
+                  key={p._id}
+                  onClick={() => router.push(`/players/${p._id}`)}
+                  className={`
               ${cols}
               group relative cursor-pointer items-center
               border-b border-white/[0.06]
@@ -354,45 +352,44 @@ export default function StatisticsPage() {
               hover:bg-[#211526]
               lg:px-6 lg:py-4 lg:text-base
             `}
-          >
-            {/* RANK */}
-            <span className="font-extrabold text-[#ff3b85] tabular-nums">
-              {i + 1}
-            </span>
+                >
+                  {/* RANK */}
+                  <span className="font-extrabold text-[#ff3b85] tabular-nums">
+                    {i + 1}
+                  </span>
 
-            {/* PLAYER */}
-            <div className="flex min-w-0 items-center gap-3">
-              <div className="h-10 w-10 shrink-0 overflow-hidden rounded-full border border-[#ff3b85]/25 bg-[#211827] lg:h-12 lg:w-12">
-                <Image
-                  src={p.avatar || "/user.png"}
-                  alt={p.playerName}
-                  width={48}
-                  height={48}
-                  className="h-full w-full object-cover"
-                />
-              </div>
+                  {/* PLAYER */}
+                  <div className="flex min-w-0 items-center gap-3">
+                    <div className="h-10 w-10 shrink-0 overflow-hidden rounded-full border border-[#ff3b85]/25 bg-[#211827] lg:h-12 lg:w-12">
+                      <Image
+                        src={p.avatar || "/user.png"}
+                        alt={p.playerName}
+                        width={48}
+                        height={48}
+                        className="h-full w-full object-cover"
+                      />
+                    </div>
 
-              <div className="min-w-0 truncate font-bold text-white transition-colors group-hover:text-[#ff6aa5]">
-                {p.playerName}
-              </div>
-            </div>
+                    <div className="min-w-0 truncate font-bold text-white transition-colors group-hover:text-[#ff6aa5]">
+                      {p.playerName}
+                    </div>
+                  </div>
 
-            {/* TEAM */}
-            <span className="font-bold text-white/60 tabular-nums">
-              {p.teamCode}
-            </span>
+                  {/* TEAM */}
+                  <span className="font-bold text-white/60 tabular-nums">
+                    {p.teamCode}
+                  </span>
 
-            {/* SCORE */}
-            <span className="flex justify-end font-extrabold text-[#ff3b85] tabular-nums">
-              {p.score}
-            </span>
+                  {/* SCORE */}
+                  <span className="flex justify-end font-extrabold text-[#ff3b85] tabular-nums">
+                    {p.score}
+                  </span>
+                </div>
+              ))
+            )}
           </div>
-        ))
-      )}
-    </div>
-  )}
-</div>
-
+        )}
+      </div>
     </div>
   );
 }

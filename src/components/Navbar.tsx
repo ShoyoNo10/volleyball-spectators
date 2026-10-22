@@ -246,7 +246,7 @@ drop-shadow(0 0 22px rgba(168,85,247,0.8))
                   <Phone className="w-4 h-4" />
                   Холбогдох
                 </Link>
-                       <Link
+                <Link
                   href="/prediction"
                   className="group flex items-center gap-2 px-3 py-2 rounded-full text-sm font-semibold text-white/90 hover:text-white hover:bg-white/10 transition"
                 >

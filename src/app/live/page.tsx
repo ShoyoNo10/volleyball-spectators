@@ -5,8 +5,10 @@ import { Gem, Play, Clock } from "lucide-react";
 import { getDeviceId } from "@/src/lib/device";
 import HlsPlayer from "@/src/components/video/HlsPlayer";
 
+
 type MatchStatus = "live" | "upcoming" | "finished";
 type StatusFilter = "all" | MatchStatus;
+type MatchCategory = "international" | "leagues";
 
 interface Match {
   _id: string;
@@ -19,6 +21,7 @@ interface Match {
   liveUrl: string;
   competition?: string;
   coverImage?: string;
+  category?: MatchCategory;
   // legacy fields - old data can stay in MongoDB, UI no longer uses them
   logoA?: string;
   logoB?: string;
@@ -91,6 +94,10 @@ export default function LivePage() {
     {},
   );
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
+  const [categoryFilter, setCategoryFilter] =
+  useState<MatchCategory>("international");
+
+const [loadingMatches, setLoadingMatches] = useState(true);
 
   const [isPro, setIsPro] = useState(false);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
@@ -188,6 +195,7 @@ export default function LivePage() {
 
   useEffect(() => {
     const loadPage = async () => {
+      setLoadingMatches(true);
       try {
         const [matchRes, competitionRes, replayRes] = await Promise.all([
           fetch("/api/matches", { cache: "no-store" }),
@@ -231,13 +239,15 @@ export default function LivePage() {
           .slice(0, 10);
 
         setLatestVideos(latest10);
-      } catch (error) {
-        console.error("LIVE PAGE LOAD ERROR:", error);
+ } catch (error) {
+  console.error("LIVE PAGE LOAD ERROR:", error);
 
-        setMatches([]);
-        setCompetitions([]);
-        setLatestVideos([]);
-      }
+  setMatches([]);
+  setCompetitions([]);
+  setLatestVideos([]);
+} finally {
+  setLoadingMatches(false);
+}
     };
 
     loadPage();
@@ -278,26 +288,7 @@ export default function LivePage() {
     check();
   }, []);
 
-  // const sortedMatches = useMemo(() => {
-  //   const order: Record<MatchStatus, number> = {
-  //     live: 0,
-  //     upcoming: 1,
-  //     finished: 2,
-  //   };
 
-  //   const toMin = (t: string) => {
-  //     const [h, m] = (t || "00:00").split(":").map(Number);
-  //     return (h || 0) * 60 + (m || 0);
-  //   };
-
-  //   return [...matches]
-  //     .filter((m) => statusFilter === "all" || m.status === statusFilter)
-  //     .sort((a, b) => {
-  //       const statusDiff = order[a.status] - order[b.status];
-  //       if (statusDiff !== 0) return statusDiff;
-  //       return toMin(a.time) - toMin(b.time);
-  //     });
-  // }, [matches, statusFilter]);
 
 const sortedMatches = useMemo(() => {
   const order: Record<MatchStatus, number> = {
@@ -314,16 +305,25 @@ const sortedMatches = useMemo(() => {
   };
 
   return [...matches]
-    .filter((m) => statusFilter === "all" || m.status === statusFilter)
+    .filter((m) => {
+      const category = m.category || "international";
+
+      const categoryMatch = category === categoryFilter;
+
+      const statusMatch =
+        statusFilter === "all" || m.status === statusFilter;
+
+      return categoryMatch && statusMatch;
+    })
     .sort((a, b) => {
-      // 1. Эхлээд status
       const statusDiff = order[a.status] - order[b.status];
+
       if (statusDiff !== 0) return statusDiff;
 
-      // 2. Дараа нь огноо + цагийг хамтад нь харна
       return getDateTime(a) - getDateTime(b);
     });
-}, [matches, statusFilter]);
+}, [matches, categoryFilter, statusFilter]);
+
 
 
   const pickCompetition = async (competition: Competition) => {
@@ -499,6 +499,55 @@ const sortedMatches = useMemo(() => {
 
         {/* FEATURED / MATCHES */}
         <section>
+          
+{/* INTERNATIONAL / LEAGUES */}
+<div className="mb-5 flex w-full border-b border-white/15">
+  {(
+    [
+      ["international", "ОЛОН УЛС"],
+      ["leagues", "ЛИГҮҮД"],
+    ] as const
+  ).map(([value, label]) => (
+    <button
+      key={value}
+      type="button"
+      onClick={() => {
+        setCategoryFilter(value);
+        setStatusFilter("all");
+        matchScrollRef.current?.scrollTo({
+          left: 0,
+          behavior: "smooth",
+        });
+      }}
+      className={`
+        relative flex-1
+        bg-transparent
+        px-3 py-3.5
+        text-center text-xs font-black
+        sm:text-sm
+        transition-colors duration-200
+        ${
+          categoryFilter === value
+            ? "text-[#ff3b85]"
+            : "text-white/50 hover:text-white/80"
+        }
+      `}
+    >
+      {label}
+
+      {categoryFilter === value && (
+        <span
+          className="
+            absolute bottom-0 left-0
+            h-[3px] w-full
+            bg-[#ff3b85]
+          "
+        />
+      )}
+    </button>
+  ))}
+</div>
+
           <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
             <div>
               <h1 className="text-xl font-black tracking-tight sm:text-2xl">

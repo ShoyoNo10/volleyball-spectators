@@ -67,7 +67,7 @@
 //         ? `
 //       text-white
 //       bg-gradient-to-r from-[#173B7A] via-[#3346A3] to-[#7C3AED]
-      
+
 //       shadow-[0_0_18px_rgba(80,120,255,0.35)]
 //     `
 //         : `
@@ -90,9 +90,6 @@
 //     </div>
 //   );
 // }
-
-
-
 
 "use client";
 
@@ -166,8 +163,7 @@ export default function Navbar2() {
         <div className="grid grid-cols-5 gap-1.5">
           {items.map((item) => {
             const active =
-              pathname === item.href ||
-              pathname.startsWith(`${item.href}/`);
+              pathname === item.href || pathname.startsWith(`${item.href}/`);
 
             const Icon = item.icon;
 
@@ -202,7 +198,7 @@ export default function Navbar2() {
                   ${
                     active
                       ? `
-                        bg-purple-500/10
+                        bg-[#ff3b85]/10
                         border-purple-500/30
                         text-white
 
@@ -238,7 +234,7 @@ export default function Navbar2() {
                     ${
                       active
                         ? `
-                          text-purple-500
+                          text-[#ff3b85]
                           scale-110
                           drop-shadow-[0_0_7px_rgba(239,68,68,0.5)]
                         `
@@ -289,7 +285,7 @@ export default function Navbar2() {
                     h-[2px]
                     rounded-full
 
-                    bg-purple-500
+                    bg-[#ff3b85]
 
                     transition-all
                     duration-300
