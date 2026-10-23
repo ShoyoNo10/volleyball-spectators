@@ -5,7 +5,6 @@ import { Gem, Play, Clock } from "lucide-react";
 import { getDeviceId } from "@/src/lib/device";
 import HlsPlayer from "@/src/components/video/HlsPlayer";
 
-
 type MatchStatus = "live" | "upcoming" | "finished";
 type StatusFilter = "all" | MatchStatus;
 type MatchCategory = "international" | "leagues";
@@ -31,6 +30,7 @@ interface Competition {
   _id: string;
   name: string;
   logo: string;
+  category?: "international" | "leagues";
 }
 
 interface ReplayVideo {
@@ -95,9 +95,9 @@ export default function LivePage() {
   );
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [categoryFilter, setCategoryFilter] =
-  useState<MatchCategory>("international");
+    useState<MatchCategory>("international");
 
-const [loadingMatches, setLoadingMatches] = useState(true);
+  const [loadingMatches, setLoadingMatches] = useState(true);
 
   const [isPro, setIsPro] = useState(false);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
@@ -115,6 +115,18 @@ const [loadingMatches, setLoadingMatches] = useState(true);
   const competitionScrollRef = useRef<HTMLDivElement>(null);
   const matchScrollRef = useRef<HTMLDivElement>(null);
   const latestReplayScrollRef = useRef<HTMLDivElement>(null);
+
+  const [competitionCategory, setCompetitionCategory] = useState<
+    "international" | "leagues"
+  >("international");
+
+  const filteredCompetitions = useMemo(
+    () =>
+      competitions.filter(
+        (c) => (c.category || "international") === competitionCategory,
+      ),
+    [competitions, competitionCategory],
+  );
 
   const scrollRow = (
     ref: React.RefObject<HTMLDivElement | null>,
@@ -239,15 +251,15 @@ const [loadingMatches, setLoadingMatches] = useState(true);
           .slice(0, 10);
 
         setLatestVideos(latest10);
- } catch (error) {
-  console.error("LIVE PAGE LOAD ERROR:", error);
+      } catch (error) {
+        console.error("LIVE PAGE LOAD ERROR:", error);
 
-  setMatches([]);
-  setCompetitions([]);
-  setLatestVideos([]);
-} finally {
-  setLoadingMatches(false);
-}
+        setMatches([]);
+        setCompetitions([]);
+        setLatestVideos([]);
+      } finally {
+        setLoadingMatches(false);
+      }
     };
 
     loadPage();
@@ -288,43 +300,38 @@ const [loadingMatches, setLoadingMatches] = useState(true);
     check();
   }, []);
 
+  const sortedMatches = useMemo(() => {
+    const order: Record<MatchStatus, number> = {
+      live: 0,
+      upcoming: 1,
+      finished: 2,
+    };
 
+    const getDateTime = (match: Match) => {
+      const date = match.date || "1970-01-01";
+      const time = match.time || "00:00";
 
-const sortedMatches = useMemo(() => {
-  const order: Record<MatchStatus, number> = {
-    live: 0,
-    upcoming: 1,
-    finished: 2,
-  };
+      return new Date(`${date}T${time}:00`).getTime();
+    };
 
-  const getDateTime = (match: Match) => {
-    const date = match.date || "1970-01-01";
-    const time = match.time || "00:00";
+    return [...matches]
+      .filter((m) => {
+        const category = m.category || "international";
 
-    return new Date(`${date}T${time}:00`).getTime();
-  };
+        const categoryMatch = category === categoryFilter;
 
-  return [...matches]
-    .filter((m) => {
-      const category = m.category || "international";
+        const statusMatch = statusFilter === "all" || m.status === statusFilter;
 
-      const categoryMatch = category === categoryFilter;
+        return categoryMatch && statusMatch;
+      })
+      .sort((a, b) => {
+        const statusDiff = order[a.status] - order[b.status];
 
-      const statusMatch =
-        statusFilter === "all" || m.status === statusFilter;
+        if (statusDiff !== 0) return statusDiff;
 
-      return categoryMatch && statusMatch;
-    })
-    .sort((a, b) => {
-      const statusDiff = order[a.status] - order[b.status];
-
-      if (statusDiff !== 0) return statusDiff;
-
-      return getDateTime(a) - getDateTime(b);
-    });
-}, [matches, categoryFilter, statusFilter]);
-
-
+        return getDateTime(a) - getDateTime(b);
+      });
+  }, [matches, categoryFilter, statusFilter]);
 
   const pickCompetition = async (competition: Competition) => {
     if (disabledComps[competition._id]) return;
@@ -395,15 +402,44 @@ const sortedMatches = useMemo(() => {
 
         {/* REPLAY COMPETITIONS */}
         <section className="mb-7">
-          <div className="mb-3 flex items-end justify-between gap-3">
-            <div>
-              <h2 className="text-base font-black sm:text-lg">Тэмцээнүүд</h2>
+ 
+<div className="mb-3">
+  <h2 className="text-base font-black sm:text-lg">
+    Тэмцээнүүд
+  </h2>
+  <p className="mt-0.5 text-[11px] text-white/40">
+    Хажуу тийш гүйлгээд тэмцээнээ сонгоно уу
+  </p>
+</div>
 
-              <p className="mt-0.5 text-[11px] text-white/40">
-                Хажуу тийш гүйлгээд тэмцээнээ сонгоно уу
-              </p>
-            </div>
-          </div>
+<div className="mb-4 flex w-full gap-1 rounded-xl border border-white/10 bg-white/[0.03] p-1">
+  {(
+    [
+      ["international", "ОЛОН УЛС"],
+      ["leagues", "ЛИГҮҮД"],
+    ] as const
+  ).map(([value, label]) => (
+    <button
+      key={value}
+      type="button"
+      onClick={() => {
+        setCompetitionCategory(value);
+        competitionScrollRef.current?.scrollTo({
+          left: 0,
+          behavior: "smooth",
+        });
+      }}
+      className={`relative flex-1 rounded-lg px-3 py-2.5 text-[11px] font-black transition-all sm:text-sm ${
+        competitionCategory === value
+          ? "bg-white text-black"
+          : "text-white/45 hover:text-white"
+      }`}
+    >
+      {label}
+    </button>
+  ))}
+</div>
+
 
           <div className="relative">
             {/* LEFT ARROW */}
@@ -499,9 +535,8 @@ const sortedMatches = useMemo(() => {
 
         {/* FEATURED / MATCHES */}
         <section>
-          
-{/* INTERNATIONAL / LEAGUES */}
-<div className="mb-5 flex w-full border-b border-white/15">
+          {/* INTERNATIONAL / LEAGUES */}
+          {/* <div className="mb-5 flex w-full border-b border-white/15">
   {(
     [
       ["international", "ОЛОН УЛС"],
@@ -546,7 +581,7 @@ const sortedMatches = useMemo(() => {
       )}
     </button>
   ))}
-</div>
+</div> */}
 
           <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
             <div>
@@ -659,7 +694,7 @@ const sortedMatches = useMemo(() => {
         </section>
 
         {/* LATEST REPLAY - competition selection no longer replaces this section */}
-        <section className="mt-9">
+        <section className="">
           <div className="mb-3">
             <h2 className="text-lg font-black">Нөхөж үзэх</h2>
             <p className="text-[11px] text-white/40">

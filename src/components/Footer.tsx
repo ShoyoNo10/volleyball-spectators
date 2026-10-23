@@ -63,8 +63,8 @@ import { House, Play, Gem, ShoppingCart  } from "lucide-react";
 const items = [
   { href: "/news", label: "Нүүр", Icon: House },
   { href: "/live", label: "Шууд үзэх", Icon: Play },
+  { href: "/shop", label: "Дэлгүүр", Icon: ShoppingCart },
   { href: "/packages", label: "Pro эрх", Icon: Gem },
-   { href: "/shop", label: "Дэлгүүр", Icon: ShoppingCart },
 ];
 
 export default function Footer() {
