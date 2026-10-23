@@ -402,44 +402,40 @@ export default function LivePage() {
 
         {/* REPLAY COMPETITIONS */}
         <section className="mb-7">
- 
-<div className="mb-3">
-  <h2 className="text-base font-black sm:text-lg">
-    Тэмцээнүүд
-  </h2>
-  <p className="mt-0.5 text-[11px] text-white/40">
-    Хажуу тийш гүйлгээд тэмцээнээ сонгоно уу
-  </p>
-</div>
+          <div className="mb-3">
+            <h2 className="text-base font-black sm:text-lg">Тэмцээнүүд</h2>
+            <p className="mt-0.5 text-[11px] text-white/40">
+              Хажуу тийш гүйлгээд тэмцээнээ сонгоно уу
+            </p>
+          </div>
 
-<div className="mb-4 flex w-full gap-1 rounded-xl border border-white/10 bg-white/[0.03] p-1">
-  {(
-    [
-      ["international", "ОЛОН УЛС"],
-      ["leagues", "ЛИГҮҮД"],
-    ] as const
-  ).map(([value, label]) => (
-    <button
-      key={value}
-      type="button"
-      onClick={() => {
-        setCompetitionCategory(value);
-        competitionScrollRef.current?.scrollTo({
-          left: 0,
-          behavior: "smooth",
-        });
-      }}
-      className={`relative flex-1 rounded-lg px-3 py-2.5 text-[11px] font-black transition-all sm:text-sm ${
-        competitionCategory === value
-          ? "bg-white text-black"
-          : "text-white/45 hover:text-white"
-      }`}
-    >
-      {label}
-    </button>
-  ))}
-</div>
-
+          <div className="mb-4 flex w-full gap-1 rounded-xl border border-white/10 bg-white/[0.03] p-1">
+            {(
+              [
+                ["international", "ОЛОН УЛС"],
+                ["leagues", "ЛИГҮҮД"],
+              ] as const
+            ).map(([value, label]) => (
+              <button
+                key={value}
+                type="button"
+                onClick={() => {
+                  setCompetitionCategory(value);
+                  competitionScrollRef.current?.scrollTo({
+                    left: 0,
+                    behavior: "smooth",
+                  });
+                }}
+                className={`relative flex-1 rounded-lg px-3 py-2.5 text-[11px] font-black transition-all sm:text-sm ${
+                  competitionCategory === value
+                    ? "bg-white text-black"
+                    : "text-white/45 hover:text-white"
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
 
           <div className="relative">
             {/* LEFT ARROW */}
@@ -496,7 +492,7 @@ export default function LivePage() {
       [&::-webkit-scrollbar]:hidden
     "
             >
-              {competitions.map((c) => {
+             {filteredCompetitions.map((c) => {
                 const disabled = disabledComps[c._id];
                 const selected = selectedCompetition === c._id;
 
