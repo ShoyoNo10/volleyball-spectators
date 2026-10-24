@@ -166,45 +166,45 @@ export default function StatisticsPage() {
         <div className="max-w-md mx-auto px-4 pt-4 pb-3 space-y-4 lg:max-w-5xl">
           {/* Competition Toggle */}
           <div className="flex w-full bg-black border border-white/10 rounded-full p-1">
-            <button
-              type="button"
-              onClick={() => setCompetition("vnl")}
-              className={`flex-1 py-2.5 rounded-full text-xs font-bold transition-all duration-300 ${
-                competition === "vnl"
-                  ? `
-          text-black
-          bg-white
-          shadow-[0_0_18px_rgba(80,120,255,0.35)]
-        `
-                  : `
-          text-gray-400
-          hover:text-white
-          hover:bg-white/5
-        `
-              }`}
-            >
-              Дэлхийн Волейбол
-            </button>
+<button
+  type="button"
+  onClick={() => setCompetition("vnl")}
+  className={`flex-1 min-w-0 px-2 py-2 rounded-full text-[10px] font-semibold whitespace-nowrap transition-all duration-300 ${
+    competition === "vnl"
+      ? `
+        text-black
+        bg-white
+        shadow-[0_0_18px_rgba(80,120,255,0.35)]
+      `
+      : `
+        text-gray-400
+        hover:text-white
+        hover:bg-white/5
+      `
+  }`}
+>
+  Дэлхийн Волейбол
+</button>
 
-            <button
-              type="button"
-              onClick={() => setCompetition("top_league")}
-              className={`flex-1 py-2.5 rounded-full text-xs font-bold transition-all duration-300 ${
-                competition === "top_league"
-                  ? `
-          text-black
-          bg-white
-          shadow-[0_0_18px_rgba(80,120,255,0.35)]
-        `
-                  : `
-          text-gray-400
-          hover:text-white
-          hover:bg-white/5
-        `
-              }`}
-            >
-              ҮНДЭСНИЙ ДЭЭД ЛИГ
-            </button>
+<button
+  type="button"
+  onClick={() => setCompetition("top_league")}
+  className={`flex-1 min-w-0 px-2 py-2 rounded-full text-[10px] font-semibold whitespace-nowrap transition-all duration-300 ${
+    competition === "top_league"
+      ? `
+        text-black
+        bg-white
+        shadow-[0_0_18px_rgba(80,120,255,0.35)]
+      `
+      : `
+        text-gray-400
+        hover:text-white
+        hover:bg-white/5
+      `
+  }`}
+>
+  Үндэсний дээд лиг
+</button>
           </div>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">

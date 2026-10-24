@@ -25,38 +25,36 @@ type MeResponse = {
 };
 
 export default function Navbar() {
+  const [open, setOpen] = useState(false);
+  const [menuVisible, setMenuVisible] = useState(false);
+  const [menuAnimated, setMenuAnimated] = useState(false);
 
-const [open, setOpen] = useState(false);
-const [menuVisible, setMenuVisible] = useState(false);
-const [menuAnimated, setMenuAnimated] = useState(false);
+  useEffect(() => {
+    if (open) {
+      setMenuVisible(true);
 
-useEffect(() => {
-  if (open) {
-    setMenuVisible(true);
+      let frame2 = 0;
 
-    let frame2 = 0;
-
-    const frame1 = requestAnimationFrame(() => {
-      frame2 = requestAnimationFrame(() => {
-        setMenuAnimated(true);
+      const frame1 = requestAnimationFrame(() => {
+        frame2 = requestAnimationFrame(() => {
+          setMenuAnimated(true);
+        });
       });
-    });
 
-    return () => {
-      cancelAnimationFrame(frame1);
-      cancelAnimationFrame(frame2);
-    };
-  }
+      return () => {
+        cancelAnimationFrame(frame1);
+        cancelAnimationFrame(frame2);
+      };
+    }
 
-  setMenuAnimated(false);
+    setMenuAnimated(false);
 
-  const timer = setTimeout(() => {
-    setMenuVisible(false);
-  }, 350);
+    const timer = setTimeout(() => {
+      setMenuVisible(false);
+    }, 350);
 
-  return () => clearTimeout(timer);
-}, [open]);
-
+    return () => clearTimeout(timer);
+  }, [open]);
 
   const [showProfile, setShowProfile] = useState(false);
 
@@ -318,21 +316,21 @@ drop-shadow(0 0 22px rgba(168,85,247,0.8))
         </div>
 
         {/* MOBILE */}
-    
-{/* MOBILE — BOTTOM SHEET */}
-{menuVisible && (
-  <div className="fixed inset-0 z-[150] md:hidden">
-    {/* BACKDROP */}
-<div
-  className={`absolute inset-0 bg-black/70 backdrop-blur-[5px] transition-opacity duration-300 ease-out ${
-   menuAnimated ? "opacity-100" : "opacity-0"
-  }`}
-  onClick={() => setOpen(false)}
-/>
 
-    {/* SHEET */}
-   <div
-  className={`
+        {/* MOBILE — BOTTOM SHEET */}
+        {menuVisible && (
+          <div className="fixed inset-0 z-[150] md:hidden">
+            {/* BACKDROP */}
+            <div
+              className={`absolute inset-0 bg-black/70 backdrop-blur-[5px] transition-opacity duration-300 ease-out ${
+                menuAnimated ? "opacity-100" : "opacity-0"
+              }`}
+              onClick={() => setOpen(false)}
+            />
+
+            {/* SHEET */}
+            <div
+              className={`
     absolute bottom-0 left-0 right-0
     overflow-hidden
     rounded-t-[28px]
@@ -347,146 +345,125 @@ drop-shadow(0 0 22px rgba(168,85,247,0.8))
 
 duration-[350ms]
 ease-[cubic-bezier(0.22,1,0.36,1)]
-${
-  menuAnimated
-    ? "translate-y-0"
-    : "translate-y-full"
-}
+${menuAnimated ? "translate-y-0" : "translate-y-full"}
 
   `}
->
-
-      {/* DRAG HANDLE */}
-      <div className="mx-auto mb-4 h-[4px] w-10 rounded-full bg-white/20" />
-
-      {/* HEADER */}
-      <div className="mb-4 flex items-center justify-between">
-        <div>
-          <p className="mb-1 text-[9px] font-black uppercase tracking-[2px] text-[#ff3b85]">
-            VOLLEYLIVE
-          </p>
-          <h2 className="text-[17px] font-black">
-            Бусад хэсгүүд
-          </h2>
-        </div>
-
-        <button
-          type="button"
-          onClick={() => setOpen(false)}
-          className="flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/5 text-white/70 transition hover:bg-white/10"
-        >
-          <X size={17} />
-        </button>
-      </div>
-
-      {/* MENU GRID */}
-      <div className="grid grid-cols-2 gap-2.5">
-
-        {me.user && (
-          <button
-            onClick={() => {
-              setOpen(false);
-              setShowProfile(true);
-            }}
-            className="flex items-center gap-2.5 rounded-[15px] border border-white/10 bg-white/[0.035] p-2.5 text-left transition active:scale-[0.98]"
-          >
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-purple-500/15 text-purple-300">
-              <User2 size={19} />
-            </span>
-            <span className="text-[11px] font-bold">
-              Бүртгэл
-            </span>
-          </button>
-        )}
-
-        <Link
-          href="/ranking"
-          onClick={() => setOpen(false)}
-          className="flex items-center gap-2.5 rounded-[15px] border border-white/10 bg-white/[0.035] p-2.5 transition active:scale-[0.98]"
-        >
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-500/15 text-blue-400">
-            <Globe size={19} />
-          </span>
-          <span className="text-[11px] font-bold">
-            Дэлхийн чансаа
-          </span>
-        </Link>
-
-        <Link
-          href="/contact"
-          onClick={() => setOpen(false)}
-          className="flex items-center gap-2.5 rounded-[15px] border border-white/10 bg-white/[0.035] p-2.5 transition active:scale-[0.98]"
-        >
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-400">
-            <Phone size={19} />
-          </span>
-          <span className="text-[11px] font-bold">
-            Холбогдох
-          </span>
-        </Link>
-
-        <Link
-          href="/prediction"
-          onClick={() => setOpen(false)}
-          className="flex items-center gap-2.5 rounded-[15px] border border-white/10 bg-white/[0.035] p-2.5 transition active:scale-[0.98]"
-        >
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-pink-500/15 text-pink-400">
-            <Dices size={19} />
-          </span>
-          <span className="text-[11px] font-bold">
-            Таамаг
-          </span>
-        </Link>
-
-        {!me.user ? (
-          <>
-            <Link
-              href="/login"
-              onClick={() => setOpen(false)}
-              className="flex items-center gap-2.5 rounded-[15px] border border-white/10 bg-white/[0.035] p-2.5 transition active:scale-[0.98]"
             >
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-violet-500/15 text-violet-400">
-                <User2 size={19} />
-              </span>
-              <span className="text-[11px] font-bold">
-                Нэвтрэх
-              </span>
-            </Link>
+              {/* DRAG HANDLE */}
+              <div className="mx-auto mb-4 h-[4px] w-10 rounded-full bg-white/20" />
 
-            <Link
-              href="/signup"
-              onClick={() => setOpen(false)}
-              className="flex items-center gap-2.5 rounded-[15px] border border-white/10 bg-white/[0.035] p-2.5 transition active:scale-[0.98]"
-            >
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-pink-500/15 text-pink-400">
-                <User2 size={19} />
-              </span>
-              <span className="text-[11px] font-bold">
-                Бүртгүүлэх
-              </span>
-            </Link>
-          </>
-        ) : (
-          <button
-            onClick={() => {
-              setOpen(false);
-              logout();
-            }}
-            className="flex items-center gap-2.5 rounded-[15px] border border-red-500/15 bg-red-500/[0.06] p-2.5 text-left transition active:scale-[0.98]"
-          >
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-red-500/15 text-red-400">
-              <LogOut size={19} />
-            </span>
-            <span className="text-[11px] font-bold text-red-300">
-              Гарах
-            </span>
-          </button>
+              {/* HEADER */}
+              <div className="mb-4 flex items-center justify-between">
+                <div>
+                  <p className="mb-1 text-[9px] font-black uppercase tracking-[2px] text-[#ff3b85]">
+                    VOLLEYLIVE
+                  </p>
+                  <h2 className="text-[17px] font-black">Бусад хэсгүүд</h2>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setOpen(false)}
+                  className="flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/5 text-white/70 transition hover:bg-white/10"
+                >
+                  <X size={17} />
+                </button>
+              </div>
+
+              {/* MENU GRID */}
+              <div className="grid grid-cols-2 gap-2.5">
+                {me.user && (
+                  <button
+                    onClick={() => {
+                      setOpen(false);
+                      setShowProfile(true);
+                    }}
+                    className="flex items-center gap-2.5 rounded-[15px] border border-white/10 bg-white/[0.035] p-2.5 text-left transition active:scale-[0.98]"
+                  >
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-purple-500/15 text-purple-300">
+                      <User2 size={19} />
+                    </span>
+                    <span className="text-[11px] font-bold">Бүртгэл</span>
+                  </button>
+                )}
+
+                <Link
+                  href="/ranking"
+                  onClick={() => setOpen(false)}
+                  className="flex items-center gap-2.5 rounded-[15px] border border-white/10 bg-white/[0.035] p-2.5 transition active:scale-[0.98]"
+                >
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-500/15 text-blue-400">
+                    <Globe size={19} />
+                  </span>
+                  <span className="text-[11px] font-bold">Дэлхийн чансаа</span>
+                </Link>
+
+                <Link
+                  href="/contact"
+                  onClick={() => setOpen(false)}
+                  className="flex items-center gap-2.5 rounded-[15px] border border-white/10 bg-white/[0.035] p-2.5 transition active:scale-[0.98]"
+                >
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-400">
+                    <Phone size={19} />
+                  </span>
+                  <span className="text-[11px] font-bold">Холбогдох</span>
+                </Link>
+
+                <Link
+                  href="/prediction"
+                  onClick={() => setOpen(false)}
+                  className="flex items-center gap-2.5 rounded-[15px] border border-white/10 bg-white/[0.035] p-2.5 transition active:scale-[0.98]"
+                >
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-pink-500/15 text-pink-400">
+                    <Dices size={19} />
+                  </span>
+                  <span className="text-[11px] font-bold">Таамаг</span>
+                </Link>
+
+                {!me.user ? (
+                  <>
+                    <Link
+                      href="/login"
+                      onClick={() => setOpen(false)}
+                      className="flex items-center gap-2.5 rounded-[15px] border border-white/10 bg-white/[0.035] p-2.5 transition active:scale-[0.98]"
+                    >
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-violet-500/15 text-violet-400">
+                        <User2 size={19} />
+                      </span>
+                      <span className="text-[11px] font-bold">Нэвтрэх</span>
+                    </Link>
+
+                    <Link
+                      href="/signup"
+                      onClick={() => setOpen(false)}
+                      className="flex items-center gap-2.5 rounded-[15px] border border-white/10 bg-white/[0.035] p-2.5 transition active:scale-[0.98]"
+                    >
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-pink-500/15 text-pink-400">
+                        <User2 size={19} />
+                      </span>
+                      <span className="text-[11px] font-bold">Бүртгүүлэх</span>
+                    </Link>
+                  </>
+                ) : (
+                  <button
+                    onClick={() => {
+                      setOpen(false);
+                      logout();
+                    }}
+                    className="flex items-center gap-2.5 rounded-[15px] border border-red-500/15 bg-red-500/[0.06] p-2.5 text-left transition active:scale-[0.98]"
+                  >
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-red-500/15 text-red-400">
+                      <LogOut size={19} />
+                    </span>
+                    <span className="text-[11px] font-bold text-red-300">
+                      Гарах
+                    </span>
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
         )}
-      </div>
-    </div>
-  </div>
-)}
-
       </nav>
 
       {/* PROFILE MODAL */}

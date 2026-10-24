@@ -164,29 +164,29 @@ export default function SchedulePage() {
       {/* COMPETITION SELECTOR */}
       <div className="px-4 pt-4">
         <div className="grid grid-cols-2 gap-2">
-          <button
-            type="button"
-            onClick={() => setCompetition("vnl")}
-            className={`py-2.5 rounded-xl text-sm font-bold border transition ${
-              competition === "vnl"
-                ? "bg-white text-black border-white"
-                : "bg-black text-white border-white/20"
-            }`}
-          >
-            Дэлхийн Волейбол
-          </button>
+<button
+  type="button"
+  onClick={() => setCompetition("vnl")}
+  className={`flex-1 min-w-0 px-2 py-2 rounded-full text-[10px] font-semibold border whitespace-nowrap transition ${
+    competition === "vnl"
+      ? "bg-white text-black border-white"
+      : "bg-black text-gray-400 border-white/20"
+  }`}
+>
+  Дэлхийн Волейбол
+</button>
 
-          <button
-            type="button"
-            onClick={() => setCompetition("top_league")}
-            className={`py-2.5 rounded-xl text-sm font-bold border transition ${
-              competition === "top_league"
-                ? "bg-white text-black border-white"
-                : "bg-black text-white border-white/20"
-            }`}
-          >
-            Үндэсний дээд лиг
-          </button>
+<button
+  type="button"
+  onClick={() => setCompetition("top_league")}
+  className={`flex-1 min-w-0 px-2 py-2 rounded-full text-[10px] font-semibold border whitespace-nowrap transition ${
+    competition === "top_league"
+      ? "bg-white text-black border-white"
+      : "bg-black text-gray-400 border-white/20"
+  }`}
+>
+  Үндэсний дээд лиг
+</button>
         </div>
       </div>
       {/* HEADER */}
