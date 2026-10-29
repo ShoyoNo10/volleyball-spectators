@@ -220,7 +220,7 @@ const res = await fetch(
 
   return (
     <>
-      <nav className="bg-[#05070D] text-white px-4 py-3">
+      <nav className="ios-safe-top bg-[#05070D] text-white px-4 py-3">
         <div className="flex justify-between items-center gap-2">
           <Link to="/news">
             <img

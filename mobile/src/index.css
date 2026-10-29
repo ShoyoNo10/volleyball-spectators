@@ -13,3 +13,12 @@ body {
   color: white;
   font-family: Arial, Helvetica, sans-serif;
 }
+
+:root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.ios-safe-top {
+  padding-top: env(safe-area-inset-top, 0px);
+}
