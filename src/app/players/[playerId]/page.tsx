@@ -1148,7 +1148,7 @@ function AchievementGroups({
                             ))}
                           </div>
                         ) : null}
-                      </div>
+                      </div> 
                     </div>
 
                     {/* NOTE */}

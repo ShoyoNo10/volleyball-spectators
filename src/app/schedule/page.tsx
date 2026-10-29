@@ -164,29 +164,29 @@ export default function SchedulePage() {
       {/* COMPETITION SELECTOR */}
       <div className="px-4 pt-4">
         <div className="grid grid-cols-2 gap-2">
-<button
-  type="button"
-  onClick={() => setCompetition("vnl")}
-  className={`flex-1 min-w-0 px-2 py-2 rounded-full text-[10px] font-semibold border whitespace-nowrap transition ${
-    competition === "vnl"
-      ? "bg-white text-black border-white"
-      : "bg-black text-gray-400 border-white/20"
-  }`}
->
-  Дэлхийн Волейбол
-</button>
+          <button
+            type="button"
+            onClick={() => setCompetition("vnl")}
+            className={`flex-1 min-w-0 px-2 py-2 rounded-full text-[10px] font-semibold border whitespace-nowrap transition ${
+              competition === "vnl"
+                ? "bg-white text-black border-white"
+                : "bg-black text-gray-400 border-white/20"
+            }`}
+          >
+            Дэлхийн Волейбол
+          </button>
 
-<button
-  type="button"
-  onClick={() => setCompetition("top_league")}
-  className={`flex-1 min-w-0 px-2 py-2 rounded-full text-[10px] font-semibold border whitespace-nowrap transition ${
-    competition === "top_league"
-      ? "bg-white text-black border-white"
-      : "bg-black text-gray-400 border-white/20"
-  }`}
->
-  Үндэсний дээд лиг
-</button>
+          <button
+            type="button"
+            onClick={() => setCompetition("top_league")}
+            className={`flex-1 min-w-0 px-2 py-2 rounded-full text-[10px] font-semibold border whitespace-nowrap transition ${
+              competition === "top_league"
+                ? "bg-white text-black border-white"
+                : "bg-black text-gray-400 border-white/20"
+            }`}
+          >
+            Үндэсний дээд лиг
+          </button>
         </div>
       </div>
       {/* HEADER */}
@@ -286,27 +286,27 @@ export default function SchedulePage() {
 
       {/* MATCH LIST */}
 
-{/* MATCH LIST */}
-<div className="px-4 mt-4 space-y-3 pb-16">
-  {loading && (
-    <div className="py-20">
-      <VolleyballLoader />
-    </div>
-  )}
+      {/* MATCH LIST */}
+      <div className="px-4 mt-4 space-y-3 pb-16">
+        {loading && (
+          <div className="py-20">
+            <VolleyballLoader />
+          </div>
+        )}
 
-  {!loading && filteredGames.length === 0 && (
-    <div className="text-center text-sm text-gray-500 mt-10">
-      Энэ өдөр тоглолт байхгүй
-    </div>
-  )}
+        {!loading && filteredGames.length === 0 && (
+          <div className="text-center text-sm text-gray-500 mt-10">
+            Энэ өдөр тоглолт байхгүй
+          </div>
+        )}
 
-  {!loading &&
-    filteredGames.map((m) => {
-      return (
-        <Link
-          key={m._id}
-          href={`/games/${m._id}`}
-          className="
+        {!loading &&
+          filteredGames.map((m) => {
+            return (
+              <Link
+                key={m._id}
+                href={`/games/${m._id}`}
+                className="
             block
             bg-[#18191F]
             text-[#E5E5EA]
@@ -318,209 +318,202 @@ export default function SchedulePage() {
             transition-all duration-300
             active:scale-[0.99]
           "
-        >
-          <div className="px-4 py-4">
-            {/* TOP LINE */}
-            <div className="flex items-start justify-between gap-4">
-              <div className="min-w-0 w-full">
-                {/* GENDER + WEEK */}
-                <div className="flex items-center justify-between gap-3">
-                  <span className="px-2 py-0.5 text-[11px] font-semibold rounded-md bg-white/5 text-[#9899A8] border border-white/5">
-                    {(() => {
-                      const g = (m.gender ?? "men").toLowerCase();
-                      return g === "women" ? "ЭМЭГТЭЙ" : "ЭРЭГТЭЙ";
-                    })()}
-                  </span>
+              >
+                <div className="px-4 py-4">
+                  {/* TOP LINE */}
+                  <div className="flex items-start justify-between gap-4">
+                    <div className="min-w-0 w-full">
+                      {/* GENDER + WEEK */}
+                      <div className="flex items-center justify-between gap-3">
+                        <span className="px-2 py-0.5 text-[11px] font-semibold rounded-md bg-white/5 text-[#9899A8] border border-white/5">
+                          {(() => {
+                            const g = (m.gender ?? "men").toLowerCase();
+                            return g === "women" ? "ЭМЭГТЭЙ" : "ЭРЭГТЭЙ";
+                          })()}
+                        </span>
 
-                  <span className="text-[11px] font-medium text-[#9899A8] truncate">
-                    {m.week && m.week.trim().length > 0
-                      ? m.week
-                      : "Week"}
-                  </span>
-                </div>
-
-                {m.description ? (
-                  <div className="mt-1 text-xs font-medium text-[#A2A3AE] line-clamp-1">
-                    {m.description}
-                  </div>
-                ) : null}
-              </div>
-            </div>
-
-            {/* MAIN GRID */}
-            <div className="mt-4 grid grid-cols-[1fr_auto] gap-4 items-start">
-              {/* LEFT: TEAMS */}
-              <div className="relative space-y-4 min-w-0 pr-14">
-                {/* UPCOMING TIME */}
-                {!m.finished ? (
-                  <div className="absolute right-0 top-1/2 -translate-y-1/2 text-right">
-                    <div className="text-[10px] text-[#888B9B] tracking-wide">
-                      Эхлэх цаг
-                    </div>
-
-                    <div className="text-[22px] font-bold text-[#D5D5DD] tabular-nums">
-                      {m.time}
-                    </div>
-                  </div>
-                ) : null}
-
-                {/* TEAM A */}
-                <div className="flex items-center gap-3 min-w-0">
-                  <Image
-                    src={m.teamA.logo}
-                    alt={m.teamA.name}
-                    width={34}
-                    height={34}
-                    className="rounded-full border border-white/10 object-contain bg-[#242630] p-1 shrink-0"
-                  />
-
-                  <div className="min-w-0">
-                    <div className="text-[14px] font-medium text-[#D5D5DD]">
-                      {m.teamA.name}
-                    </div>
-                  </div>
-                </div>
-
-                {/* TEAM B */}
-                <div className="flex items-center gap-3 min-w-0">
-                  <Image
-                    src={m.teamB.logo}
-                    alt={m.teamB.name}
-                    width={34}
-                    height={34}
-                    className="rounded-full border border-white/10 object-contain bg-[#242630] p-1 shrink-0"
-                  />
-
-                  <div className="min-w-0">
-                    <div className="text-[14px] font-medium text-[#D5D5DD]">
-                      {m.teamB.name}
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* RIGHT: SETS + SCORE */}
-              {m.finished ? (
-                <div className="shrink-0 flex items-center gap-3">
-                  {(m.sets?.length ?? 0) > 0 ? (
-                    <div className="flex flex-col justify-between h-[56px]">
-                      {/* SET A */}
-                      <div className="flex justify-end gap-2 text-[12px] tabular-nums font-normal">
-                        {m.sets!.map((s, i) => {
-                          const norm = String(s)
-                            .replace(":", "-")
-                            .replace("–", "-");
-
-                          const [aStr, bStr] = norm
-                            .split("-")
-                            .map((x) => x?.trim());
-
-                          const a = Number(aStr);
-                          const b = Number(bStr);
-
-                          const aWin =
-                            Number.isFinite(a) && Number.isFinite(b)
-                              ? a > b
-                              : false;
-
-                          return (
-                            <span
-                              key={i}
-                              className={
-                                aWin
-                                  ? "text-gray-100"
-                                  : "text-gray-500"
-                              }
-                            >
-                              {aStr}
-                            </span>
-                          );
-                        })}
+                        <span className="text-[11px] font-medium text-[#9899A8] truncate">
+                          {m.week && m.week.trim().length > 0 ? m.week : "Week"}
+                        </span>
                       </div>
 
-                      {/* SET B */}
-                      <div className="flex justify-end gap-2 text-[12px] tabular-nums font-semibold">
-                        {m.sets!.map((s, i) => {
-                          const norm = String(s)
-                            .replace(":", "-")
-                            .replace("–", "-");
-
-                          const [aStr, bStr] = norm
-                            .split("-")
-                            .map((x) => x?.trim());
-
-                          const a = Number(aStr);
-                          const b = Number(bStr);
-
-                          const bWin =
-                            Number.isFinite(a) && Number.isFinite(b)
-                              ? b > a
-                              : false;
-
-                          return (
-                            <span
-                              key={i}
-                              className={
-                                bWin
-                                  ? "text-gray-100"
-                                  : "text-gray-500"
-                              }
-                            >
-                              {bStr}
-                            </span>
-                          );
-                        })}
-                      </div>
+                      {m.description ? (
+                        <div className="mt-1 text-xs font-medium text-[#A2A3AE] line-clamp-1">
+                          {m.description}
+                        </div>
+                      ) : null}
                     </div>
-                  ) : (
-                    <div className="pt-1 text-sm text-gray-500"></div>
-                  )}
+                  </div>
 
-                  {/* FINAL SCORE */}
-                  {(() => {
-                    const scoreA = m.score?.a ?? 0;
-                    const scoreB = m.score?.b ?? 0;
-
-                    const aWin = scoreA > scoreB;
-                    const bWin = scoreB > scoreA;
-
-                    return (
-                      <div className="text-right flex flex-col justify-center h-[56px]">
-                        <div className="flex flex-col items-end gap-3">
-                          <div
-                            className={`text-3xl font-extrabold leading-none tabular-nums ${
-                              aWin
-                                ? "text-gray-100"
-                                : "text-gray-500"
-                            }`}
-                          >
-                            {scoreA}
+                  {/* MAIN GRID */}
+                  <div className="mt-4 grid grid-cols-[1fr_auto] gap-4 items-start">
+                    {/* LEFT: TEAMS */}
+                    <div className="relative space-y-4 min-w-0 pr-14">
+                      {/* UPCOMING TIME */}
+                      {!m.finished ? (
+                        <div className="absolute right-0 top-1/2 -translate-y-1/2 text-right">
+                          <div className="text-[10px] text-[#888B9B] tracking-wide">
+                            Эхлэх цаг
                           </div>
 
-                          <div
-                            className={`text-3xl font-extrabold leading-none tabular-nums ${
-                              bWin
-                                ? "text-gray-100"
-                                : "text-gray-500"
-                            }`}
-                          >
-                            {scoreB}
+                          <div className="text-[22px] font-bold text-[#D5D5DD] tabular-nums">
+                            {m.time}
+                          </div>
+                        </div>
+                      ) : null}
+
+                      {/* TEAM A */}
+                      <div className="flex items-center gap-3 min-w-0">
+                   <div className="relative w-[34px] h-[34px] min-w-[34px] min-h-[34px] shrink-0 rounded-full border border-white/10 bg-[#242630] overflow-hidden">
+  <Image
+    src={m.teamA.logo}
+    alt={m.teamA.name}
+    fill
+    sizes="34px"
+    className="object-contain p-1"
+  />
+</div>
+
+                        <div className="min-w-0">
+                          <div className="text-[14px] font-medium text-[#D5D5DD]">
+                            {m.teamA.name}
                           </div>
                         </div>
                       </div>
-                    );
-                  })()}
-                </div>
-              ) : (
-                <div className="shrink-0 text-right"></div>
-              )}
-            </div>
-          </div>
-        </Link>
-      );
-    })}
+
+                      {/* TEAM B */}
+                      <div className="flex items-center gap-3 min-w-0">
+               <div className="relative w-[34px] h-[34px] min-w-[34px] min-h-[34px] shrink-0 rounded-full border border-white/10 bg-[#242630] overflow-hidden">
+  <Image
+    src={m.teamB.logo}
+    alt={m.teamB.name}
+    fill
+    sizes="34px"
+    className="object-contain p-1"
+  />
 </div>
 
+                        <div className="min-w-0">
+                          <div className="text-[14px] font-medium text-[#D5D5DD]">
+                            {m.teamB.name}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* RIGHT: SETS + SCORE */}
+                    {m.finished ? (
+                      <div className="shrink-0 flex items-center gap-3">
+                        {(m.sets?.length ?? 0) > 0 ? (
+                          <div className="flex flex-col justify-between h-[56px]">
+                            {/* SET A */}
+                            <div className="flex justify-end gap-2 text-[12px] tabular-nums font-normal">
+                              {m.sets!.map((s, i) => {
+                                const norm = String(s)
+                                  .replace(":", "-")
+                                  .replace("–", "-");
+
+                                const [aStr, bStr] = norm
+                                  .split("-")
+                                  .map((x) => x?.trim());
+
+                                const a = Number(aStr);
+                                const b = Number(bStr);
+
+                                const aWin =
+                                  Number.isFinite(a) && Number.isFinite(b)
+                                    ? a > b
+                                    : false;
+
+                                return (
+                                  <span
+                                    key={i}
+                                    className={
+                                      aWin ? "text-gray-100" : "text-gray-500"
+                                    }
+                                  >
+                                    {aStr}
+                                  </span>
+                                );
+                              })}
+                            </div>
+
+                            {/* SET B */}
+                            <div className="flex justify-end gap-2 text-[12px] tabular-nums font-semibold">
+                              {m.sets!.map((s, i) => {
+                                const norm = String(s)
+                                  .replace(":", "-")
+                                  .replace("–", "-");
+
+                                const [aStr, bStr] = norm
+                                  .split("-")
+                                  .map((x) => x?.trim());
+
+                                const a = Number(aStr);
+                                const b = Number(bStr);
+
+                                const bWin =
+                                  Number.isFinite(a) && Number.isFinite(b)
+                                    ? b > a
+                                    : false;
+
+                                return (
+                                  <span
+                                    key={i}
+                                    className={
+                                      bWin ? "text-gray-100" : "text-gray-500"
+                                    }
+                                  >
+                                    {bStr}
+                                  </span>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        ) : (
+                          <div className="pt-1 text-sm text-gray-500"></div>
+                        )}
+
+                        {/* FINAL SCORE */}
+                        {(() => {
+                          const scoreA = m.score?.a ?? 0;
+                          const scoreB = m.score?.b ?? 0;
+
+                          const aWin = scoreA > scoreB;
+                          const bWin = scoreB > scoreA;
+
+                          return (
+                            <div className="text-right flex flex-col justify-center h-[56px]">
+                              <div className="flex flex-col items-end gap-3">
+                                <div
+                                  className={`text-3xl font-extrabold leading-none tabular-nums ${
+                                    aWin ? "text-gray-100" : "text-gray-500"
+                                  }`}
+                                >
+                                  {scoreA}
+                                </div>
+
+                                <div
+                                  className={`text-3xl font-extrabold leading-none tabular-nums ${
+                                    bWin ? "text-gray-100" : "text-gray-500"
+                                  }`}
+                                >
+                                  {scoreB}
+                                </div>
+                              </div>
+                            </div>
+                          );
+                        })()}
+                      </div>
+                    ) : (
+                      <div className="shrink-0 text-right"></div>
+                    )}
+                  </div>
+                </div>
+              </Link>
+            );
+          })}
+      </div>
     </div>
   );
 }

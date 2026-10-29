@@ -229,7 +229,7 @@ export default function PrivacyPolicyPage() {
                 <strong>Вэбсайт:</strong> www.volleylive.mn
               </p>
               <p>
-                <strong>И-мэйл:</strong> flyingshoyo10@gmai.com
+                <strong>И-мэйл:</strong> flyingshoyo10@gmail.com
               </p>
             </div>
           </section>
@@ -286,7 +286,7 @@ export default function PrivacyPolicyPage() {
             </p>
 
             <p className="mt-5">
-              <strong>Contact:</strong> flyingshoyo10@gmai.com
+              <strong>Contact:</strong> flyingshoyo10@gmail.com
             </p>
           </section>
         </div>
