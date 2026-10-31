@@ -74,7 +74,7 @@ const SCORE_FIELD: Record<CategoryKey, string> = {
 export default function StatisticsPage() {
   const router = useRouter();
 
-  const [competition, setCompetition] = useState<Competition>("vnl");
+  const [competition, setCompetition] = useState<Competition>("top_league");
 
   const [gender, setGender] = useState<Gender>("men");
   const [cat, setCat] = useState<CategoryKey>("points");
@@ -143,14 +143,21 @@ export default function StatisticsPage() {
           score,
         };
       })
+      // .sort((a, b) => {
+      //   if (b.score !== a.score) {
+      //     return b.score - a.score;
+      //   }
+
+      //   return a.playerNumber - b.playerNumber;
+      // })
+      // .slice(0, 10);
       .sort((a, b) => {
         if (b.score !== a.score) {
           return b.score - a.score;
         }
 
         return a.playerNumber - b.playerNumber;
-      })
-      .slice(0, 10);
+      });
 
     return mapped;
   }, [players, teams, gender, competition, cat]);
@@ -165,47 +172,74 @@ export default function StatisticsPage() {
       <div className="sticky top-0 z-10 bg-black/80 backdrop-blur border-b border-white/10">
         <div className="max-w-md mx-auto px-4 pt-4 pb-3 space-y-4 lg:max-w-5xl">
           {/* Competition Toggle */}
-          <div className="flex w-full bg-black border border-white/10 rounded-full p-1">
-<button
-  type="button"
-  onClick={() => setCompetition("vnl")}
-  className={`flex-1 min-w-0 px-2 py-2 rounded-full text-[10px] font-semibold whitespace-nowrap transition-all duration-300 ${
-    competition === "vnl"
-      ? `
+          {/* <div className="flex w-full bg-black border border-white/10 rounded-full p-1">
+            <button
+              type="button"
+              onClick={() => setCompetition("vnl")}
+              className={`flex-1 min-w-0 px-2 py-2 rounded-full text-[10px] font-semibold whitespace-nowrap transition-all duration-300 ${
+                competition === "vnl"
+                  ? `
         text-black
         bg-white
         shadow-[0_0_18px_rgba(80,120,255,0.35)]
       `
-      : `
+                  : `
         text-gray-400
         hover:text-white
         hover:bg-white/5
       `
-  }`}
->
-  Дэлхийн Волейбол
-</button>
+              }`}
+            >
+              Дэлхийн Волейбол
+            </button>
 
-<button
-  type="button"
-  onClick={() => setCompetition("top_league")}
-  className={`flex-1 min-w-0 px-2 py-2 rounded-full text-[10px] font-semibold whitespace-nowrap transition-all duration-300 ${
-    competition === "top_league"
-      ? `
+            <button
+              type="button"
+              onClick={() => setCompetition("top_league")}
+              className={`flex-1 min-w-0 px-2 py-2 rounded-full text-[10px] font-semibold whitespace-nowrap transition-all duration-300 ${
+                competition === "top_league"
+                  ? `
         text-black
         bg-white
         shadow-[0_0_18px_rgba(80,120,255,0.35)]
       `
-      : `
+                  : `
         text-gray-400
         hover:text-white
         hover:bg-white/5
       `
-  }`}
->
-  Үндэсний дээд лиг
-</button>
+              }`}
+            >
+              Үндэсний дээд лиг
+            </button>
+          </div> */}
+
+          <div className="flex w-full bg-black border border-white/10 rounded-full p-1">
+            <button
+              type="button"
+              onClick={() => setCompetition("top_league")}
+              className={`flex-1 min-w-0 px-2 py-2 rounded-full text-[10px] font-semibold whitespace-nowrap transition-all duration-300 ${
+                competition === "top_league"
+                  ? "text-black bg-white shadow-[0_0_18px_rgba(80,120,255,0.35)]"
+                  : "text-gray-400 hover:text-white hover:bg-white/5"
+              }`}
+            >
+              Үндэсний дээд лиг
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setCompetition("vnl")}
+              className={`flex-1 min-w-0 px-2 py-2 rounded-full text-[10px] font-semibold whitespace-nowrap transition-all duration-300 ${
+                competition === "vnl"
+                  ? "text-black bg-white shadow-[0_0_18px_rgba(80,120,255,0.35)]"
+                  : "text-gray-400 hover:text-white hover:bg-white/5"
+              }`}
+            >
+              Дэлхийн Волейбол
+            </button>
           </div>
+
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 relative lg:w-12 lg:h-12">
@@ -242,7 +276,7 @@ export default function StatisticsPage() {
     active
       ? `
         text-white
-        bg-gradient-to-r from-[#173B7A] via-[#3346A3] to-[#7C3AED]
+        bg-[#6550B8]
      
         shadow-[0_0_18px_rgba(80,120,255,0.35)]
       `
