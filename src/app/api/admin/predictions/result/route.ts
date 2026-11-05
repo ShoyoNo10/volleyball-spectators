@@ -1,151 +1,371 @@
+// import {
+//   NextRequest,
+//   NextResponse,
+// } from "next/server";
+
+// import { connectDB } from "@/src/lib/mongodb";
+
+// import PredictionMatch from "@/src/models/PredictionMatch";
+// import Prediction from "@/src/models/Prediction";
+
+// function validScore(
+//   a: number,
+//   b: number,
+// ) {
+//   return (
+//     (a === 3 &&
+//       b >= 0 &&
+//       b <= 2) ||
+//     (b === 3 &&
+//       a >= 0 &&
+//       a <= 2)
+//   );
+// }
+
+// export async function POST(
+//   req: NextRequest,
+// ) {
+//   try {
+//     await connectDB();
+
+//     const body = await req.json();
+
+//     const matchId = body.matchId;
+
+//     const finalScoreA = Number(
+//       body.finalScoreA,
+//     );
+
+//     const finalScoreB = Number(
+//       body.finalScoreB,
+//     );
+
+//     if (!matchId) {
+//       return NextResponse.json(
+//         {
+//           error: "matchId required",
+//         },
+//         {
+//           status: 400,
+//         },
+//       );
+//     }
+
+//     if (
+//       !validScore(
+//         finalScoreA,
+//         finalScoreB,
+//       )
+//     ) {
+//       return NextResponse.json(
+//         {
+//           error:
+//             "Invalid volleyball score",
+//         },
+//         {
+//           status: 400,
+//         },
+//       );
+//     }
+
+//     const match =
+//       await PredictionMatch.findById(
+//         matchId,
+//       );
+
+//     if (!match) {
+//       return NextResponse.json(
+//         {
+//           error: "Match not found",
+//         },
+//         {
+//           status: 404,
+//         },
+//       );
+//     }
+
+//     /*
+//      * НЭГ УДАА Л SETTLE ХИЙНЭ
+//      */
+//     if (match.settled) {
+//       return NextResponse.json(
+//         {
+//           error:
+//             "ALREADY_SETTLED",
+//         },
+//         {
+//           status: 400,
+//         },
+//       );
+//     }
+
+//     /*
+//      * Эхлээд prediction хаана
+//      */
+//     match.predictionOpen = false;
+
+//     match.finalScoreA =
+//       finalScoreA;
+
+//     match.finalScoreB =
+//       finalScoreB;
+
+//     match.finished = true;
+//     match.settled = true;
+
+//     await match.save();
+
+//     /*
+//      * ЯГ SCORE ЗӨВ БОЛ +10
+//      */
+//     const predictions =
+//       await Prediction.find({
+//         matchId: match._id,
+//         settled: false,
+//       });
+
+//     let correctCount = 0;
+
+//     for (const prediction of predictions) {
+//       const correct =
+//         prediction.scoreA ===
+//           finalScoreA &&
+//         prediction.scoreB ===
+//           finalScoreB;
+
+//       prediction.isCorrect =
+//         correct;
+
+//       prediction.points =
+//         correct ? 10 : 0;
+
+//       prediction.settled = true;
+
+//       if (correct) {
+//         correctCount++;
+//       }
+
+//       await prediction.save();
+//     }
+
+//     return NextResponse.json({
+//       success: true,
+
+//       result: {
+//         teamA: match.teamA,
+//         teamB: match.teamB,
+//         finalScoreA,
+//         finalScoreB,
+//       },
+
+//       totalPredictions:
+//         predictions.length,
+
+//       correctCount,
+//     });
+//   } catch (err) {
+//     console.error(
+//       "SETTLE RESULT ERROR:",
+//       err,
+//     );
+
+//     return NextResponse.json(
+//       {
+//         error: "Failed",
+//       },
+//       {
+//         status: 500,
+//       },
+//     );
+//   }
+// }
+
+
+
+
+
 import {
   NextRequest,
   NextResponse,
 } from "next/server";
 
-import { connectDB } from "@/src/lib/mongodb";
+import mongoose from "mongoose";
 
+import { connectDB } from "@/src/lib/mongodb";
 import PredictionMatch from "@/src/models/PredictionMatch";
 import Prediction from "@/src/models/Prediction";
+import PredictionSeason from "@/src/models/PredictionSeason";
 
-function validScore(
-  a: number,
-  b: number,
-) {
+export const dynamic = "force-dynamic";
+
+function validScore(a: number, b: number) {
   return (
-    (a === 3 &&
-      b >= 0 &&
-      b <= 2) ||
-    (b === 3 &&
-      a >= 0 &&
-      a <= 2)
+    Number.isInteger(a) &&
+    Number.isInteger(b) &&
+    (
+      (a === 3 && b >= 0 && b <= 2) ||
+      (b === 3 && a >= 0 && a <= 2)
+    )
   );
 }
 
-export async function POST(
-  req: NextRequest,
-) {
+export async function POST(req: NextRequest) {
   try {
     await connectDB();
 
     const body = await req.json();
 
-    const matchId = body.matchId;
+    const matchId = String(body.matchId || "");
 
-    const finalScoreA = Number(
-      body.finalScoreA,
-    );
+    const finalScoreA = Number(body.finalScoreA);
+    const finalScoreB = Number(body.finalScoreB);
 
-    const finalScoreB = Number(
-      body.finalScoreB,
-    );
-
-    if (!matchId) {
+    if (!mongoose.isValidObjectId(matchId)) {
       return NextResponse.json(
-        {
-          error: "matchId required",
-        },
-        {
-          status: 400,
-        },
+        { error: "Invalid matchId" },
+        { status: 400 },
       );
     }
 
     if (
-      !validScore(
-        finalScoreA,
-        finalScoreB,
-      )
+      body.finalScoreA == null ||
+      body.finalScoreB == null ||
+      body.finalScoreA === "" ||
+      body.finalScoreB === "" ||
+      !validScore(finalScoreA, finalScoreB)
     ) {
       return NextResponse.json(
-        {
-          error:
-            "Invalid volleyball score",
-        },
-        {
-          status: 400,
-        },
+        { error: "Invalid volleyball score" },
+        { status: 400 },
       );
     }
 
-    const match =
-      await PredictionMatch.findById(
-        matchId,
+    const activeSeason = await PredictionSeason.findOne({
+      active: true,
+      finished: false,
+    }).select("_id");
+
+    if (!activeSeason) {
+      return NextResponse.json(
+        { error: "NO_ACTIVE_SEASON" },
+        { status: 400 },
       );
+    }
+
+    const match = await PredictionMatch.findById(matchId);
 
     if (!match) {
       return NextResponse.json(
-        {
-          error: "Match not found",
-        },
-        {
-          status: 404,
-        },
+        { error: "Match not found" },
+        { status: 404 },
       );
     }
 
-    /*
-     * НЭГ УДАА Л SETTLE ХИЙНЭ
-     */
-    if (match.settled) {
+    if (
+      !match.seasonId ||
+      String(match.seasonId) !== String(activeSeason._id)
+    ) {
       return NextResponse.json(
         {
-          error:
-            "ALREADY_SETTLED",
+          error: "SEASON_NOT_ACTIVE",
+          message:
+            "Зөвхөн идэвхтэй улирлын үр дүнг батална.",
         },
-        {
-          status: 400,
-        },
+        { status: 400 },
       );
     }
 
-    /*
-     * Эхлээд prediction хаана
-     */
-    match.predictionOpen = false;
+    if (match.settled) {
+      return NextResponse.json(
+        { error: "ALREADY_SETTLED" },
+        { status: 400 },
+      );
+    }
 
-    match.finalScoreA =
-      finalScoreA;
+    const session = await mongoose.startSession();
 
-    match.finalScoreB =
-      finalScoreB;
-
-    match.finished = true;
-    match.settled = true;
-
-    await match.save();
-
-    /*
-     * ЯГ SCORE ЗӨВ БОЛ +10
-     */
-    const predictions =
-      await Prediction.find({
-        matchId: match._id,
-        settled: false,
-      });
-
+    let totalPredictions = 0;
     let correctCount = 0;
 
-    for (const prediction of predictions) {
-      const correct =
-        prediction.scoreA ===
-          finalScoreA &&
-        prediction.scoreB ===
-          finalScoreB;
+    try {
+      await session.withTransaction(async () => {
+        const updated = await PredictionMatch.updateOne(
+          {
+            _id: match._id,
+            seasonId: activeSeason._id,
+            settled: { $ne: true },
+          },
+          {
+            $set: {
+              predictionOpen: false,
+              finalScoreA,
+              finalScoreB,
+              finished: true,
+              settled: true,
+            },
+          },
+          { session },
+        );
 
-      prediction.isCorrect =
-        correct;
+        if (updated.modifiedCount !== 1) {
+          throw new Error("ALREADY_SETTLED");
+        }
 
-      prediction.points =
-        correct ? 10 : 0;
+        const predictions = await Prediction.find({
+          matchId: match._id,
+          seasonId: activeSeason._id,
+          settled: { $ne: true },
+        }).session(session);
 
-      prediction.settled = true;
+        totalPredictions = predictions.length;
 
-      if (correct) {
-        correctCount++;
-      }
+        const correctIds: mongoose.Types.ObjectId[] = [];
+        const incorrectIds: mongoose.Types.ObjectId[] = [];
 
-      await prediction.save();
+        for (const prediction of predictions) {
+          const correct =
+            prediction.scoreA === finalScoreA &&
+            prediction.scoreB === finalScoreB;
+
+          if (correct) {
+            correctIds.push(prediction._id);
+          } else {
+            incorrectIds.push(prediction._id);
+          }
+        }
+
+        correctCount = correctIds.length;
+
+        if (correctIds.length > 0) {
+          await Prediction.updateMany(
+            { _id: { $in: correctIds } },
+            {
+              $set: {
+                points: 10,
+                isCorrect: true,
+                settled: true,
+              },
+            },
+            { session },
+          );
+        }
+
+        if (incorrectIds.length > 0) {
+          await Prediction.updateMany(
+            { _id: { $in: incorrectIds } },
+            {
+              $set: {
+                points: 0,
+                isCorrect: false,
+                settled: true,
+              },
+            },
+            { session },
+          );
+        }
+      });
+    } finally {
+      await session.endSession();
     }
 
     return NextResponse.json({
@@ -158,24 +378,25 @@ export async function POST(
         finalScoreB,
       },
 
-      totalPredictions:
-        predictions.length,
-
+      totalPredictions,
       correctCount,
     });
   } catch (err) {
-    console.error(
-      "SETTLE RESULT ERROR:",
-      err,
-    );
+    console.error("SETTLE RESULT ERROR:", err);
+
+    if (
+      err instanceof Error &&
+      err.message === "ALREADY_SETTLED"
+    ) {
+      return NextResponse.json(
+        { error: "ALREADY_SETTLED" },
+        { status: 400 },
+      );
+    }
 
     return NextResponse.json(
-      {
-        error: "Failed",
-      },
-      {
-        status: 500,
-      },
+      { error: "Failed" },
+      { status: 500 },
     );
   }
 }

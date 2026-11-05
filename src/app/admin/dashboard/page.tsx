@@ -147,6 +147,12 @@ export default function Dashboard() {
         >
           Manage predictions
         </Link>
+                <Link
+          href="/admin/prediction-seasons"
+          className="bg-cyan-300 p-6 rounded-xl shadow hover:scale-105 transition"
+        >
+          Manage predictions seasons
+        </Link>
         <Link
           href="/admin/banners"
           className="bg-red-800 p-6 rounded-xl shadow hover:scale-105 transition"

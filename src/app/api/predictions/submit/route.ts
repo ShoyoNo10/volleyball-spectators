@@ -1,4 +1,9 @@
-// import { NextRequest, NextResponse } from "next/server";
+
+// import {
+//   NextRequest,
+//   NextResponse,
+// } from "next/server";
+
 // import jwt from "jsonwebtoken";
 
 // import { connectDB } from "@/src/lib/mongodb";
@@ -7,41 +12,96 @@
 // import Prediction from "@/src/models/Prediction";
 // import PredictionMatch from "@/src/models/PredictionMatch";
 
+// import { getCorsHeaders } from "@/src/lib/cors";
+
 // interface TokenPayload {
 //   userId: string;
 // }
 
-// const SECRET = process.env.JWT_SECRET as string;
+// const SECRET =
+//   process.env.JWT_SECRET as string;
 
-// function getTokenFromRequest(req: NextRequest) {
+// /* ================= TOKEN ================= */
+
+// function getTokenFromRequest(
+//   req: NextRequest,
+// ) {
 //   const authorization =
 //     req.headers.get("authorization");
 
-//   if (authorization?.startsWith("Bearer ")) {
+//   if (
+//     authorization?.startsWith(
+//       "Bearer ",
+//     )
+//   ) {
 //     return authorization.slice(7);
 //   }
 
-//   return req.cookies.get("token")?.value || null;
-// }
-
-// function validScore(a: number, b: number) {
 //   return (
-//     (a === 3 && b >= 0 && b <= 2) ||
-//     (b === 3 && a >= 0 && a <= 2)
+//     req.cookies.get("token")?.value ||
+//     null
 //   );
 // }
 
-// export async function POST(req: NextRequest) {
+// /* ================= SCORE ================= */
+
+// function validScore(
+//   a: number,
+//   b: number,
+// ) {
+//   return (
+//     (a === 3 &&
+//       b >= 0 &&
+//       b <= 2) ||
+//     (b === 3 &&
+//       a >= 0 &&
+//       a <= 2)
+//   );
+// }
+
+// /* ================= OPTIONS ================= */
+
+// export async function OPTIONS(
+//   req: NextRequest,
+// ) {
+//   const origin =
+//     req.headers.get("origin");
+
+//   return new NextResponse(null, {
+//     status: 204,
+//     headers: getCorsHeaders(origin),
+//   });
+// }
+
+// /* ================= POST ================= */
+
+// export async function POST(
+//   req: NextRequest,
+// ) {
+//   const origin =
+//     req.headers.get("origin");
+
+//   const corsHeaders =
+//     getCorsHeaders(origin);
+
 //   try {
-//     const token = getTokenFromRequest(req);
+//     /* =========================
+//        TOKEN
+//     ========================= */
+
+//     const token =
+//       getTokenFromRequest(req);
 
 //     if (!token) {
 //       return NextResponse.json(
 //         {
-//           error: "LOGIN_REQUIRED",
+//           error:
+//             "LOGIN_REQUIRED",
 //         },
 //         {
 //           status: 401,
+//           headers:
+//             corsHeaders,
 //         },
 //       );
 //     }
@@ -49,106 +109,164 @@
 //     let decoded: TokenPayload;
 
 //     try {
-//       decoded = jwt.verify(
-//         token,
-//         SECRET,
-//       ) as TokenPayload;
+//       decoded =
+//         jwt.verify(
+//           token,
+//           SECRET,
+//         ) as TokenPayload;
 //     } catch {
 //       return NextResponse.json(
 //         {
-//           error: "LOGIN_REQUIRED",
+//           error:
+//             "LOGIN_REQUIRED",
 //         },
 //         {
 //           status: 401,
+//           headers:
+//             corsHeaders,
 //         },
 //       );
 //     }
 
+//     /* =========================
+//        DB
+//     ========================= */
+
 //     await connectDB();
 
-//     const user = await User.findById(
-//       decoded.userId,
-//     ).select(
-//       "username proExpires activeDeviceId",
-//     );
+//     const user =
+//       await User.findById(
+//         decoded.userId,
+//       ).select(
+//         "username proExpires activeDeviceId",
+//       );
 
 //     if (!user) {
 //       return NextResponse.json(
 //         {
-//           error: "LOGIN_REQUIRED",
+//           error:
+//             "LOGIN_REQUIRED",
 //         },
 //         {
 //           status: 401,
+//           headers:
+//             corsHeaders,
 //         },
 //       );
 //     }
 
-//     /*
-//      * PRO CHECK
-//      */
+//     /* =========================
+//        PRO CHECK
+//     ========================= */
+
 //     const isPro =
 //       !!user.proExpires &&
 //       new Date(
 //         user.proExpires,
-//       ).getTime() > Date.now();
+//       ).getTime() >
+//         Date.now();
 
 //     if (!isPro) {
 //       return NextResponse.json(
 //         {
-//           error: "PRO_REQUIRED",
+//           error:
+//             "PRO_REQUIRED",
 //         },
 //         {
 //           status: 403,
+//           headers:
+//             corsHeaders,
 //         },
 //       );
 //     }
 
-//     const body = await req.json();
+//     /* =========================
+//        BODY
+//     ========================= */
 
-//     const matchId = String(
-//       body.matchId || "",
-//     );
+//     const body =
+//       await req.json();
 
-//     const scoreA = Number(body.scoreA);
-//     const scoreB = Number(body.scoreB);
+//     const matchId =
+//       String(
+//         body.matchId ||
+//           "",
+//       );
+
+//     const scoreA =
+//       Number(
+//         body.scoreA,
+//       );
+
+//     const scoreB =
+//       Number(
+//         body.scoreB,
+//       );
 
 //     if (!matchId) {
 //       return NextResponse.json(
 //         {
-//           error: "MATCH_REQUIRED",
+//           error:
+//             "MATCH_REQUIRED",
 //         },
 //         {
 //           status: 400,
+//           headers:
+//             corsHeaders,
 //         },
 //       );
 //     }
 
 //     if (
-//       !Number.isInteger(scoreA) ||
-//       !Number.isInteger(scoreB)
+//       !Number.isInteger(
+//         scoreA,
+//       ) ||
+//       !Number.isInteger(
+//         scoreB,
+//       )
 //     ) {
 //       return NextResponse.json(
 //         {
-//           error: "INVALID_SCORE",
+//           error:
+//             "INVALID_SCORE",
 //         },
 //         {
 //           status: 400,
+//           headers:
+//             corsHeaders,
 //         },
 //       );
 //     }
 
-//     if (!validScore(scoreA, scoreB)) {
+//     /* =========================
+//        VALID VOLLEYBALL SCORE
+//     ========================= */
+
+//     if (
+//       !validScore(
+//         scoreA,
+//         scoreB,
+//       )
+//     ) {
 //       return NextResponse.json(
 //         {
-//           error: "INVALID_SCORE",
+//           error:
+//             "INVALID_SCORE",
+
 //           message:
 //             "Зөв score: 3-0, 3-1, 3-2, 0-3, 1-3, 2-3",
 //         },
 //         {
 //           status: 400,
+//           headers:
+//             corsHeaders,
 //         },
 //       );
 //     }
+
+//     /* =========================
+//        MATCH
+//     ========================= */
 
 //     const match =
 //       await PredictionMatch.findById(
@@ -158,69 +276,98 @@
 //     if (!match) {
 //       return NextResponse.json(
 //         {
-//           error: "MATCH_NOT_FOUND",
+//           error:
+//             "MATCH_NOT_FOUND",
 //         },
 //         {
 //           status: 404,
+//           headers:
+//             corsHeaders,
 //         },
 //       );
 //     }
 
-//     if (!match.predictionOpen) {
+//     if (
+//       !match.predictionOpen
+//     ) {
 //       return NextResponse.json(
 //         {
-//           error: "PREDICTION_CLOSED",
+//           error:
+//             "PREDICTION_CLOSED",
 //         },
 //         {
 //           status: 400,
+//           headers:
+//             corsHeaders,
 //         },
 //       );
 //     }
 
-//     if (match.finished || match.settled) {
+//     if (
+//       match.finished ||
+//       match.settled
+//     ) {
 //       return NextResponse.json(
 //         {
-//           error: "MATCH_FINISHED",
+//           error:
+//             "MATCH_FINISHED",
 //         },
 //         {
 //           status: 400,
+//           headers:
+//             corsHeaders,
 //         },
 //       );
 //     }
 
-//     /*
-//      * predictionOpen байгаа үед
-//      * user таамгаа өөрчилж болно.
-//      */
+//     /* =========================
+//        SAVE / UPDATE
+//     ========================= */
+
 //     const prediction =
 //       await Prediction.findOneAndUpdate(
 //         {
-//           userId: user._id,
-//           matchId: match._id,
+//           userId:
+//             user._id,
+
+//           matchId:
+//             match._id,
 //         },
 //         {
 //           $set: {
-//             username: user.username,
+//             username:
+//               user.username,
+
 //             scoreA,
 //             scoreB,
 
-//             // өмнө settle болоогүй учраас reset
 //             points: 0,
-//             isCorrect: false,
-//             settled: false,
+
+//             isCorrect:
+//               false,
+
+//             settled:
+//               false,
 //           },
 //         },
 //         {
 //           upsert: true,
 //           new: true,
-//           setDefaultsOnInsert: true,
+//           setDefaultsOnInsert:
+//             true,
 //         },
 //       );
 
-//     return NextResponse.json({
-//       success: true,
-//       prediction,
-//     });
+//     return NextResponse.json(
+//       {
+//         success: true,
+//         prediction,
+//       },
+//       {
+//         headers:
+//           corsHeaders,
+//       },
+//     );
 //   } catch (err) {
 //     console.error(
 //       "PREDICTION SUBMIT ERROR:",
@@ -229,10 +376,13 @@
 
 //     return NextResponse.json(
 //       {
-//         error: "SERVER_ERROR",
+//         error:
+//           "SERVER_ERROR",
 //       },
 //       {
 //         status: 500,
+//         headers:
+//           corsHeaders,
 //       },
 //     );
 //   }
@@ -241,393 +391,205 @@
 
 
 
-
-
-import {
-  NextRequest,
-  NextResponse,
-} from "next/server";
-
+import { NextRequest, NextResponse } from "next/server";
 import jwt from "jsonwebtoken";
+import mongoose from "mongoose";
 
 import { connectDB } from "@/src/lib/mongodb";
-
 import User from "@/src/models/User";
 import Prediction from "@/src/models/Prediction";
 import PredictionMatch from "@/src/models/PredictionMatch";
-
+import PredictionSeason from "@/src/models/PredictionSeason";
 import { getCorsHeaders } from "@/src/lib/cors";
+
+export const dynamic = "force-dynamic";
 
 interface TokenPayload {
   userId: string;
 }
 
-const SECRET =
-  process.env.JWT_SECRET as string;
+const SECRET = process.env.JWT_SECRET as string;
 
-/* ================= TOKEN ================= */
+function getTokenFromRequest(req: NextRequest) {
+  const authorization = req.headers.get("authorization");
 
-function getTokenFromRequest(
-  req: NextRequest,
-) {
-  const authorization =
-    req.headers.get("authorization");
-
-  if (
-    authorization?.startsWith(
-      "Bearer ",
-    )
-  ) {
+  if (authorization?.startsWith("Bearer ")) {
     return authorization.slice(7);
   }
 
+  return req.cookies.get("token")?.value || null;
+}
+
+function validScore(a: number, b: number) {
   return (
-    req.cookies.get("token")?.value ||
-    null
+    (a === 3 && b >= 0 && b <= 2) ||
+    (b === 3 && a >= 0 && a <= 2)
   );
 }
 
-/* ================= SCORE ================= */
-
-function validScore(
-  a: number,
-  b: number,
-) {
-  return (
-    (a === 3 &&
-      b >= 0 &&
-      b <= 2) ||
-    (b === 3 &&
-      a >= 0 &&
-      a <= 2)
-  );
-}
-
-/* ================= OPTIONS ================= */
-
-export async function OPTIONS(
-  req: NextRequest,
-) {
-  const origin =
-    req.headers.get("origin");
-
+export async function OPTIONS(req: NextRequest) {
   return new NextResponse(null, {
     status: 204,
-    headers: getCorsHeaders(origin),
+    headers: getCorsHeaders(req.headers.get("origin")),
   });
 }
 
-/* ================= POST ================= */
+export async function POST(req: NextRequest) {
+  const corsHeaders = getCorsHeaders(
+    req.headers.get("origin"),
+  );
 
-export async function POST(
-  req: NextRequest,
-) {
-  const origin =
-    req.headers.get("origin");
-
-  const corsHeaders =
-    getCorsHeaders(origin);
+  const respond = (
+    error: string,
+    status: number,
+    message?: string,
+  ) =>
+    NextResponse.json(
+      { error, ...(message ? { message } : {}) },
+      { status, headers: corsHeaders },
+    );
 
   try {
-    /* =========================
-       TOKEN
-    ========================= */
+    const token = getTokenFromRequest(req);
 
-    const token =
-      getTokenFromRequest(req);
-
-    if (!token) {
-      return NextResponse.json(
-        {
-          error:
-            "LOGIN_REQUIRED",
-        },
-        {
-          status: 401,
-          headers:
-            corsHeaders,
-        },
-      );
+    if (!token || !SECRET) {
+      return respond("LOGIN_REQUIRED", 401);
     }
 
     let decoded: TokenPayload;
 
     try {
-      decoded =
-        jwt.verify(
-          token,
-          SECRET,
-        ) as TokenPayload;
+      decoded = jwt.verify(token, SECRET) as TokenPayload;
     } catch {
-      return NextResponse.json(
-        {
-          error:
-            "LOGIN_REQUIRED",
-        },
-        {
-          status: 401,
-          headers:
-            corsHeaders,
-        },
-      );
+      return respond("LOGIN_REQUIRED", 401);
     }
 
-    /* =========================
-       DB
-    ========================= */
+    if (!mongoose.isValidObjectId(decoded.userId)) {
+      return respond("LOGIN_REQUIRED", 401);
+    }
 
     await connectDB();
 
-    const user =
-      await User.findById(
-        decoded.userId,
-      ).select(
-        "username proExpires activeDeviceId",
-      );
+    const user = await User.findById(decoded.userId).select(
+      "username proExpires activeDeviceId",
+    );
 
     if (!user) {
-      return NextResponse.json(
-        {
-          error:
-            "LOGIN_REQUIRED",
-        },
-        {
-          status: 401,
-          headers:
-            corsHeaders,
-        },
-      );
+      return respond("LOGIN_REQUIRED", 401);
     }
-
-    /* =========================
-       PRO CHECK
-    ========================= */
 
     const isPro =
       !!user.proExpires &&
-      new Date(
-        user.proExpires,
-      ).getTime() >
-        Date.now();
+      new Date(user.proExpires).getTime() > Date.now();
 
     if (!isPro) {
-      return NextResponse.json(
-        {
-          error:
-            "PRO_REQUIRED",
-        },
-        {
-          status: 403,
-          headers:
-            corsHeaders,
-        },
-      );
+      return respond("PRO_REQUIRED", 403);
     }
 
-    /* =========================
-       BODY
-    ========================= */
+    const body = await req.json();
 
-    const body =
-      await req.json();
+    const matchId = String(body.matchId || "");
 
-    const matchId =
-      String(
-        body.matchId ||
-          "",
-      );
-
-    const scoreA =
-      Number(
-        body.scoreA,
-      );
-
-    const scoreB =
-      Number(
-        body.scoreB,
-      );
-
-    if (!matchId) {
-      return NextResponse.json(
-        {
-          error:
-            "MATCH_REQUIRED",
-        },
-        {
-          status: 400,
-          headers:
-            corsHeaders,
-        },
-      );
+    if (!mongoose.isValidObjectId(matchId)) {
+      return respond("MATCH_REQUIRED", 400);
     }
 
     if (
-      !Number.isInteger(
-        scoreA,
-      ) ||
-      !Number.isInteger(
-        scoreB,
-      )
+      body.scoreA === "" ||
+      body.scoreB === "" ||
+      body.scoreA == null ||
+      body.scoreB == null
     ) {
-      return NextResponse.json(
-        {
-          error:
-            "INVALID_SCORE",
-        },
-        {
-          status: 400,
-          headers:
-            corsHeaders,
-        },
-      );
+      return respond("INVALID_SCORE", 400);
     }
 
-    /* =========================
-       VALID VOLLEYBALL SCORE
-    ========================= */
+    const scoreA = Number(body.scoreA);
+    const scoreB = Number(body.scoreB);
 
     if (
-      !validScore(
-        scoreA,
-        scoreB,
-      )
+      !Number.isInteger(scoreA) ||
+      !Number.isInteger(scoreB) ||
+      !validScore(scoreA, scoreB)
     ) {
-      return NextResponse.json(
-        {
-          error:
-            "INVALID_SCORE",
-
-          message:
-            "Зөв score: 3-0, 3-1, 3-2, 0-3, 1-3, 2-3",
-        },
-        {
-          status: 400,
-          headers:
-            corsHeaders,
-        },
+      return respond(
+        "INVALID_SCORE",
+        400,
+        "Зөв score: 3-0, 3-1, 3-2, 0-3, 1-3, 2-3",
       );
     }
 
-    /* =========================
-       MATCH
-    ========================= */
+    const activeSeason = await PredictionSeason.findOne({
+      active: true,
+      finished: false,
+    }).select("_id");
 
-    const match =
-      await PredictionMatch.findById(
-        matchId,
+    if (!activeSeason) {
+      return respond(
+        "NO_ACTIVE_SEASON",
+        400,
+        "Одоогоор идэвхтэй улирал байхгүй.",
       );
+    }
+
+    const match = await PredictionMatch.findById(matchId);
 
     if (!match) {
-      return NextResponse.json(
-        {
-          error:
-            "MATCH_NOT_FOUND",
-        },
-        {
-          status: 404,
-          headers:
-            corsHeaders,
-        },
-      );
+      return respond("MATCH_NOT_FOUND", 404);
     }
 
     if (
-      !match.predictionOpen
+      !match.seasonId ||
+      String(match.seasonId) !== String(activeSeason._id)
     ) {
-      return NextResponse.json(
-        {
-          error:
-            "PREDICTION_CLOSED",
-        },
-        {
-          status: 400,
-          headers:
-            corsHeaders,
-        },
+      return respond(
+        "SEASON_NOT_ACTIVE",
+        400,
+        "Энэ тоглолт идэвхтэй улиралд хамаарахгүй.",
       );
     }
 
-    if (
-      match.finished ||
-      match.settled
-    ) {
-      return NextResponse.json(
-        {
-          error:
-            "MATCH_FINISHED",
-        },
-        {
-          status: 400,
-          headers:
-            corsHeaders,
-        },
-      );
+    if (match.hidden || !match.predictionOpen) {
+      return respond("PREDICTION_CLOSED", 400);
     }
 
-    /* =========================
-       SAVE / UPDATE
-    ========================= */
+    if (match.finished || match.settled) {
+      return respond("MATCH_FINISHED", 400);
+    }
 
-    const prediction =
-      await Prediction.findOneAndUpdate(
-        {
-          userId:
-            user._id,
-
-          matchId:
-            match._id,
+    const prediction = await Prediction.findOneAndUpdate(
+      {
+        userId: user._id,
+        matchId: match._id,
+      },
+      {
+        $set: {
+          username: user.username,
+          seasonId: activeSeason._id,
+          scoreA,
+          scoreB,
+          points: 0,
+          isCorrect: false,
+          settled: false,
         },
-        {
-          $set: {
-            username:
-              user.username,
-
-            scoreA,
-            scoreB,
-
-            points: 0,
-
-            isCorrect:
-              false,
-
-            settled:
-              false,
-          },
-        },
-        {
-          upsert: true,
-          new: true,
-          setDefaultsOnInsert:
-            true,
-        },
-      );
+      },
+      {
+        upsert: true,
+        new: true,
+        setDefaultsOnInsert: true,
+        runValidators: true,
+      },
+    );
 
     return NextResponse.json(
       {
         success: true,
         prediction,
       },
-      {
-        headers:
-          corsHeaders,
-      },
+      { headers: corsHeaders },
     );
   } catch (err) {
-    console.error(
-      "PREDICTION SUBMIT ERROR:",
-      err,
-    );
+    console.error("PREDICTION SUBMIT ERROR:", err);
 
-    return NextResponse.json(
-      {
-        error:
-          "SERVER_ERROR",
-      },
-      {
-        status: 500,
-        headers:
-          corsHeaders,
-      },
-    );
+    return respond("SERVER_ERROR", 500);
   }
 }
