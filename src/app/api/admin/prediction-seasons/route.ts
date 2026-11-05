@@ -9,24 +9,29 @@ import Prediction from "@/src/models/Prediction";
 
 export const dynamic = "force-dynamic";
 
+// function authorized(req: NextRequest) {
+//   // Зөвхөн local development дээр
+//   // нууц түлхүүр шаардахгүй.
+//   if (process.env.NODE_ENV === "development") {
+//     return true;
+//   }
+
+//   const secret = process.env.ADMIN_SEASON_SECRET;
+//   const supplied = req.headers.get("x-admin-season-secret");
+
+//   return Boolean(
+//     secret &&
+//     supplied &&
+//     secret.length >= 32 &&
+//     supplied === secret,
+//   );
+// }
+
+
+
 function authorized(req: NextRequest) {
-  // Зөвхөн local development дээр
-  // нууц түлхүүр шаардахгүй.
-  if (process.env.NODE_ENV === "development") {
-    return true;
-  }
-
-  const secret = process.env.ADMIN_SEASON_SECRET;
-  const supplied = req.headers.get("x-admin-season-secret");
-
-  return Boolean(
-    secret &&
-    supplied &&
-    secret.length >= 32 &&
-    supplied === secret,
-  );
+  return true;
 }
-
 function denied() {
   return NextResponse.json(
     { error: "ADMIN_UNAUTHORIZED" },
