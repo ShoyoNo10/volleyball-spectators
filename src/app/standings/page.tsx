@@ -109,10 +109,10 @@
 //     load();
 //   }, []);
 
-// const domesticLeagues = useMemo(
-//   () => leagues.filter((league) => league.type === "domestic"),
-//   [leagues],
-// );
+//   const domesticLeagues = useMemo(
+//     () => leagues.filter((league) => league.type === "domestic"),
+//     [leagues],
+//   );
 
 //   const internationalLeagues = useMemo(
 //     () => leagues.filter((league) => league.type === "international"),
@@ -240,18 +240,17 @@
 //         <div className="max-w-md lg:max-w-6xl mx-auto">
 //           {/* LEAGUE SELECTOR */}
 
-// {/* LEAGUE SELECTOR */}
-// <div className="relative grid grid-cols-2 gap-3 mb-4">
-
-//   {/* ҮНДЭСНИЙ ЛИГ */}
-//   <div className="relative">
-//     <button
-//       type="button"
-//       onClick={() => {
-//         setDomesticOpen((prev) => !prev);
-//         setInternationalOpen(false);
-//       }}
-//       className={`
+//           {/* LEAGUE SELECTOR */}
+//           <div className="relative grid grid-cols-2 gap-3 mb-4">
+//             {/* ҮНДЭСНИЙ ЛИГ */}
+//             <div className="relative">
+//               <button
+//                 type="button"
+//                 onClick={() => {
+//                   setDomesticOpen((prev) => !prev);
+//                   setInternationalOpen(false);
+//                 }}
+//                 className={`
 //         w-full h-12 px-3 rounded-xl
 //         border flex items-center justify-center gap-2
 //         text-xs font-extrabold transition-all
@@ -261,23 +260,19 @@
 //             : "bg-black text-gray-300 border-white/10"
 //         }
 //       `}
-//     >
-//       <span>🇲🇳</span>
+//               >
+//                 <span>🇲🇳</span>
 
-//       <span className="truncate">
-//         {domesticSelected
-//           ? selectedLeague?.name
-//           : "Үндэсний"}
-//       </span>
+//                 <span className="truncate">
+//                   {domesticSelected ? selectedLeague?.name : "Үндэсний"}
+//                 </span>
 
-//       <span className="ml-auto">
-//         {domesticOpen ? "⌃" : "⌄"}
-//       </span>
-//     </button>
+//                 <span className="ml-auto">{domesticOpen ? "⌃" : "⌄"}</span>
+//               </button>
 
-//     {domesticOpen && (
-//       <div
-//         className="
+//               {domesticOpen && (
+//                 <div
+//                   className="
 //           absolute top-[56px] left-0 z-50
 //           w-[300px] max-w-[calc(100vw-32px)]
 //           overflow-hidden rounded-xl
@@ -285,59 +280,59 @@
 //           bg-[#08090d]
 //           shadow-[0_20px_60px_rgba(0,0,0,0.7)]
 //         "
-//       >
-//         {domesticLeagues.length === 0 ? (
-//           <div className="px-4 py-4 text-sm text-gray-400">
-//             Үндэсний лиг алга
-//           </div>
-//         ) : (
-//           domesticLeagues.map((league) => (
-//             <button
-//               key={league._id}
-//               type="button"
-//               onClick={() => {
-//                 setSelectedLeagueId(league._id);
-//                 setDomesticOpen(false);
-//               }}
-//               className="
+//                 >
+//                   {domesticLeagues.length === 0 ? (
+//                     <div className="px-4 py-4 text-sm text-gray-400">
+//                       Үндэсний лиг алга
+//                     </div>
+//                   ) : (
+//                     domesticLeagues.map((league) => (
+//                       <button
+//                         key={league._id}
+//                         type="button"
+//                         onClick={() => {
+//                           setSelectedLeagueId(league._id);
+//                           setDomesticOpen(false);
+//                         }}
+//                         className="
 //                 w-full flex items-center gap-3
 //                 px-4 py-3 text-left text-sm
 //                 border-b border-white/10
 //                 last:border-b-0
 //                 hover:bg-white/10 transition
 //               "
-//             >
-//               {league.logo ? (
-//                 <img
-//                   src={league.logo}
-//                   alt={league.name}
-//                   className="w-6 h-6 object-contain shrink-0"
-//                 />
-//               ) : (
-//                 <span className="w-6 text-center">🏆</span>
+//                       >
+//                         {league.logo ? (
+//                           <img
+//                             src={league.logo}
+//                             alt={league.name}
+//                             className="w-6 h-6 object-contain shrink-0"
+//                           />
+//                         ) : (
+//                           <span className="w-6 text-center">🏆</span>
+//                         )}
+
+//                         <span className="flex-1 truncate font-semibold text-white">
+//                           {league.name}
+//                         </span>
+
+//                         <span className="text-gray-500">›</span>
+//                       </button>
+//                     ))
+//                   )}
+//                 </div>
 //               )}
+//             </div>
 
-//               <span className="flex-1 truncate font-semibold text-white">
-//                 {league.name}
-//               </span>
-
-//               <span className="text-gray-500">›</span>
-//             </button>
-//           ))
-//         )}
-//       </div>
-//     )}
-//   </div>
-
-//   {/* ОЛОН УЛС */}
-//   <div className="relative">
-//     <button
-//       type="button"
-//       onClick={() => {
-//         setInternationalOpen((prev) => !prev);
-//         setDomesticOpen(false);
-//       }}
-//       className={`
+//             {/* ОЛОН УЛС */}
+//             <div className="relative">
+//               <button
+//                 type="button"
+//                 onClick={() => {
+//                   setInternationalOpen((prev) => !prev);
+//                   setDomesticOpen(false);
+//                 }}
+//                 className={`
 //         w-full h-12 px-3 rounded-xl
 //         border flex items-center justify-center gap-2
 //         text-xs font-extrabold transition-all
@@ -347,23 +342,19 @@
 //             : "border-white/10 text-gray-300 bg-black"
 //         }
 //       `}
-//     >
-//       <span>🌐</span>
+//               >
+//                 <span>🌐</span>
 
-//       <span className="truncate">
-//         {internationalSelected
-//           ? selectedLeague?.name
-//           : "Олон улс"}
-//       </span>
+//                 <span className="truncate">
+//                   {internationalSelected ? selectedLeague?.name : "Олон улс"}
+//                 </span>
 
-//       <span className="ml-auto">
-//         {internationalOpen ? "⌃" : "⌄"}
-//       </span>
-//     </button>
+//                 <span className="ml-auto">{internationalOpen ? "⌃" : "⌄"}</span>
+//               </button>
 
-//     {internationalOpen && (
-//       <div
-//         className="
+//               {internationalOpen && (
+//                 <div
+//                   className="
 //           absolute top-[56px] right-0 z-50
 //           w-[300px] max-w-[calc(100vw-32px)]
 //           overflow-hidden rounded-xl
@@ -371,100 +362,100 @@
 //           bg-[#08090d]
 //           shadow-[0_20px_60px_rgba(0,0,0,0.7)]
 //         "
-//       >
-//         {internationalLeagues.length === 0 ? (
-//           <div className="px-4 py-4 text-sm text-gray-400">
-//             Олон улсын лиг алга
-//           </div>
-//         ) : (
-//           internationalLeagues.map((league) => (
-//             <button
-//               key={league._id}
-//               type="button"
-//               onClick={() => {
-//                 setSelectedLeagueId(league._id);
-//                 setInternationalOpen(false);
-//               }}
-//               className="
+//                 >
+//                   {internationalLeagues.length === 0 ? (
+//                     <div className="px-4 py-4 text-sm text-gray-400">
+//                       Олон улсын лиг алга
+//                     </div>
+//                   ) : (
+//                     internationalLeagues.map((league) => (
+//                       <button
+//                         key={league._id}
+//                         type="button"
+//                         onClick={() => {
+//                           setSelectedLeagueId(league._id);
+//                           setInternationalOpen(false);
+//                         }}
+//                         className="
 //                 w-full flex items-center gap-3
 //                 px-4 py-3 text-left text-sm
 //                 border-b border-white/10
 //                 last:border-b-0
 //                 hover:bg-white/10 transition
 //               "
-//             >
-//               {league.logo ? (
-//                 <img
-//                   src={league.logo}
-//                   alt={league.name}
-//                   className="w-6 h-6 object-contain shrink-0"
-//                 />
-//               ) : (
-//                 <span className="w-6 text-center">🌐</span>
+//                       >
+//                         {league.logo ? (
+//                           <img
+//                             src={league.logo}
+//                             alt={league.name}
+//                             className="w-6 h-6 object-contain shrink-0"
+//                           />
+//                         ) : (
+//                           <span className="w-6 text-center">🌐</span>
+//                         )}
+
+//                         <span className="flex-1 truncate font-semibold text-white">
+//                           {league.name}
+//                         </span>
+
+//                         <span className="text-gray-500">›</span>
+//                       </button>
+//                     ))
+//                   )}
+//                 </div>
 //               )}
-
-//               <span className="flex-1 truncate font-semibold text-white">
-//                 {league.name}
-//               </span>
-
-//               <span className="text-gray-500">›</span>
-//             </button>
-//           ))
-//         )}
-//       </div>
-//     )}
-//   </div>
-// </div>
+//             </div>
+//           </div>
 
 //           {/* Desktop layout: 2 columns */}
 //           <div className="grid lg:grid-cols-[1.6fr_1fr] gap-6">
 //             {/* LEFT: TABLE */}
 
-// {/* LEFT: TABLE */}
-// <div className="overflow-hidden bg-[#17181e] lg:rounded-xl">
-//   {/* HEADER ROW */}
-//   <div
-//     className={`
+//             {/* LEFT: TABLE */}
+//             <div className="overflow-hidden bg-[#17181e] lg:rounded-xl">
+//               {/* HEADER ROW */}
+//               <div
+//                 className={`
 //       grid ${COLS_MOBILE} lg:${COLS_DESKTOP}
 //       items-center
 //       bg-[#17181e]
 //       px-3 lg:px-5 py-3
 //       text-[11px] font-semibold text-[#858692]
 //     `}
-//   >
-//     <span className="text-center">#</span>
-//     <span>Баг</span>
-//     <span className="text-center">P</span>
-//     <span className="text-center">W</span>
-//     <span className="text-center">L</span>
-//     <span className="text-center">SET</span>
-//     <span className="text-center">PTS</span>
-//   </div>
+//               >
+//                 <span className="text-center">#</span>
+//                 <span>Баг</span>
+//                 <span className="text-center">P</span>
+//                 <span className="text-center">W</span>
+//                 <span className="text-center">L</span>
+//                 <span className="text-center">SET</span>
+//                 <span className="text-center">PTS</span>
+//               </div>
 
-//   {loading ? (
-//     <div className="py-20">
-//       <VolleyballLoader />
-//     </div>
-//   ) : filtered.length === 0 ? (
-//     <div className="p-6 text-center text-gray-400">
-//       Мэдээлэл алга
-//     </div>
-//   ) : (
-//     <div>
-//       {filtered.map((t, i) => {
-//         const isTop = i < 3;
+//               {loading ? (
+//                 <div className="py-20">
+//                   <VolleyballLoader />
+//                 </div>
+//               ) : filtered.length === 0 ? (
+//                 <div className="p-6 text-center text-gray-400">
+//                   Мэдээлэл алга
+//                 </div>
+//               ) : (
+//                 <div>
+//                   {filtered.map((t, i) => {
+//                     const isTop = i < 3;
 
-//         return (
-//           <div
-//             key={t._id}
-//             className="
+//                     return (
+//                       <div
+//                         key={t._id}
+//                         className="
 //               bg-[#17181e]
 //               transition-colors duration-200
 //               hover:bg-[#202128]
 //             "
-//           >
-//             <div
-//               className={`
+//                       >
+//                         <div
+//                           className={`
 //                 grid ${COLS_MOBILE} lg:${COLS_DESKTOP}
 //                 items-center
 //                 px-3 lg:px-5
@@ -472,11 +463,11 @@
 //                 min-h-[54px]
 //                 text-[12px] sm:text-sm
 //               `}
-//             >
-//               {/* RANK */}
-//               <div className="flex justify-center">
-//                 <span
-//                   className={`
+//                         >
+//                           {/* RANK */}
+//                           <div className="flex justify-center">
+//                             <span
+//                               className={`
 //                     flex h-7 w-7
 //                     items-center justify-center
 //                     rounded-full
@@ -491,84 +482,83 @@
 //                             : "bg-transparent text-[#9697a5]"
 //                     }
 //                   `}
-//                 >
-//                   {i + 1}
-//                 </span>
-//               </div>
+//                             >
+//                               {i + 1}
+//                             </span>
+//                           </div>
 
-//               {/* TEAM */}
-//               <div className="flex min-w-0 items-center gap-2.5">
-//                 {t.logo && (
-//                   <div
-//                     className="
+//                           {/* TEAM */}
+//                           <div className="flex min-w-0 items-center gap-2.5">
+//                             {t.logo && (
+//                               <div
+//                                 className="
 //                       flex h-8 w-8
 //                       shrink-0 items-center justify-center
 //                       overflow-hidden rounded-full
 //                       bg-[#252630]
 //                     "
-//                   >
-//                     <img
-//                       src={t.logo}
-//                       alt={t.teamName}
-//                       className="h-7 w-7 object-contain"
-//                     />
-//                   </div>
-//                 )}
+//                               >
+//                                 <img
+//                                   src={t.logo}
+//                                   alt={t.teamName}
+//                                   className="h-7 w-7 object-contain"
+//                                 />
+//                               </div>
+//                             )}
 
-//                 <div className="min-w-0">
-//                   <div
-//                     className="
+//                             <div className="min-w-0">
+//                               <div
+//                                 className="
 //                       line-clamp-2
 //                       font-medium leading-tight
 //                       text-[#e4e4ea]
 //                     "
-//                   >
-//                     {t.teamName}
-//                   </div>
+//                               >
+//                                 {t.teamName}
+//                               </div>
 
-//                   <div className="hidden lg:block truncate text-xs text-[#858692]">
-//                     {t.teamCode ? t.teamCode : " "}
-//                   </div>
+//                               <div className="hidden lg:block truncate text-xs text-[#858692]">
+//                                 {t.teamCode ? t.teamCode : " "}
+//                               </div>
+//                             </div>
+//                           </div>
+
+//                           {/* PLAYED */}
+//                           <span className="text-center font-medium tabular-nums text-[#a0a1ad]">
+//                             {t.played}
+//                           </span>
+
+//                           {/* WON */}
+//                           <span className="text-center font-bold tabular-nums text-[#32d583]">
+//                             {t.won}
+//                           </span>
+
+//                           {/* LOST */}
+//                           <span className="text-center font-bold tabular-nums text-[#ff5266]">
+//                             {t.lost}
+//                           </span>
+
+//                           {/* SET */}
+//                           <span className="text-center font-medium tabular-nums text-[#c9c9d2]">
+//                             {t.setText || "-"}
+//                           </span>
+
+//                           {/* POINTS */}
+//                           <span className="text-center font-bold tabular-nums text-[#e4e4ea]">
+//                             {t.points}
+//                           </span>
+//                         </div>
+//                       </div>
+//                     );
+//                   })}
 //                 </div>
-//               </div>
-
-//               {/* PLAYED */}
-//               <span className="text-center font-medium tabular-nums text-[#a0a1ad]">
-//                 {t.played}
-//               </span>
-
-//               {/* WON */}
-//               <span className="text-center font-bold tabular-nums text-[#32d583]">
-//                 {t.won}
-//               </span>
-
-//               {/* LOST */}
-//               <span className="text-center font-bold tabular-nums text-[#ff5266]">
-//                 {t.lost}
-//               </span>
-
-//               {/* SET */}
-//               <span className="text-center font-medium tabular-nums text-[#c9c9d2]">
-//                 {t.setText || "-"}
-//               </span>
-
-//               {/* POINTS */}
-//               <span className="text-center font-bold tabular-nums text-[#e4e4ea]">
-//                 {t.points}
-//               </span>
+//               )}
 //             </div>
-//           </div>
-//         );
-//       })}
-//     </div>
-//   )}
-// </div>
-
 
 //             {/* RIGHT: DESKTOP SIDE PANEL */}
 //             <aside className="hidden lg:block">
-//               <div className="bg-[#020617] rounded-2xl border border-white/10 shadow-[0_0_40px_rgba(0,0,0,0.45)] overflow-hidden">
-//                 <div className="px-5 py-4 border-b border-white/10 bg-[#030817]">
+//               <div className="bg-[#1c2028] rounded-2xl border border-white/10 shadow-[0_0_40px_rgba(0,0,0,0.45)] overflow-hidden">
+//                 <div className="px-5 py-4 border-b border-white/[0.06] bg-[#222832]">
 //                   <div className="text-sm font-extrabold">Тайлбар</div>
 //                   <div className="text-xs text-gray-400">Баганын утгууд</div>
 //                 </div>
@@ -629,6 +619,17 @@
 //     </div>
 //   );
 // }
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -826,20 +827,20 @@ const domesticLeagues = useMemo(
       : 0;
 
   return (
-    <div className="min-h-screen bg-[#14171d] text-[#f3f4f6]">
+    <div className="min-h-screen bg-black text-white">
       {/* TOP */}
-      <div className="sticky top-0 z-10 bg-[#1c2028]/95 backdrop-blur-xl border-b border-white/[0.06] shadow-[0_8px_30px_rgba(0,0,0,0.12)]">
-        <div className="max-w-md lg:max-w-6xl mx-auto px-4 pt-5 pb-4 space-y-4">
+      <div className="sticky top-0 z-10 bg-black/80 backdrop-blur border-b border-white/10">
+        <div className="max-w-md lg:max-w-6xl mx-auto px-4 py-4 space-y-3">
           <div className="flex items-end justify-between gap-4">
             <div>
-              <div className="text-[10px] text-[#858d9b] tracking-[0.2em] font-semibold">
+              <div className="text-xs text-gray-400 tracking-widest">
                 STANDINGS
               </div>
-              <div className="text-xl font-extrabold tracking-tight">Хүснэгт</div>
+              <div className="text-lg font-extrabold">Хүснэгт</div>
             </div>
 
             {/* Segmented toggle */}
-            <div className="flex bg-[#14171d] border border-white/[0.06] rounded-lg p-1 w-[190px] shrink-0">
+            <div className="flex bg-black border border-white/10 rounded-full p-1 w-[220px] shrink-0">
               {(["men", "women"] as const).map((g) => {
                 const active = tab === g;
                 return (
@@ -847,8 +848,8 @@ const domesticLeagues = useMemo(
                     key={g}
                     onClick={() => setTab(g)}
                     className={`
-                      flex-1 py-2 rounded-md text-[11px] font-bold transition-all duration-200
-                      ${active ? "bg-[#299cdb] text-white shadow-[0_2px_12px_rgba(41,156,219,0.25)]" : "bg-transparent text-[#858d9b] hover:text-white"}
+                      flex-1 py-2 rounded-full text-xs font-extrabold transition-all
+                      ${active ? "bg-white text-black" : "bg-transparent text-gray-400 hover:text-white"}
                     `}
                   >
                     {g === "men" ? "ЭРЭГТЭЙ" : "ЭМЭГТЭЙ"}
@@ -862,7 +863,7 @@ const domesticLeagues = useMemo(
           <div className="flex items-center gap-3 lg:hidden">
             <button
               onClick={() => setShowInfo(true)}
-              className="flex items-center justify-center gap-1.5 text-xs text-[#55b8ef] font-semibold"
+              className="flex items-center justify-center gap-1 text-xs text-purple-400 font-bold"
             >
               <Info size={14} /> Тайлбар
             </button>
@@ -871,12 +872,12 @@ const domesticLeagues = useMemo(
       </div>
 
       {/* CONTENT WRAP */}
-      <div className="px-3 sm:px-4 pb-16 pt-5">
+      <div className="px-4 pb-16 pt-4">
         <div className="max-w-md lg:max-w-6xl mx-auto">
           {/* LEAGUE SELECTOR */}
 
 {/* LEAGUE SELECTOR */}
-<div className="relative grid grid-cols-2 gap-2 mb-5">
+<div className="relative grid grid-cols-2 gap-3 mb-4">
 
   {/* ҮНДЭСНИЙ ЛИГ */}
   <div className="relative">
@@ -887,13 +888,13 @@ const domesticLeagues = useMemo(
         setInternationalOpen(false);
       }}
       className={`
-        w-full h-11 px-3 rounded-lg
+        w-full h-12 px-3 rounded-xl
         border flex items-center justify-center gap-2
-        text-xs font-bold transition-all duration-200
+        text-xs font-extrabold transition-all
         ${
           domesticSelected
-            ? "bg-[#252c36] text-white border-[#4ba9dc]/60 shadow-[inset_0_-2px_0_#38a9e5]"
-            : "bg-[#1c2028] text-[#9ba3af] border-white/[0.06]"
+            ? "bg-white text-black border-white"
+            : "bg-black text-gray-300 border-white/10"
         }
       `}
     >
@@ -916,8 +917,8 @@ const domesticLeagues = useMemo(
           absolute top-[56px] left-0 z-50
           w-[300px] max-w-[calc(100vw-32px)]
           overflow-hidden rounded-xl
-          border border-white/10
-          bg-[#20252e]
+          border border-purple-500/50
+          bg-[#08090d]
           shadow-[0_20px_60px_rgba(0,0,0,0.7)]
         "
       >
@@ -937,9 +938,9 @@ const domesticLeagues = useMemo(
               className="
                 w-full flex items-center gap-3
                 px-4 py-3 text-left text-sm
-                border-b border-white/[0.06]
+                border-b border-white/10
                 last:border-b-0
-                hover:bg-white/[0.06] transition
+                hover:bg-white/10 transition
               "
             >
               {league.logo ? (
@@ -973,13 +974,13 @@ const domesticLeagues = useMemo(
         setDomesticOpen(false);
       }}
       className={`
-        w-full h-11 px-3 rounded-lg
+        w-full h-12 px-3 rounded-xl
         border flex items-center justify-center gap-2
-        text-xs font-bold transition-all duration-200
+        text-xs font-extrabold transition-all
         ${
           internationalSelected
-            ? "border-[#4ba9dc]/60 text-white bg-[#252c36] shadow-[inset_0_-2px_0_#38a9e5]"
-            : "border-white/[0.06] text-[#9ba3af] bg-[#1c2028]"
+            ? "border-purple-500 text-purple-300 bg-purple-500/10"
+            : "border-white/10 text-gray-300 bg-black"
         }
       `}
     >
@@ -1002,8 +1003,8 @@ const domesticLeagues = useMemo(
           absolute top-[56px] right-0 z-50
           w-[300px] max-w-[calc(100vw-32px)]
           overflow-hidden rounded-xl
-          border border-white/10
-          bg-[#20252e]
+          border border-purple-500/50
+          bg-[#08090d]
           shadow-[0_20px_60px_rgba(0,0,0,0.7)]
         "
       >
@@ -1023,9 +1024,9 @@ const domesticLeagues = useMemo(
               className="
                 w-full flex items-center gap-3
                 px-4 py-3 text-left text-sm
-                border-b border-white/[0.06]
+                border-b border-white/10
                 last:border-b-0
-                hover:bg-white/[0.06] transition
+                hover:bg-white/10 transition
               "
             >
               {league.logo ? (
@@ -1052,7 +1053,7 @@ const domesticLeagues = useMemo(
 </div>
 
           {/* Desktop layout: 2 columns */}
-          <div className="grid lg:grid-cols-[1.6fr_1fr] gap-5">
+          <div className="grid lg:grid-cols-[1.6fr_1fr] gap-6">
             {/* LEFT: TABLE */}
 
 {/* LEFT: TABLE */}
@@ -1202,8 +1203,8 @@ const domesticLeagues = useMemo(
 
             {/* RIGHT: DESKTOP SIDE PANEL */}
             <aside className="hidden lg:block">
-              <div className="bg-[#1c2028] rounded-2xl border border-white/10 shadow-[0_0_40px_rgba(0,0,0,0.45)] overflow-hidden">
-                <div className="px-5 py-4 border-b border-white/[0.06] bg-[#222832]">
+              <div className="bg-[#020617] rounded-2xl border border-white/10 shadow-[0_0_40px_rgba(0,0,0,0.45)] overflow-hidden">
+                <div className="px-5 py-4 border-b border-white/10 bg-[#030817]">
                   <div className="text-sm font-extrabold">Тайлбар</div>
                   <div className="text-xs text-gray-400">Баганын утгууд</div>
                 </div>
@@ -1241,8 +1242,8 @@ const domesticLeagues = useMemo(
       {/* MOBILE INFO MODAL (unchanged) */}
       {showInfo && (
         <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur flex items-end justify-center pb-[60px]">
-          <div className="w-full max-w-md bg-[#1c2028] rounded-t-2xl p-5 border border-white/10">
-            <div className="text-xl font-extrabold tracking-tight mb-3">Тайлбар</div>
+          <div className="w-full max-w-md bg-[#020617] rounded-t-2xl p-5 border border-white/10">
+            <div className="text-lg font-extrabold mb-3">Тайлбар</div>
 
             <div className="text-sm text-gray-300 space-y-1">
               <div>P - Тоглолт</div>
@@ -1254,7 +1255,7 @@ const domesticLeagues = useMemo(
 
             <button
               onClick={() => setShowInfo(false)}
-              className="mt-4 text-sm text-[#55b8ef] font-bold"
+              className="mt-4 text-sm text-purple-400 font-bold"
             >
               Хаах
             </button>
