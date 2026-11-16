@@ -218,132 +218,96 @@ export default function Navbar() {
             />
           </Link>
 
-          <div className="flex items-center gap-2 ml-auto">
-            {loadingMe ? (
-              <div className="w-20 h-9 rounded-full bg-white/10 animate-pulse" />
-            ) : me.user ? (
 
+<div className="flex items-center gap-2 ml-auto">
+  {loadingMe ? (
+    <div className="w-20 h-9 rounded-full bg-white/10 animate-pulse" />
+  ) : me.user ? (
+    <div
+      className="
+  group relative flex h-11 max-w-[150px] items-center
+px-1 gap-1
+        overflow-hidden rounded-full
+        border border-white/15
+        bg-gradient-to-r from-[#222329] via-[#211e2b] to-[#27183c]
+        shadow-[0_3px_16px_rgba(0,0,0,0.35)]
+        transition-all duration-300
+        hover:border-purple-400/40
+      "
+    >
+      {/* USERNAME */}
+
+{/* USERNAME AVATAR */}
 <button
   onClick={() => setShowProfile(true)}
-  className="
-    group relative flex max-w-[210px] items-center
-    gap-2 overflow-hidden rounded-full
-    border border-white/15
-    bg-gradient-to-r from-[#222329] via-[#211e2b] to-[#27183c]
-    py-1.5 pl-3 pr-2
-    shadow-[0_3px_16px_rgba(0,0,0,0.35)]
-    transition-all duration-300
-    hover:border-purple-400/40
-    active:scale-[0.97]
-  "
+  className="flex h-full shrink-0 items-center pl-1 pr-1 active:scale-95 transition-transform"
 >
-  <User2 className="h-4 w-4 shrink-0 text-white/80" />
-
-  <span className="truncate text-[12px] font-bold text-white">
-    {me.user}
+  <span
+    className="
+      flex h-8 w-8 shrink-0
+      items-center justify-center
+      rounded-full
+      bg-gradient-to-br from-[#f43f4f] to-[#bd172b]
+      border border-red-300/20
+      text-[14px] font-black uppercase text-white
+      shadow-[0_2px_10px_rgba(239,68,68,0.25)]
+    "
+  >
+    {me.user?.charAt(0).toUpperCase()}
   </span>
-
-  {me.isPro && (
-    <>
-      <span className="mx-0.5 h-5 w-px shrink-0 bg-white/20" />
-
-      <span className="relative flex h-8 w-8 shrink-0 items-center justify-center">
-        {/* Animated glow */}
-        <span
-          className="
-            absolute inset-0 rounded-full
-            bg-gradient-to-r from-purple-500/40 via-fuchsia-400/40 to-cyan-400/40
-            blur-md animate-pulse
-          "
-        />
-
-        {/* Diamond */}
-        <Gem
-          strokeWidth={1.8}
-          className="
-            relative z-10 h-6 w-6
-            fill-purple-400/15
-            text-[#d8b4fe]
-            drop-shadow-[0_0_7px_rgba(192,132,252,0.9)]
-            animate-[diamondFloat_3s_ease-in-out_infinite]
-          "
-        />
-      </span>
-    </>
-  )}
 </button>
 
-            ) : (
-              <Link
-                href="/login"
-                className="px-3 py-2 rounded-full border border-white/20 hover:bg-white/10 text-xs font-semibold"
-              >
-                Нэвтрэх
-              </Link>
-            )}
 
-            <button
-              className="md:hidden text-2xl"
-              onClick={() => setOpen(!open)}
-            >
-              ☰
-            </button>
+      {/* PRO DIAMOND */}
+      {me.isPro && (
+        <span className="relative flex h-8 w-8 shrink-0 items-center justify-center">
+          <span
+            className="
+              absolute inset-0 rounded-full
+              bg-gradient-to-r from-purple-500/40 via-fuchsia-400/40 to-cyan-400/40
+              blur-md animate-pulse
+            "
+          />
 
-            <div className="hidden md:flex items-center gap-3 ml-4">
-              <div className="flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-2 py-1">
-                <Link
-                  href="/ranking"
-                  className="group flex items-center gap-2 px-3 py-2 rounded-full text-sm font-semibold text-white/90 hover:text-white hover:bg-white/10 transition"
-                >
-                  <Globe className="w-4 h-4" />
-                  Дэлхийн чансаа
-                </Link>
+          <Gem
+            strokeWidth={1.8}
+            className="
+              relative z-10 h-5 w-5
+              fill-purple-400/15
+              text-[#d8b4fe]
+              drop-shadow-[0_0_7px_rgba(192,132,252,0.9)]
+              animate-[diamondFloat_3s_ease-in-out_infinite]
+            "
+          />
+        </span>
+      )}
 
-                <Link
-                  href="/contact"
-                  className="group flex items-center gap-2 px-3 py-2 rounded-full text-sm font-semibold text-white/90 hover:text-white hover:bg-white/10 transition"
-                >
-                  <Phone className="w-4 h-4" />
-                  Холбогдох
-                </Link>
-                <Link
-                  href="/prediction"
-                  className="group flex items-center gap-2 px-3 py-2 rounded-full text-sm font-semibold text-white/90 hover:text-white hover:bg-white/10 transition"
-                >
-                  <Dices className="w-4 h-4" />
-                  Таамаг
-                </Link>
-              </div>
+      {/* HAMBURGER */}
+      <button
+        onClick={() => setOpen(!open)}
+        className="
+          md:hidden flex h-full w-9 shrink-0
+          items-center justify-center
+          text-[21px] text-white/90
+          transition hover:text-white
+          active:scale-95
+        "
+      >
+        ☰
+      </button>
+    </div>
+  ) : (
+    <Link
+      href="/login"
+      className="px-3 py-2 rounded-full border border-white/20 hover:bg-white/10 text-xs font-semibold"
+    >
+      Нэвтрэх
+    </Link>
+  )}
 
-              <div className="flex items-center gap-2 pl-2">
-                {!me.user ? (
-                  <>
-                    <Link
-                      href="/login"
-                      className="px-4 py-2 rounded-full border border-white/20 bg-white/5 hover:bg-white/10 text-sm font-semibold transition"
-                    >
-                      Нэвтрэх
-                    </Link>
+  {/* ЭНДЭЭС ЦААШ DESKTOP MENU ХУУЧНААРАА */}
+</div>
 
-                    <Link
-                      href="/signup"
-                      className="px-4 py-2 rounded-full text-sm font-bold text-black bg-white hover:bg-white/90 transition"
-                    >
-                      Бүртгүүлэх
-                    </Link>
-                  </>
-                ) : (
-                  <button
-                    onClick={logout}
-                    className="group flex items-center gap-2 px-4 py-2 rounded-full bg-red-500/15 border border-red-400/30 hover:bg-red-500/25 transition text-sm font-semibold"
-                  >
-                    <LogOut className="w-4 h-4" />
-                    Гарах
-                  </button>
-                )}
-              </div>
-            </div>
-          </div>
         </div>
 
         {/* MOBILE */}
