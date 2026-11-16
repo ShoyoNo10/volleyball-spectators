@@ -1,7 +1,11 @@
 
+
+
+
 import { NextRequest, NextResponse } from "next/server";
 import mongoose from "mongoose";
 import { randomUUID } from "node:crypto";
+
 import { connectDB } from "@/src/lib/mongodb";
 import { getQpayToken } from "@/src/lib/qpay";
 import Product from "@/src/models/shop/Product";
@@ -9,10 +13,16 @@ import Order from "@/src/models/shop/Order";
 
 export const runtime = "nodejs";
 
+const MIN_DELIVERY_SUBTOTAL = 50000;
+const DELIVERY_FEE = 5000;
+
 type CartInput = {
   productId: string;
+  variantId?: string;
   quantity: number;
 };
+
+type DeliveryMethod = "pickup" | "delivery";
 
 type QPayResponse = {
   invoice_id?: string;
@@ -28,8 +38,11 @@ type QPayResponse = {
 };
 
 export async function POST(req: NextRequest) {
+  let createdOrderId: mongoose.Types.ObjectId | null = null;
+
   try {
     const origin = req.headers.get("origin");
+
     if (origin !== req.nextUrl.origin) {
       return NextResponse.json(
         { error: "Invalid origin" },
@@ -39,8 +52,10 @@ export async function POST(req: NextRequest) {
 
     const body = await req.json();
 
-    const customer = body.customer;
-    const items = body.items as CartInput[];
+    const customer = body?.customer;
+    const items: CartInput[] = body?.items;
+    const deliveryMethod: DeliveryMethod =
+      body?.deliveryMethod;
 
     if (
       !customer ||
@@ -49,12 +64,10 @@ export async function POST(req: NextRequest) {
       customer.name.length > 100 ||
       typeof customer.phone !== "string" ||
       !/^[0-9+()\s-]{8,20}$/.test(customer.phone) ||
-      typeof customer.address !== "string" ||
-      customer.address.trim().length < 5 ||
-      customer.address.length > 500 ||
       (customer.note !== undefined &&
         (typeof customer.note !== "string" ||
           customer.note.length > 1000)) ||
+      !["pickup", "delivery"].includes(deliveryMethod) ||
       !Array.isArray(items) ||
       items.length === 0 ||
       items.length > 30
@@ -65,28 +78,63 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    if (
+      deliveryMethod === "delivery" &&
+      (typeof customer.address !== "string" ||
+        customer.address.trim().length < 5 ||
+        customer.address.length > 500)
+    ) {
+      return NextResponse.json(
+        { error: "Хүргэлтийн хаягаа оруулна уу" },
+        { status: 400 }
+      );
+    }
+
     const seen = new Set<string>();
+    const requestedByProduct = new Map<string, number>();
 
     for (const item of items) {
       if (
+        !item ||
+        typeof item.productId !== "string" ||
         !mongoose.isValidObjectId(item.productId) ||
+        (item.variantId !== undefined &&
+          (typeof item.variantId !== "string" ||
+            !mongoose.isValidObjectId(item.variantId))) ||
         !Number.isSafeInteger(item.quantity) ||
         item.quantity < 1 ||
-        item.quantity > 100 ||
-        seen.has(item.productId)
+        item.quantity > 100
       ) {
         return NextResponse.json(
           { error: "Сагсны мэдээлэл буруу" },
           { status: 400 }
         );
       }
-      seen.add(item.productId);
+
+      const key = `${item.productId}:${item.variantId || ""}`;
+
+      if (seen.has(key)) {
+        return NextResponse.json(
+          { error: "Сагсанд давхардсан бараа байна" },
+          { status: 400 }
+        );
+      }
+
+      seen.add(key);
+
+      requestedByProduct.set(
+        item.productId,
+        (requestedByProduct.get(item.productId) || 0) +
+          item.quantity
+      );
     }
 
     await connectDB();
 
     const products = await Product.find({
-      _id: { $in: items.map((i) => i.productId) },
+      _id: {
+        $in: [...requestedByProduct.keys()],
+      },
       active: true,
     }).lean();
 
@@ -99,36 +147,167 @@ export async function POST(req: NextRequest) {
     for (const item of items) {
       const product = productMap.get(item.productId);
 
-      if (!product || product.stock < item.quantity) {
+      if (!product) {
         return NextResponse.json(
-          { error: "Барааны үлдэгдэл хүрэлцэхгүй байна" },
+          { error: "Бараа олдсонгүй" },
+          { status: 409 }
+        );
+      }
+
+      // Захиалгаар авах бараа тусдаа урсгалтай.
+      if (product.availability === "preorder") {
+        return NextResponse.json(
+          {
+            error: `${product.name} нь захиалгаар авах бараа байна`,
+          },
+          { status: 409 }
+        );
+      }
+
+      const hasVariants =
+        product.hasColors === true ||
+        product.hasSizes === true;
+
+      const discountedPrice =
+        typeof product.salePrice === "number" &&
+        Number.isSafeInteger(product.salePrice) &&
+        product.salePrice >= 0 &&
+        product.salePrice < product.price
+          ? product.salePrice
+          : product.price;
+
+      let price = discountedPrice;
+      let stock = product.stock;
+
+      let variantId: mongoose.Types.ObjectId | null = null;
+      let color = "";
+      let size = "";
+
+      if (hasVariants) {
+        if (!item.variantId) {
+          return NextResponse.json(
+            { error: "Өнгө, размерын сонголт дутуу байна" },
+            { status: 400 }
+          );
+        }
+
+        const variant = product.variants?.find(
+          (v: {
+            _id: mongoose.Types.ObjectId;
+            color: string;
+            size: string;
+            stock: number;
+            price: number | null;
+          }) => String(v._id) === item.variantId
+        );
+
+        if (!variant) {
+          return NextResponse.json(
+            { error: "Сонгосон хувилбар олдсонгүй" },
+            { status: 409 }
+          );
+        }
+
+        variantId = new mongoose.Types.ObjectId(
+          item.variantId
+        );
+
+        color = variant.color || "";
+        size = variant.size || "";
+        stock = variant.stock;
+
+        // Тусдаа үнэ байвал хямдралаас давуу.
+        price =
+          variant.price !== null &&
+          variant.price !== undefined
+            ? variant.price
+            : discountedPrice;
+      } else if (item.variantId) {
+        return NextResponse.json(
+          { error: "Бараанд хувилбар байхгүй" },
+          { status: 400 }
+        );
+      }
+
+      if (
+        !Number.isSafeInteger(price) ||
+        price < 0 ||
+        !Number.isSafeInteger(stock) ||
+        stock < item.quantity ||
+        !Number.isSafeInteger(product.stock) ||
+        product.stock <
+          (requestedByProduct.get(item.productId) || 0)
+      ) {
+        return NextResponse.json(
+          {
+            error:
+              "Барааны үнэ эсвэл үлдэгдэл буруу байна",
+          },
           { status: 409 }
         );
       }
 
       orderItems.push({
         productId: product._id,
+        variantId,
+        color,
+        size,
         name: product.name,
         image: product.images?.[0] || "",
-        price: product.price,
+        price,
         quantity: item.quantity,
       });
     }
 
     const subtotal = orderItems.reduce(
-      (sum, item) => sum + item.price * item.quantity,
+      (sum, item) =>
+        sum + item.price * item.quantity,
       0
     );
 
-    if (!Number.isSafeInteger(subtotal) || subtotal <= 0) {
+    if (
+      !Number.isSafeInteger(subtotal) ||
+      subtotal <= 0
+    ) {
       return NextResponse.json(
         { error: "Нийт дүн буруу" },
         { status: 400 }
       );
     }
 
-    const deliveryFee = 0;
+    if (
+      deliveryMethod === "delivery" &&
+      subtotal < MIN_DELIVERY_SUBTOTAL
+    ) {
+      return NextResponse.json(
+        {
+          error:
+            "Хүргэлтээр авахын тулд барааны дүн 50,000₮-өөс багагүй байх ёстой",
+        },
+        { status: 400 }
+      );
+    }
+
+    const deliveryFee =
+      deliveryMethod === "delivery"
+        ? DELIVERY_FEE
+        : 0;
+
     const total = subtotal + deliveryFee;
+
+    if (!Number.isSafeInteger(total)) {
+      return NextResponse.json(
+        { error: "Нийт төлбөрийн дүн буруу" },
+        { status: 400 }
+      );
+    }
+
+    const baseUrl = process.env.BASE_URL;
+    const invoiceCode = process.env.QPAY_INVOICE_CODE;
+
+    if (!baseUrl || !invoiceCode) {
+      throw new Error("QPay configuration missing");
+    }
 
     const senderInvoiceNo = `SHOP-${randomUUID()}`;
 
@@ -137,9 +316,16 @@ export async function POST(req: NextRequest) {
       customer: {
         name: customer.name.trim(),
         phone: customer.phone.trim(),
-        address: customer.address.trim(),
-        note: (customer.note || "").trim(),
+        address:
+          deliveryMethod === "delivery"
+            ? customer.address.trim()
+            : "Өөрөө авах",
+        note:
+          typeof customer.note === "string"
+            ? customer.note.trim()
+            : "",
       },
+      deliveryMethod,
       subtotal,
       deliveryFee,
       total,
@@ -147,17 +333,13 @@ export async function POST(req: NextRequest) {
       paymentStatus: "PENDING",
     });
 
-    const token = await getQpayToken();
-
-    const baseUrl = process.env.BASE_URL;
-
-    if (!baseUrl) {
-      throw new Error("BASE_URL missing");
-    }
+    createdOrderId = order._id;
 
     const callbackUrl =
       `${baseUrl.replace(/\/$/, "")}/api/shop/payment/callback` +
       `?sender=${encodeURIComponent(senderInvoiceNo)}`;
+
+    const token = await getQpayToken();
 
     const qpayRes = await fetch(
       "https://merchant.qpay.mn/v2/invoice",
@@ -168,7 +350,7 @@ export async function POST(req: NextRequest) {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          invoice_code: process.env.QPAY_INVOICE_CODE,
+          invoice_code: invoiceCode,
           sender_invoice_no: senderInvoiceNo,
           invoice_receiver_code: "terminal",
           invoice_description: `VolleyLive Shop #${order._id}`,
@@ -183,7 +365,11 @@ export async function POST(req: NextRequest) {
     if (!qpayRes.ok || !data.invoice_id) {
       await Order.updateOne(
         { _id: order._id },
-        { $set: { paymentStatus: "CANCELLED" } }
+        {
+          $set: {
+            paymentStatus: "CANCELLED",
+          },
+        }
       );
 
       return NextResponse.json(
@@ -212,14 +398,31 @@ export async function POST(req: NextRequest) {
       qrImage: data.qr_image || "",
       url: data.qPay_shortUrl || "",
       urls: data.urls || [],
+      subtotal,
+      deliveryFee,
+      deliveryMethod,
       amount: total,
       status: "PENDING",
     });
   } catch (error) {
     console.error("SHOP CREATE PAYMENT:", error);
 
+    // Invoice үүсэхээс өмнө алдаа гарвал захиалгыг
+    // админаас ялгаж харахын тулд цуцална.
+    // Invoice үүссэн эсэх тодорхойгүй үед автоматаар
+    // цуцлах нь төлбөрийн тулгалтыг хүндрүүлж болно.
+    if (createdOrderId) {
+      console.error(
+        "CHECK ORDER BEFORE RETRY:",
+        String(createdOrderId)
+      );
+    }
+
     return NextResponse.json(
-      { error: "Захиалга үүсгэхэд алдаа гарлаа" },
+      {
+        error:
+          "Захиалга үүсгэхэд алдаа гарлаа. Давтан төлөхөөс өмнө захиалгаа шалгана уу.",
+      },
       { status: 500 }
     );
   }

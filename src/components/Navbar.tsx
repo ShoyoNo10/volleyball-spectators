@@ -2,12 +2,15 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { Gem, User2, Globe, Phone, LogOut, X, Dices } from "lucide-react";
+
+
+
+import {
+  Gem, Diamond, User2, Globe, Phone, LogOut, X, Dices
+} from "lucide-react";
 
 import { useRouter, usePathname } from "next/navigation";
-
 import { getDeviceId } from "@/src/lib/device";
-
 import Image from "next/image";
 
 type MeResponse = {
@@ -219,29 +222,57 @@ export default function Navbar() {
             {loadingMe ? (
               <div className="w-20 h-9 rounded-full bg-white/10 animate-pulse" />
             ) : me.user ? (
-              <button
-                onClick={() => setShowProfile(true)}
-                className="flex items-center gap-2 px-3 py-2 rounded-full bg-white/10 border border-white/10 max-w-40 hover:bg-white/15 transition"
-              >
-                <User2 className="w-4 h-4 opacity-80 shrink-0" />
 
-                <span className="text-xs font-semibold truncate">
-                  {me.user}
-                </span>
+<button
+  onClick={() => setShowProfile(true)}
+  className="
+    group relative flex max-w-[210px] items-center
+    gap-2 overflow-hidden rounded-full
+    border border-white/15
+    bg-gradient-to-r from-[#222329] via-[#211e2b] to-[#27183c]
+    py-1.5 pl-3 pr-2
+    shadow-[0_3px_16px_rgba(0,0,0,0.35)]
+    transition-all duration-300
+    hover:border-purple-400/40
+    active:scale-[0.97]
+  "
+>
+  <User2 className="h-4 w-4 shrink-0 text-white/80" />
 
-                {me.isPro && (
-                  <Gem
-                    className="w-4 h-4 shrink-0"
-                    style={{
-                      filter: `
-drop-shadow(0 0 6px rgba(168,85,247,0.9))
-drop-shadow(0 0 12px rgba(192,132,252,0.9))
-drop-shadow(0 0 22px rgba(168,85,247,0.8))
-`,
-                    }}
-                  />
-                )}
-              </button>
+  <span className="truncate text-[12px] font-bold text-white">
+    {me.user}
+  </span>
+
+  {me.isPro && (
+    <>
+      <span className="mx-0.5 h-5 w-px shrink-0 bg-white/20" />
+
+      <span className="relative flex h-8 w-8 shrink-0 items-center justify-center">
+        {/* Animated glow */}
+        <span
+          className="
+            absolute inset-0 rounded-full
+            bg-gradient-to-r from-purple-500/40 via-fuchsia-400/40 to-cyan-400/40
+            blur-md animate-pulse
+          "
+        />
+
+        {/* Diamond */}
+        <Gem
+          strokeWidth={1.8}
+          className="
+            relative z-10 h-6 w-6
+            fill-purple-400/15
+            text-[#d8b4fe]
+            drop-shadow-[0_0_7px_rgba(192,132,252,0.9)]
+            animate-[diamondFloat_3s_ease-in-out_infinite]
+          "
+        />
+      </span>
+    </>
+  )}
+</button>
+
             ) : (
               <Link
                 href="/login"

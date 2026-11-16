@@ -549,180 +549,154 @@ export default function TeamPage() {
               <div className="text-gray-400 text-center">No matches</div>
             )}
 
-            {schedule.map((m) => (
-              <div
-                key={m._id}
-                className="
+  
+{schedule.map((m) => (
+  <div
+    key={m._id}
+    className="
+      block relative overflow-hidden
+      bg-gradient-to-br from-[#25202f] via-[#1a1923] to-[#111116]
+      text-white border border-purple-300/[0.12]
+      rounded-[22px]
+      shadow-[0_8px_30px_rgba(0,0,0,0.35)]
+      hover:border-purple-400/30
+      hover:shadow-[0_12px_35px_rgba(95,55,135,0.15)]
+      hover:-translate-y-0.5
+      transition-all duration-300
+      active:scale-[0.995]
+    "
+  >
+    <div className="p-4 sm:p-5">
+      {/* TOP LINE */}
+      <div className="flex items-center justify-between gap-3">
+        {/* WEEK badge */}
+        <span
+          className="
+            px-3 py-1
+            text-[10px] font-extrabold tracking-wide
+            rounded-full
+            bg-purple-400/[0.12]
+            text-purple-200
+            border border-purple-300/[0.15]
+          "
+        >
+          {m.week}
+        </span>
 
-          block
+        {/* DATE */}
+        <span className="text-[11px] font-semibold tracking-wide text-[#aaa4b7]">
+          {m.matchDate}
+        </span>
+      </div>
 
-          bg-linear-to-b from-[#0b1220] to-black
+      {/* MAIN GRID */}
+      <div className="mt-5 grid grid-cols-[1fr_auto] gap-3 items-start">
+        {/* LEFT */}
+        <div className="relative space-y-3.5 min-w-0 pr-14">
+          {!m.finished && (
+            <div className="absolute right-0 top-1/2 -translate-y-1/2 text-[23px] font-black tracking-tight text-purple-100">
+              {m.matchTime}
+            </div>
+          )}
 
-          text-white
+          {/* TEAM A */}
+          <div className="flex items-center gap-3 min-w-0">
+            {m.logoA && (
+              <img
+                src={m.logoA}
+                className="w-9 h-7 rounded-lg border border-white/10 object-contain bg-white/[0.06] p-0.5"
+              />
+            )}
 
-          border border-white/10
+            <div className="text-[13px] font-bold text-[#f1eef5] truncate">
+              {m.teamA}
+            </div>
+          </div>
 
-          rounded-2xl
+          {/* TEAM B */}
+          <div className="flex items-center gap-3 min-w-0">
+            {m.logoB && (
+              <img
+                src={m.logoB}
+                className="w-9 h-7 rounded-lg border border-white/10 object-contain bg-white/[0.06] p-0.5"
+              />
+            )}
 
-          shadow-[0_10px_40px_rgba(0,0,0,0.6)]
+            <div className="text-[13px] font-bold text-[#f1eef5] truncate">
+              {m.teamB}
+            </div>
+          </div>
+        </div>
 
-          hover:border-white/15
+        {/* RIGHT */}
+        {m.finished ? (
+          <div className="shrink-0 flex items-center gap-3">
+            {/* SETS */}
+            {m.sets?.length > 0 && (
+              <div className="flex flex-col justify-between h-[60px]">
+                <div className="flex justify-end gap-2 text-[12px] font-semibold">
+                  {m.sets.map((s, i) => {
+                    const a = s.teamA;
+                    const b = s.teamB;
 
-          hover:-translate-y-0.5
+                    return (
+                      <span
+                        key={i}
+                        className={
+                          a > b
+                            ? "text-purple-200"
+                            : "text-[#686474]"
+                        }
+                      >
+                        {a}
+                      </span>
+                    );
+                  })}
+                </div>
 
-          transition
+                <div className="flex justify-end gap-2 text-[12px] font-semibold">
+                  {m.sets.map((s, i) => {
+                    const a = s.teamA;
+                    const b = s.teamB;
 
-          active:scale-[0.995]
-
-        "
-              >
-                <div className="p-4">
-                  {/* TOP LINE */}
-
-                  <div className="flex items-center justify-between gap-3">
-                    {/* WEEK badge (gender style) */}
-
-                    <span
-                      className="
-
-              px-2 py-0.5
-
-              text-[11px]
-
-              font-extrabold
-
-              rounded
-
-              bg-white/10
-
-              text-gray-100
-
-              border border-white/10
-
-            "
-                    >
-                      {m.week}
-                    </span>
-
-                    {/* DATE */}
-
-                    <span className="text-[12px] font-semibold text-gray-400">
-                      {m.matchDate}
-                    </span>
-                  </div>
-
-                  {/* MAIN GRID */}
-
-                  <div className="mt-4 grid grid-cols-[1fr_auto] gap-4 items-start">
-                    {/* LEFT */}
-
-                    <div className="relative space-y-3 min-w-0 pr-14">
-                      {!m.finished && (
-                        <div className="absolute right-0 top-1/2 -translate-y-1/2 text-[25px] font-extrabold text-gray-200">
-                          {m.matchTime}
-                        </div>
-                      )}
-
-                      {/* TEAM A */}
-
-                      <div className="flex items-center gap-3 min-w-0">
-                        {m.logoA && (
-                          <img
-                            src={m.logoA}
-                            className="w-9 h-6 rounded border border-white/10 object-cover bg-black"
-                          />
-                        )}
-
-                        <div className="text-sm font-semibold text-gray-100 truncate">
-                          {m.teamA}
-                        </div>
-                      </div>
-
-                      {/* TEAM B */}
-
-                      <div className="flex items-center gap-3 min-w-0">
-                        {m.logoB && (
-                          <img
-                            src={m.logoB}
-                            className="w-9 h-6 rounded border border-white/10 object-cover bg-black"
-                          />
-                        )}
-
-                        <div className="text-sm font-semibold text-gray-100 truncate">
-                          {m.teamB}
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* RIGHT */}
-
-                    {m.finished ? (
-                      <div className="shrink-0 flex items-center gap-3">
-                        {/* SETS */}
-
-                        {m.sets?.length > 0 && (
-                          <div className="flex flex-col justify-between h-[56px]">
-                            <div className="flex justify-end gap-2 text-[12px] font-normal">
-                              {m.sets.map((s, i) => {
-                                const a = s.teamA;
-
-                                const b = s.teamB;
-
-                                return (
-                                  <span
-                                    key={i}
-                                    className={
-                                      a > b ? "text-white" : "text-gray-500"
-                                    }
-                                  >
-                                    {a}
-                                  </span>
-                                );
-                              })}
-                            </div>
-
-                            <div className="flex justify-end gap-2 text-[12px] font-semibold">
-                              {m.sets.map((s, i) => {
-                                const a = s.teamA;
-
-                                const b = s.teamB;
-
-                                return (
-                                  <span
-                                    key={i}
-                                    className={
-                                      b > a ? "text-white" : "text-gray-500"
-                                    }
-                                  >
-                                    {b}
-                                  </span>
-                                );
-                              })}
-                            </div>
-                          </div>
-                        )}
-
-                        {/* BIG SCORE */}
-
-                        <div className="text-right flex flex-col justify-center h-[56px]">
-                          <div className="flex flex-col items-end gap-1">
-                            <div className="text-3xl font-extrabold text-gray-100">
-                              {m.finalA}
-                            </div>
-
-                            <div className="text-3xl font-extrabold text-gray-500">
-                              {m.finalB}
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    ) : (
-                      <div />
-                    )}
-                  </div>
+                    return (
+                      <span
+                        key={i}
+                        className={
+                          b > a
+                            ? "text-purple-200"
+                            : "text-[#686474]"
+                        }
+                      >
+                        {b}
+                      </span>
+                    );
+                  })}
                 </div>
               </div>
-            ))}
+            )}
+
+            {/* BIG SCORE */}
+            <div className="text-right flex flex-col justify-center h-[60px]">
+              <div className="flex flex-col items-end gap-1">
+                <div className="text-[28px] leading-none font-black text-[#f4eaff]">
+                  {m.finalA}
+                </div>
+
+                <div className="text-[28px] leading-none font-black text-[#81798e]">
+                  {m.finalB}
+                </div>
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div />
+        )}
+      </div>
+    </div>
+  </div>
+))}
+
           </div>
         )}
       </div>

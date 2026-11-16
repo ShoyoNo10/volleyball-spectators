@@ -191,3 +191,22 @@ html, body {
 .delay-500{
     animation-delay:.5s;
 }
+
+
+
+
+@keyframes diamondFloat {
+  0%, 100% {
+    transform: translateY(0) scale(1);
+    color: #c084fc;
+    filter: drop-shadow(0 0 5px #a855f7);
+  }
+
+  50% {
+    transform: translateY(-2px) scale(1.12);
+    color: #67e8f9;
+    filter:
+      drop-shadow(0 0 8px #a855f7)
+      drop-shadow(0 0 14px #22d3ee);
+  }
+}
