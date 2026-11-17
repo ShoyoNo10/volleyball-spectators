@@ -14,7 +14,7 @@ import Order from "@/src/models/shop/Order";
 export const runtime = "nodejs";
 
 const MIN_DELIVERY_SUBTOTAL = 50000;
-const DELIVERY_FEE = 5000;
+const DELIVERY_FEE = 10000;
 
 type CartInput = {
   productId: string;

@@ -118,7 +118,7 @@ function Checkout() {
     return variant?.price != null ? variant.price : discounted;
   }, [product, variant]);
   const subtotal = unitPrice * (validQty ? quantity : 0);
-  const deliveryFee = method === "delivery" ? 5000 : 0;
+  const deliveryFee = method === "delivery" ? 10000 : 0;
   const total = subtotal + deliveryFee;
   const deposit = Math.ceil(total / 2);
 
