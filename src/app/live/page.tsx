@@ -1170,12 +1170,14 @@ function CloudflareViewerCount({ url }: { url: string }) {
 
   if (count === null) return null;
 
-  return (
-    <div className="flex items-center justify-end gap-2 bg-black px-3 py-2 text-xs font-bold text-white sm:text-sm">
-      <Eye size={16} className="text-red-500" />
-      <span>{count.toLocaleString("mn-MN")} хүн үзэж байна</span>
-    </div>
-  );
+
+return (
+  <div className="flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.06] px-3 py-1.5 text-[11px] font-bold text-white backdrop-blur-md">
+    <Eye size={14} className="text-white" />
+    <span>{count.toLocaleString("mn-MN")} үзэгч</span>
+  </div>
+);
+
 }
 
 function VideoRenderer({ url, title }: { url: string; title: string }) {
@@ -2030,55 +2032,67 @@ export default function LivePage() {
       )}
 
       {/* LIVE PLAYER PAGE - login/pro behavior unchanged */}
-      {playerOpen && activeMatch && (
-        <div className="fixed inset-0 z-[110] overflow-y-auto bg-black text-white">
-          <div className="sticky top-0 z-20 flex h-12 items-center border-b border-white/10 bg-black/95 px-3 backdrop-blur">
-            <button
-              onClick={() => {
-                setPlayerOpen(false);
-                setPlayerUrl("");
-                setActiveMatch(null);
-              }}
-              className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-lg font-black hover:bg-white/15"
-              aria-label="Буцах"
-            >
-              ←
-            </button>
-          </div>
 
-          <div className="mx-auto w-full max-w-5xl">
-            {playerUrl && (
-              <>
-                {activeMatch.status === "live" &&
-                  /cloudflarestream\.com/i.test(playerUrl) && (
-                    <CloudflareViewerCount url={playerUrl} />
-                  )}
+{/* LIVE PLAYER PAGE - login/pro behavior unchanged */}
+{playerOpen && activeMatch && (
+  <div className="fixed inset-0 z-[110] overflow-y-auto bg-black text-white">
 
-                <div className="relative aspect-video w-full bg-black">
-                  <VideoRenderer url={playerUrl} title="Live Player" />
-                </div>
-              </>
-            )}
+    {/* HEADER */}
+    <div className="sticky top-0 z-20 flex h-12 items-center justify-between border-b border-white/10 bg-black/95 px-3 backdrop-blur">
 
-            <div className="px-4 py-4">
-              <div className="flex items-start justify-between gap-3">
-                <h1 className="text-base font-black leading-snug sm:text-xl">
-                  {activeMatch.teamA} vs {activeMatch.teamB}
-                </h1>
-                {activeMatch.status === "live" && (
-                  <span className="shrink-0 rounded bg-red-600 px-2 py-1 text-[10px] font-black">
-                    LIVE
-                  </span>
-                )}
-              </div>
-              <div className="mt-1 text-[12px] text-white/45">
-                {activeMatch.competition || "VolleyLive"} •{" "}
-                {genderMN(activeMatch.gender)} • {activeMatch.time}
-              </div>
-            </div>
-          </div>
+      {/* BACK BUTTON */}
+      <button
+        onClick={() => {
+          setPlayerOpen(false);
+          setPlayerUrl("");
+          setActiveMatch(null);
+        }}
+        className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-lg font-black hover:bg-white/15"
+        aria-label="Буцах"
+      >
+        ←
+      </button>
+
+      {/* CLOUDFLARE VIEWER COUNT */}
+      {playerUrl && /cloudflarestream\.com/i.test(playerUrl) && (
+        <CloudflareViewerCount url={playerUrl} />
+      )}
+    </div>
+
+    {/* PLAYER */}
+    <div className="mx-auto w-full max-w-5xl">
+      {playerUrl && (
+        <div className="relative aspect-video w-full bg-black">
+          <VideoRenderer
+            url={playerUrl}
+            title="Live Player"
+          />
         </div>
       )}
+
+      {/* MATCH INFO */}
+      <div className="px-4 py-4">
+        <div className="flex items-start justify-between gap-3">
+          <h1 className="text-base font-black leading-snug sm:text-xl">
+            {activeMatch.teamA} vs {activeMatch.teamB}
+          </h1>
+
+          {activeMatch.status === "live" && (
+            <span className="shrink-0 rounded bg-red-600 px-2 py-1 text-[10px] font-black">
+              LIVE
+            </span>
+          )}
+        </div>
+
+        <div className="mt-1 text-[12px] text-white/45">
+          {activeMatch.competition || "VolleyLive"} •{" "}
+          {genderMN(activeMatch.gender)} • {activeMatch.time}
+        </div>
+      </div>
+    </div>
+  </div>
+)}
+
     </div>
   );
 }

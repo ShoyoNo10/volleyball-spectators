@@ -352,78 +352,85 @@ export default function StatisticsPage() {
 
       {/* TABLE */}
 
-      <div className="p-4">
-        {loading ? (
-          <div className="max-w-md mx-auto lg:max-w-5xl">
-            <VolleyballLoader />
-          </div>
-        ) : (
-          <div className="max-w-md mx-auto overflow-hidden rounded-2xl border border-white/10 bg-[#0b0b12] lg:max-w-5xl">
-            {/* HEADER */}
-            <div
-              className={`${cols} items-center border-b border-[#ff3b85]/25 bg-[#17111f] px-3 py-3 text-[11px] font-extrabold tracking-wide text-white/50 lg:px-6 lg:py-4 lg:text-sm`}
-            >
-              <span>#</span>
-              <span>Тоглогч</span>
-              <span>Баг</span>
-              <span>Оноо</span>
+
+{/* TABLE */}
+<div className="px-3 py-4 sm:px-4">
+  {loading ? (
+    <div className="max-w-md mx-auto lg:max-w-5xl">
+      <VolleyballLoader />
+    </div>
+  ) : (
+    <div className="max-w-md mx-auto overflow-hidden rounded-xl border border-white/[0.09] bg-[#101012] lg:max-w-5xl">
+
+      {/* HEADER */}
+      <div className="flex items-center gap-2 border-b border-white/[0.07] px-4 py-4">
+        <span className="text-[12px] font-medium text-white/85">
+          Оноо
+        </span>
+        <span className="text-[10px] text-white/35">
+          ТОП ТОГЛОГЧИД
+        </span>
+      </div>
+
+      {genericFiltered.length === 0 ? (
+        <div className="p-6 text-center text-gray-400">
+          Мэдээлэл алга
+        </div>
+      ) : (
+        genericFiltered.map((p, i) => (
+          <div
+            key={p._id}
+            onClick={() => router.push(`/players/${p._id}`)}
+            className="
+              group flex min-h-[61px] cursor-pointer
+              items-center gap-3
+              border-b border-white/[0.06]
+              bg-[#101012]
+              px-3 py-2
+              transition-colors duration-200
+              hover:bg-white/[0.045]
+              last:border-b-0
+              lg:min-h-[70px] lg:px-6
+            "
+          >
+            {/* RANK */}
+            <span className="w-3 shrink-0 text-[10px] font-bold text-white/45 tabular-nums">
+              {i + 1}
+            </span>
+
+            {/* AVATAR */}
+            <div className="h-9 w-9 shrink-0 overflow-hidden rounded-full border border-white/[0.07] bg-[#1b1b1e] lg:h-11 lg:w-11">
+              <Image
+                src={p.avatar || "/user.png"}
+                alt={p.playerName}
+                width={48}
+                height={48}
+                className="h-full w-full object-cover"
+              />
             </div>
 
-            {genericFiltered.length === 0 ? (
-              <div className="p-6 text-center text-gray-400">Мэдээлэл алга</div>
-            ) : (
-              genericFiltered.map((p, i) => (
-                <div
-                  key={p._id}
-                  onClick={() => router.push(`/players/${p._id}`)}
-                  className={`
-              ${cols}
-              group relative cursor-pointer items-center
-              border-b border-white/[0.06]
-              bg-[#111018]
-              px-3 py-3 text-sm
-              transition-all duration-200
-              hover:bg-[#211526]
-              lg:px-6 lg:py-4 lg:text-base
-            `}
-                >
-                  {/* RANK */}
-                  <span className="font-extrabold text-[#ff3b85] tabular-nums">
-                    {i + 1}
-                  </span>
+            {/* PLAYER INFO */}
+            <div className="flex min-w-0 flex-1 flex-col justify-center gap-[3px]">
+              <span className="truncate text-[12px] font-extrabold leading-tight tracking-[-0.2px] text-white lg:text-sm">
+                {p.playerName}
+              </span>
 
-                  {/* PLAYER */}
-                  <div className="flex min-w-0 items-center gap-3">
-                    <div className="h-10 w-10 shrink-0 overflow-hidden rounded-full border border-[#ff3b85]/25 bg-[#211827] lg:h-12 lg:w-12">
-                      <Image
-                        src={p.avatar || "/user.png"}
-                        alt={p.playerName}
-                        width={48}
-                        height={48}
-                        className="h-full w-full object-cover"
-                      />
-                    </div>
+              <span className="text-[10px] font-medium leading-tight text-white/40">
+                {p.teamCode}
+              </span>
+            </div>
 
-                    <div className="min-w-0 truncate font-bold text-white transition-colors group-hover:text-[#ff6aa5]">
-                      {p.playerName}
-                    </div>
-                  </div>
-
-                  {/* TEAM */}
-                  <span className="font-bold text-white/60 tabular-nums">
-                    {p.teamCode}
-                  </span>
-
-                  {/* SCORE */}
-                  <span className="flex justify-end font-extrabold text-[#ff3b85] tabular-nums">
-                    {p.score}
-                  </span>
-                </div>
-              ))
-            )}
+            {/* SCORE */}
+            <span className="ml-auto shrink-0 text-right text-[14px] font-black tracking-tight text-white tabular-nums lg:text-base">
+              {p.score}
+            </span>
           </div>
-        )}
-      </div>
+        ))
+      )}
+    </div>
+  )}
+</div>
+
     </div>
   );
 }
