@@ -1,4 +1,3 @@
-
 import { Schema, models, model } from "mongoose";
 
 const OrderItemSchema = new Schema(
@@ -11,6 +10,12 @@ const OrderItemSchema = new Schema(
     variantId: { type: Schema.Types.ObjectId, default: null },
     color: { type: String, default: "" },
     size: { type: String, default: "" },
+    playerName: {
+      type: String,
+      default: "",
+      trim: true,
+      maxlength: 100,
+    },
     name: { type: String, required: true },
     image: { type: String, default: "" },
     price: { type: Number, required: true, min: 0 },
@@ -27,6 +32,22 @@ const QpayLinkSchema = new Schema(
 const OrderSchema = new Schema(
   {
     items: { type: [OrderItemSchema], required: true },
+
+    // Аккаунтаар нэвтэрсэн хэрэглэгчийн захиалга
+    userId: {
+      type: Schema.Types.ObjectId,
+      ref: "User",
+      default: null,
+      index: true,
+    },
+
+    // Аккаунтгүй хэрэглэгчийн захиалгыг хамгаалах token
+    guestAccessTokenHash: {
+      type: String,
+      default: "",
+      select: false,
+    },
+
     customer: {
       name: { type: String, required: true },
       phone: { type: String, required: true },
@@ -108,7 +129,6 @@ const OrderSchema = new Schema(
     balanceQpayUrl: { type: String, default: "" },
     balanceQpayUrls: { type: [QpayLinkSchema], default: [] },
 
-
     paidAt: { type: Date, default: null },
     deliveredAt: { type: Date, default: null },
     stockDeducted: { type: Boolean, default: false },
@@ -136,5 +156,6 @@ for (const field of [
 
 OrderSchema.index({ paymentStatus: 1, createdAt: -1 });
 OrderSchema.index({ orderType: 1, preorderStatus: 1, createdAt: -1 });
+OrderSchema.index({ userId: 1, createdAt: -1 });
 
 export default models.ShopOrder || model("ShopOrder", OrderSchema);

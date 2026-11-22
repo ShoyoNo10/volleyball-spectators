@@ -82,6 +82,10 @@ export default function Navbar() {
 
   const pathname = usePathname();
 
+  const isShopPage =
+  pathname === "/shop" ||
+  pathname.startsWith("/shop/");
+
   const redirectedRef = useRef(false);
 
   const fetchMe = async (force = false) => {
@@ -203,6 +207,8 @@ export default function Navbar() {
         ),
       )
     : 0;
+
+if (isShopPage) return null;
 
   return (
     <>

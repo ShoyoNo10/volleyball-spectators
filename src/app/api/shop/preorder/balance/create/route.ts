@@ -1,4 +1,3 @@
-
 import { NextRequest, NextResponse } from "next/server";
 import { createHash, randomUUID } from "node:crypto";
 import { connectDB } from "@/src/lib/mongodb";
@@ -23,10 +22,7 @@ type QPayResponse = {
 export async function POST(req: NextRequest) {
   try {
     if (req.headers.get("origin") !== req.nextUrl.origin) {
-      return NextResponse.json(
-        { error: "Invalid origin" },
-        { status: 403 }
-      );
+      return NextResponse.json({ error: "Invalid origin" }, { status: 403 });
     }
 
     const body = await req.json();
@@ -38,15 +34,13 @@ export async function POST(req: NextRequest) {
     ) {
       return NextResponse.json(
         { error: "Төлбөрийн холбоос буруу" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
     await connectDB();
 
-    const tokenHash = createHash("sha256")
-      .update(paymentToken)
-      .digest("hex");
+    const tokenHash = createHash("sha256").update(paymentToken).digest("hex");
 
     const order = await Order.findOne({
       orderType: "preorder",
@@ -56,14 +50,11 @@ export async function POST(req: NextRequest) {
     if (!order) {
       return NextResponse.json(
         { error: "Захиалга олдсонгүй" },
-        { status: 404 }
+        { status: 404 },
       );
     }
 
-    if (
-      order.balanceStatus === "PAID" &&
-      order.paymentStatus === "PAID"
-    ) {
+    if (order.balanceStatus === "PAID" && order.paymentStatus === "PAID") {
       return NextResponse.json({
         paid: true,
         status: "FULLY_PAID",
@@ -77,7 +68,7 @@ export async function POST(req: NextRequest) {
     ) {
       return NextResponse.json(
         { error: "Үлдэгдэл төлбөр төлөх боломжгүй" },
-        { status: 409 }
+        { status: 409 },
       );
     }
 
@@ -98,7 +89,7 @@ export async function POST(req: NextRequest) {
     if (!Number.isSafeInteger(amount) || amount <= 0) {
       return NextResponse.json(
         { error: "Төлбөрийн дүн буруу" },
-        { status: 409 }
+        { status: 409 },
       );
     }
 
@@ -111,8 +102,7 @@ export async function POST(req: NextRequest) {
       throw new Error("QPAY_CONFIG_MISSING");
     }
 
-    const senderInvoiceNo =
-      `PREORDER-BALANCE-${randomUUID()}`;
+    const senderInvoiceNo = `PREORDER-BALANCE-${randomUUID()}`;
 
     // Зөвхөн нэг хүсэлт invoice үүсгэх эрх авна.
     const claimed = await Order.findOneAndUpdate(
@@ -123,8 +113,8 @@ export async function POST(req: NextRequest) {
         balanceStatus: "NOT_DUE",
         preorderStatus: "ARRIVED",
         paymentStatus: "PENDING",
-        balanceInvoiceId: "",
-        balanceSenderInvoiceNo: "",
+        balanceInvoiceId: { $in: [null, ""] },
+        balanceSenderInvoiceNo: { $in: [null, ""] },
       },
       {
         $set: {
@@ -132,19 +122,32 @@ export async function POST(req: NextRequest) {
           balanceSenderInvoiceNo: senderInvoiceNo,
         },
       },
-      { new: true }
+      { new: true },
     );
 
-    if (!claimed) {
-      return NextResponse.json(
-        {
-          error:
-            "Invoice үүсгэж байна эсвэл аль хэдийн үүссэн. Түр хүлээгээд дахин шалгана уу.",
-        },
-        { status: 409 }
-      );
-    }
+if (!claimed) {
+  const latest = await Order.findById(order._id);
 
+  if (latest?.balanceInvoiceId) {
+    return NextResponse.json({
+      invoiceId: latest.balanceInvoiceId,
+      qrText: latest.balanceQrText || "",
+      qrImage: latest.balanceQrImage || "",
+      url: latest.balanceQpayUrl || "",
+      urls: latest.balanceQpayUrls || [],
+      amount: latest.remainingAmount,
+      status: "PENDING",
+    });
+  }
+
+  return NextResponse.json(
+    {
+      error:
+        "Төлбөрийн нэхэмжлэх үүсгэж байна эсвэл QPay-ийн хариу тодорхойгүй байна. Давхар төлбөр хийхээс өмнө админтай холбогдоно уу.",
+    },
+    { status: 409 },
+  );
+}
     const callbackUrl =
       `${baseUrl.replace(/\/$/, "")}` +
       "/api/shop/preorder/balance/callback" +
@@ -152,46 +155,37 @@ export async function POST(req: NextRequest) {
 
     const qpayToken = await getQpayToken();
 
-    const response = await fetch(
-      "https://merchant.qpay.mn/v2/invoice",
-      {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${qpayToken}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          invoice_code: invoiceCode,
-          sender_invoice_no: senderInvoiceNo,
-          invoice_receiver_code: "terminal",
-          invoice_description:
-            `VolleyLive Preorder balance #${order._id}`,
-          amount,
-          callback_url: callbackUrl,
-        }),
-        cache: "no-store",
-      }
-    );
+    const response = await fetch("https://merchant.qpay.mn/v2/invoice", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${qpayToken}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        invoice_code: invoiceCode,
+        sender_invoice_no: senderInvoiceNo,
+        invoice_receiver_code: "terminal",
+        invoice_description: `VolleyLive Preorder balance #${order._id}`,
+        amount,
+        callback_url: callbackUrl,
+      }),
+      cache: "no-store",
+    });
 
     if (!response.ok) {
-      console.error(
-        "PREORDER BALANCE QPAY:",
-        response.status
-      );
+      console.error("PREORDER BALANCE QPAY:", response.status);
 
       // QPay-ийн хариу тодорхойгүй байж болох тул
       // шинэ invoice автоматаар үүсгэхгүй.
       return NextResponse.json(
         {
-          error:
-            "QPay invoice үүсгэхэд алдаа гарлаа. Админаар шалгуулна уу.",
+          error: "QPay invoice үүсгэхэд алдаа гарлаа. Админаар шалгуулна уу.",
         },
-        { status: 502 }
+        { status: 502 },
       );
     }
 
-    const data =
-      (await response.json()) as QPayResponse;
+    const data = (await response.json()) as QPayResponse;
 
     if (!data.invoice_id) {
       throw new Error("QPAY_INVOICE_ID_MISSING");
@@ -211,7 +205,7 @@ export async function POST(req: NextRequest) {
           balanceQpayUrl: data.qPay_shortUrl || "",
           balanceQpayUrls: data.urls || [],
         },
-      }
+      },
     );
 
     if (updated.modifiedCount !== 1) {
@@ -232,10 +226,9 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json(
       {
-        error:
-          "Төлбөр үүсгэхэд алдаа гарлаа. Админаар шалгуулна уу.",
+        error: "Төлбөр үүсгэхэд алдаа гарлаа. Админаар шалгуулна уу.",
       },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

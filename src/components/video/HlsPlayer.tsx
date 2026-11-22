@@ -129,8 +129,6 @@ export default function HlsPlayer({ src, title }: Props) {
     // HLS.JS
     // =====================================================
     if (Hls.isSupported()) {
-
-
       const hls = new Hls({
         enableWorker: true,
 
@@ -174,83 +172,82 @@ export default function HlsPlayer({ src, title }: Props) {
       // =====================================================
       // MANIFEST READY
       // =====================================================
-hls.on(Hls.Events.MANIFEST_PARSED, () => {
-  const uniqueLevels = new Map<number, QualityLevel>();
+      hls.on(Hls.Events.MANIFEST_PARSED, () => {
+        const uniqueLevels = new Map<number, QualityLevel>();
 
-  hls.levels.forEach((level, index) => {
-    const height = level.height || 0;
+        hls.levels.forEach((level, index) => {
+          const height = level.height || 0;
 
-    if (!height) return;
+          if (!height) return;
 
-    const existing = uniqueLevels.get(height);
+          const existing = uniqueLevels.get(height);
 
-    if (!existing) {
-      uniqueLevels.set(height, {
-        index,
-        height,
-        label: `${height}p`,
+          if (!existing) {
+            uniqueLevels.set(height, {
+              index,
+              height,
+              label: `${height}p`,
+            });
+          }
+        });
+
+        const nextLevels = Array.from(uniqueLevels.values()).sort(
+          (a, b) => b.height - a.height,
+        );
+
+        setLevels(nextLevels);
+        if (isLiveStream) {
+          const lowestLevel = hls.levels.reduce(
+            (lowestIndex, level, index, allLevels) => {
+              if (lowestIndex === -1) return index;
+
+              const currentHeight = level.height || Number.MAX_SAFE_INTEGER;
+              const lowestHeight =
+                allLevels[lowestIndex]?.height || Number.MAX_SAFE_INTEGER;
+
+              return currentHeight < lowestHeight ? index : lowestIndex;
+            },
+            -1,
+          );
+
+          if (lowestLevel !== -1) {
+            // Эхний segment-үүдийг 240p дээр тогтвортой эхлүүлнэ
+            hls.currentLevel = lowestLevel;
+            hls.nextLevel = lowestLevel;
+
+            setActiveLevel(lowestLevel);
+          }
+
+          // UI логикоор Auto хэвээр
+          setSelectedLevel(-1);
+
+          video.play().catch(() => {});
+
+          // 8 секундийн дараа ABR-д удирдлагыг өгнө.
+          // currentLevel-ийг -1 болгохгүй.
+          // Ингэснээр одоо тоглож байгаа 240p-г шууд таслахгүй.
+          window.setTimeout(() => {
+            if (hlsRef.current !== hls) return;
+
+            // Дараагийн segment-ээс ABR өөрөө тохирох quality сонгоно
+            hls.nextLevel = -1;
+            hls.loadLevel = -1;
+
+            setSelectedLevel(-1);
+          }, 8000);
+        } else {
+          setSelectedLevel(-1);
+
+          video.play().catch(() => {});
+        }
       });
-    }
-  });
-
-  const nextLevels = Array.from(uniqueLevels.values()).sort(
-    (a, b) => b.height - a.height,
-  );
-
-  setLevels(nextLevels);
-if (isLiveStream) {
-  const lowestLevel = hls.levels.reduce(
-    (lowestIndex, level, index, allLevels) => {
-      if (lowestIndex === -1) return index;
-
-      const currentHeight = level.height || Number.MAX_SAFE_INTEGER;
-      const lowestHeight =
-        allLevels[lowestIndex]?.height || Number.MAX_SAFE_INTEGER;
-
-      return currentHeight < lowestHeight ? index : lowestIndex;
-    },
-    -1,
-  );
-
-if (lowestLevel !== -1) {
-  // Эхний segment-үүдийг 240p дээр тогтвортой эхлүүлнэ
-  hls.currentLevel = lowestLevel;
-  hls.nextLevel = lowestLevel;
-
-  setActiveLevel(lowestLevel);
-}
-
-// UI логикоор Auto хэвээр
-setSelectedLevel(-1);
-
-video.play().catch(() => {});
-
-// 8 секундийн дараа ABR-д удирдлагыг өгнө.
-// currentLevel-ийг -1 болгохгүй.
-// Ингэснээр одоо тоглож байгаа 240p-г шууд таслахгүй.
-window.setTimeout(() => {
-  if (hlsRef.current !== hls) return;
-
-  // Дараагийн segment-ээс ABR өөрөө тохирох quality сонгоно
-  hls.nextLevel = -1;
-  hls.loadLevel = -1;
-
-  setSelectedLevel(-1);
-}, 8000);
-} else {
-  setSelectedLevel(-1);
-
-  video.play().catch(() => {});
-}
-});
-
 
       // =====================================================
       // QUALITY SWITCH
       // =====================================================
-hls.on(Hls.Events.LEVEL_SWITCHED, (_, data) => {
-  setActiveLevel(data.level);
-});
+      hls.on(Hls.Events.LEVEL_SWITCHED, (_, data) => {
+        setActiveLevel(data.level);
+      });
 
       // =====================================================
       // HLS ERROR HANDLING
@@ -395,24 +392,22 @@ hls.on(Hls.Events.LEVEL_SWITCHED, (_, data) => {
       setShowControls(true);
     };
 
-const onTimeUpdate = () => {
-  setCurrentTime(video.currentTime);
+    const onTimeUpdate = () => {
+      setCurrentTime(video.currentTime);
 
-  if (isLiveStream && video.seekable.length > 0) {
-    try {
-      const liveEdge = video.seekable.end(
-        video.seekable.length - 1
-      );
+      if (isLiveStream && video.seekable.length > 0) {
+        try {
+          const liveEdge = video.seekable.end(video.seekable.length - 1);
 
-      const behindLive = liveEdge - video.currentTime;
+          const behindLive = liveEdge - video.currentTime;
 
-      // Live edge-ээс 5 секундээс бага хоцорч байвал REAL-TIME гэж үзнэ
-      setAtLiveEdge(behindLive <= 5);
-    } catch {
-      // ignore
-    }
-  }
-};
+          // Live edge-ээс 5 секундээс бага хоцорч байвал REAL-TIME гэж үзнэ
+          setAtLiveEdge(behindLive <= 5);
+        } catch {
+          // ignore
+        }
+      }
+    };
 
     const onDurationChange = () => {
       if (Number.isFinite(video.duration)) {
@@ -531,53 +526,46 @@ const onTimeUpdate = () => {
     setCurrentTime(value);
   };
 
+  const seekBack15 = () => {
+    const video = videoRef.current;
 
+    if (!video) return;
 
-const seekBack15 = () => {
-  const video = videoRef.current;
+    try {
+      if (isLiveStream && video.seekable.length > 0) {
+        const start = video.seekable.start(0);
 
-  if (!video) return;
-
-  try {
-    if (isLiveStream && video.seekable.length > 0) {
-      const start = video.seekable.start(0);
-
-      video.currentTime = Math.max(start, video.currentTime - 15);
-    } else {
-      video.currentTime = Math.max(0, video.currentTime - 15);
-    }
-
-    video.play().catch(() => {});
-    resetHideTimer();
-  } catch {
-    // seek range хараахан бэлэн биш бол ignore
-  }
-};
-
-const goToLive = () => {
-  const video = videoRef.current;
-
-  if (!video || !isLiveStream) return;
-
-  try {
-    if (video.seekable.length > 0) {
-      const liveEdge = video.seekable.end(video.seekable.length - 1);
-
-      // Яг хамгийн захад биш, багахан safety margin-тай очно
-      video.currentTime = Math.max(
-        video.seekable.start(0),
-        liveEdge - 1
-      );
+        video.currentTime = Math.max(start, video.currentTime - 15);
+      } else {
+        video.currentTime = Math.max(0, video.currentTime - 15);
+      }
 
       video.play().catch(() => {});
       resetHideTimer();
+    } catch {
+      // seek range хараахан бэлэн биш бол ignore
     }
-  } catch {
-    // seekable хараахан бэлэн биш бол ignore
-  }
-};
+  };
 
+  const goToLive = () => {
+    const video = videoRef.current;
 
+    if (!video || !isLiveStream) return;
+
+    try {
+      if (video.seekable.length > 0) {
+        const liveEdge = video.seekable.end(video.seekable.length - 1);
+
+        // Яг хамгийн захад биш, багахан safety margin-тай очно
+        video.currentTime = Math.max(video.seekable.start(0), liveEdge - 1);
+
+        video.play().catch(() => {});
+        resetHideTimer();
+      }
+    } catch {
+      // seekable хараахан бэлэн биш бол ignore
+    }
+  };
 
   // =========================================================
   // MUTE
@@ -609,29 +597,29 @@ const goToLive = () => {
   // =========================================================
   // QUALITY
   // =========================================================
-const changeQuality = (levelIndex: number) => {
-  const hls = hlsRef.current;
+  const changeQuality = (levelIndex: number) => {
+    const hls = hlsRef.current;
 
-  if (!hls) return;
+    if (!hls) return;
 
-  if (levelIndex === -1) {
-    // AUTO:
-    // одоо тоглож байгаа segment-ийг таслахгүй.
-    // Дараагийн segment-үүдээс ABR сонгоно.
-    hls.nextLevel = -1;
-    hls.loadLevel = -1;
+    if (levelIndex === -1) {
+      // AUTO:
+      // одоо тоглож байгаа segment-ийг таслахгүй.
+      // Дараагийн segment-үүдээс ABR сонгоно.
+      hls.nextLevel = -1;
+      hls.loadLevel = -1;
 
-    setSelectedLevel(-1);
-  } else {
-    // MANUAL
-    hls.currentLevel = levelIndex;
-    hls.nextLevel = levelIndex;
+      setSelectedLevel(-1);
+    } else {
+      // MANUAL
+      hls.currentLevel = levelIndex;
+      hls.nextLevel = levelIndex;
 
-    setSelectedLevel(levelIndex);
-  }
+      setSelectedLevel(levelIndex);
+    }
 
-  setShowSettings(false);
-};
+    setShowSettings(false);
+  };
 
   // =========================================================
   // FULLSCREEN TOGGLE
@@ -678,16 +666,15 @@ const changeQuality = (levelIndex: number) => {
 
   const progressPercent = duration > 0 ? (currentTime / duration) * 100 : 0;
 
+  const activeQuality =
+    levels.find((level) => level.index === activeLevel)?.label || "";
 
-const activeQuality =
-  levels.find((level) => level.index === activeLevel)?.label || "";
-
-const selectedQuality =
-  selectedLevel === -1
-    ? activeQuality
-      ? `Auto (${activeQuality})`
-      : "Auto"
-    : levels.find((level) => level.index === selectedLevel)?.label || "Auto";
+  const selectedQuality =
+    selectedLevel === -1
+      ? activeQuality
+        ? `Auto (${activeQuality})`
+        : "Auto"
+      : levels.find((level) => level.index === selectedLevel)?.label || "Auto";
 
   return (
     <div
@@ -707,7 +694,7 @@ const selectedQuality =
     >
       <video
         ref={videoRef}
-       autoPlay
+        autoPlay
         playsInline
         preload="auto"
         title={title}
@@ -864,21 +851,21 @@ const selectedQuality =
           </button>
 
           {/* 15 sec back */}
-<button
-  type="button"
-  onClick={seekBack15}
-  className="
+          <button
+            type="button"
+            onClick={seekBack15}
+            className="
     flex items-center gap-1
     rounded-lg px-1.5 py-1
     text-xs font-bold
     transition
     hover:bg-white/10
   "
-  title="15 секунд ухрах"
->
-  <RotateCcw size={21} />
-  <span className="text-[10px]">15</span>
-</button>
+            title="15 секунд ухрах"
+          >
+            <RotateCcw size={21} />
+            <span className="text-[10px]">15</span>
+          </button>
 
           {/* Volume */}
           <div className="group/volume flex items-center gap-2">
@@ -911,37 +898,36 @@ const selectedQuality =
           </div>
 
           {/* Time */}
-{/* Time / LIVE */}
-<div className="text-xs font-medium sm:text-sm">
-  {isLiveStream ? (
-    <button
-      type="button"
-      onClick={goToLive}
-      className="
+          {/* Time / LIVE */}
+          <div className="text-xs font-medium sm:text-sm">
+            {isLiveStream ? (
+              <button
+                type="button"
+                onClick={goToLive}
+                className="
         flex items-center gap-1.5
         rounded-md px-1.5 py-1
         font-bold
         transition
         hover:bg-white/10
       "
-      title="Шууд дамжуулалт руу очих"
-    >
-{atLiveEdge && (
-  <span className="h-2 w-2 rounded-full bg-red-500" />
-)}
-
-LIVE
-    </button>
-  ) : (
-    <>
-      {formatTime(currentTime)}
-      <span className="text-white/50">
-        {" / "}
-        {formatTime(duration)}
-      </span>
-    </>
-  )}
-</div>
+                title="Шууд дамжуулалт руу очих"
+              >
+                {atLiveEdge && (
+                  <span className="h-2 w-2 rounded-full bg-red-500" />
+                )}
+                LIVE
+              </button>
+            ) : (
+              <>
+                {formatTime(currentTime)}
+                <span className="text-white/50">
+                  {" / "}
+                  {formatTime(duration)}
+                </span>
+              </>
+            )}
+          </div>
 
           <div className="flex-1" />
 
@@ -971,7 +957,7 @@ LIVE
 
               {showSettings && (
                 <div
-         className="
+                  className="
   absolute bottom-10 right-0
   w-[130px]
   max-h-[190px]
@@ -1009,18 +995,18 @@ sm:px-4 sm:py-2.5 sm:text-sm
                     `}
                   >
                     <span>
-  Auto{activeQuality ? ` (${activeQuality})` : ""}
-</span>
+                      Auto{activeQuality ? ` (${activeQuality})` : ""}
+                    </span>
                     {selectedLevel === -1 && <span>✓</span>}
                   </button>
 
                   {/* MANUAL LEVELS */}
-{levels.map((level) => (
-  <button
-    key={level.index}
-    type="button"
-    onClick={() => changeQuality(level.index)}
-    className={`
+                  {levels.map((level) => (
+                    <button
+                      key={level.index}
+                      type="button"
+                      onClick={() => changeQuality(level.index)}
+                      className={`
       flex w-full items-center
       justify-between
       px-3 py-2
@@ -1028,17 +1014,15 @@ sm:px-4 sm:py-2.5 sm:text-sm
       sm:px-4 sm:py-2.5 sm:text-sm
       hover:bg-white/10
       ${
-        selectedLevel === level.index
-          ? "font-bold text-white"
-          : "text-white/70"
+        selectedLevel === level.index ? "font-bold text-white" : "text-white/70"
       }
     `}
-  >
-    {level.label}
+                    >
+                      {level.label}
 
-    {selectedLevel === level.index && <span>✓</span>}
-  </button>
-))}
+                      {selectedLevel === level.index && <span>✓</span>}
+                    </button>
+                  ))}
                 </div>
               )}
             </div>

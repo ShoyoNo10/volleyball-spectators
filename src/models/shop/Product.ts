@@ -1,13 +1,4 @@
-
-
-
-
-
 import mongoose, { Schema, models, model } from "mongoose";
-
-// ========================================
-// PRODUCT VARIANT
-// ========================================
 
 const VariantSchema = new Schema(
   {
@@ -16,33 +7,31 @@ const VariantSchema = new Schema(
       default: "",
       trim: true,
     },
-
     size: {
       type: String,
       default: "",
       trim: true,
     },
-
+    playerName: {
+      type: String,
+      default: "",
+      trim: true,
+      maxlength: 100,
+    },
     stock: {
       type: Number,
       required: true,
       min: 0,
       validate: Number.isSafeInteger,
     },
-
-    // null = үндсэн барааны үнэ
     price: {
       type: Number,
       default: null,
       min: 0,
     },
   },
-  { _id: true }
+  { _id: true },
 );
-
-// ========================================
-// PRODUCT
-// ========================================
 
 const ProductSchema = new Schema(
   {
@@ -51,103 +40,107 @@ const ProductSchema = new Schema(
       required: true,
       trim: true,
     },
-
     description: {
       type: String,
       default: "",
     },
-
-    // Үндсэн үнэ
+    description2: {
+  type: String,
+  default: "",
+  maxlength: 20000,
+},
     price: {
       type: Number,
       required: true,
       min: 0,
     },
-
-    // Хямдарсан үнэ, null бол хямдралгүй
     salePrice: {
       type: Number,
       default: null,
       min: 0,
     },
-
-    // Нийт үлдэгдэл
     stock: {
       type: Number,
       default: 0,
       min: 0,
     },
-
-    // Гутал, өмсгөл, бөмбөг гэх мэт
     categoryId: {
       type: Schema.Types.ObjectId,
       ref: "ShopCategory",
       required: true,
     },
-
-    // Mizuno, ASICS гэх мэт
-    // Брэндгүй бараа байж болно
     brandId: {
       type: Schema.Types.ObjectId,
       ref: "ShopBrand",
       default: null,
     },
-
     quality: {
       type: String,
       enum: ["original", "master_copy", "other"],
       default: "original",
     },
-
     images: {
       type: [String],
       default: [],
     },
-
     realImages: {
       type: [String],
       default: [],
     },
-
-    // ====================================
-    // BADGES / AVAILABILITY
-    // ====================================
-
     featured: {
       type: Boolean,
       default: false,
     },
-
     availability: {
       type: String,
       enum: ["in_stock", "preorder"],
       default: "in_stock",
     },
 
-    // ====================================
-    // COLOR / SIZE
-    // ====================================
-
+    // Өнгө
     hasColors: {
       type: Boolean,
       default: false,
     },
-
-    hasSizes: {
-      type: Boolean,
-      default: false,
-    },
-
     colors: {
       type: [String],
       default: [],
     },
 
+    // Размер
+    hasSizes: {
+      type: Boolean,
+      default: false,
+    },
     sizes: {
       type: [String],
       default: [],
     },
 
+    // Тоглогчийн нэр (заавал биш)
+    hasPlayerNames: {
+      type: Boolean,
+      default: false,
+    },
+    playerNames: {
+      type: [String],
+      default: [],
+      validate: {
+        validator: (names: string[]) =>
+          names.length <= 100 &&
+          names.every(
+            (name) =>
+              typeof name === "string" &&
+              name.trim().length > 0 &&
+              name.length <= 100,
+          ) &&
+          new Set(names.map((name) => name.trim().toLowerCase())).size ===
+            names.length,
+        message: "Тоглогчийн нэрс буруу эсвэл давхардсан байна",
+      },
+    },
+
+    // Өнгө + размерын үлдэгдэл
     variants: {
       type: [VariantSchema],
       default: [],
@@ -157,23 +150,17 @@ const ProductSchema = new Schema(
       type: Boolean,
       default: true,
     },
-
     ratingSum: {
       type: Number,
       default: 0,
     },
-
     ratingCount: {
       type: Number,
       default: 0,
     },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
-
-// ========================================
-// INDEXES
-// ========================================
 
 ProductSchema.index({
   categoryId: 1,
@@ -190,5 +177,4 @@ ProductSchema.index({
   description: "text",
 });
 
-export default models.ShopProduct ||
-  model("ShopProduct", ProductSchema);
+export default models.ShopProduct || model("ShopProduct", ProductSchema);

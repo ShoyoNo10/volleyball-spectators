@@ -1,7 +1,3 @@
-
-
-
-
 "use client";
 
 import Link from "next/link";
@@ -19,13 +15,7 @@ import { useShopCart } from "../components/CartProvider";
 import { money } from "../components/ProductCard";
 
 export default function CartPage() {
-  const {
-    items,
-    removeItem,
-    changeQuantity,
-    count,
-    total,
-  } = useShopCart();
+  const { items, removeItem, changeQuantity, count, total } = useShopCart();
 
   return (
     <main className="mx-auto min-h-screen max-w-4xl px-4 pb-36 pt-7">
@@ -35,26 +25,17 @@ export default function CartPage() {
           VOLLEYLIVE SHOP
         </p>
 
-        <h1 className="text-3xl font-black">
-          Миний сагс
-        </h1>
+        <h1 className="text-3xl font-black">Миний сагс</h1>
 
-        <p className="mt-2 text-sm text-white/40">
-          Нийт {count} ширхэг бараа
-        </p>
+        <p className="mt-2 text-sm text-white/40">Нийт {count} ширхэг бараа</p>
       </div>
 
       {!items.length ? (
         /* EMPTY CART */
         <div className="rounded-3xl border border-white/10 bg-[#1c1b29] px-6 py-20 text-center">
-          <ShoppingCart
-            size={52}
-            className="mx-auto mb-5 text-white/20"
-          />
+          <ShoppingCart size={52} className="mx-auto mb-5 text-white/20" />
 
-          <h2 className="text-lg font-black">
-            Сагс хоосон байна
-          </h2>
+          <h2 className="text-lg font-black">Сагс хоосон байна</h2>
 
           <p className="mt-2 text-sm text-white/40">
             Таалагдсан бараагаа сагсандаа нэмээрэй.
@@ -119,8 +100,16 @@ export default function CartPage() {
                   </div>
 
                   {/* COLOR & SIZE */}
-                  {(item.color || item.size) && (
+
+                  {/* PLAYER NAME, COLOR & SIZE */}
+                  {(item.playerName || item.color || item.size) && (
                     <div className="mt-2 flex flex-wrap gap-2">
+                      {item.playerName && (
+                        <span className="rounded-lg border border-violet-400/30 bg-violet-500/15 px-2.5 py-1 text-[10px] font-bold text-violet-200">
+                          Тоглогч: {item.playerName}
+                        </span>
+                      )}
+
                       {item.color && (
                         <span className="rounded-lg border border-violet-400/20 bg-violet-400/10 px-2.5 py-1 text-[10px] font-bold text-violet-200">
                           Өнгө: {item.color}
@@ -136,9 +125,7 @@ export default function CartPage() {
                   )}
 
                   {/* PRICE */}
-                  <p className="mt-2 text-sm font-black">
-                    {money(item.price)}
-                  </p>
+                  <p className="mt-2 text-sm font-black">{money(item.price)}</p>
 
                   {/* STOCK INFO */}
                   <p className="mt-1 text-[10px] text-white/35">
@@ -153,10 +140,7 @@ export default function CartPage() {
                         onClick={() =>
                           item.quantity <= 1
                             ? removeItem(item.cartKey)
-                            : changeQuantity(
-                                item.cartKey,
-                                item.quantity - 1
-                              )
+                            : changeQuantity(item.cartKey, item.quantity - 1)
                         }
                         className="p-2"
                         aria-label="Хасах"
@@ -171,12 +155,29 @@ export default function CartPage() {
                       <button
                         type="button"
                         onClick={() =>
-                          changeQuantity(
-                            item.cartKey,
-                            item.quantity + 1
-                          )
+                          changeQuantity(item.cartKey, item.quantity + 1)
                         }
-                        disabled={item.quantity >= item.stock}
+ 
+disabled={
+  items
+    .filter((other) => {
+      if (other._id !== item._id) return false;
+
+      if (item.variantId) {
+        return other.variantId === item.variantId;
+      }
+
+      return (
+        !other.variantId &&
+        other.color === item.color &&
+        other.size === item.size &&
+        other.playerName === item.playerName
+      );
+    })
+    .reduce((sum, other) => sum + other.quantity, 0) >=
+  item.stock
+}
+
                         className="p-2 disabled:opacity-30"
                         aria-label="Нэмэх"
                       >
@@ -195,9 +196,7 @@ export default function CartPage() {
 
           {/* ORDER SUMMARY */}
           <div className="h-fit rounded-2xl border border-white/10 bg-[#1c1b29] p-5">
-            <h2 className="mb-5 text-base font-black">
-              Захиалгын дүн
-            </h2>
+            <h2 className="mb-5 text-base font-black">Захиалгын дүн</h2>
 
             <div className="flex justify-between text-sm text-white/50">
               <span>Барааны дүн</span>
@@ -212,13 +211,9 @@ export default function CartPage() {
             <div className="my-5 h-px bg-white/10" />
 
             <div className="flex items-center justify-between">
-              <span className="text-sm font-bold">
-                Нийт
-              </span>
+              <span className="text-sm font-bold">Нийт</span>
 
-              <span className="text-xl font-black">
-                {money(total)}
-              </span>
+              <span className="text-xl font-black">{money(total)}</span>
             </div>
 
             <Link

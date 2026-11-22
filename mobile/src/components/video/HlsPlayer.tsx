@@ -10,7 +10,7 @@ export default function HlsPlayer({ src, title }: Props) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
 
   useEffect(() => {
-    const video = videoRef.current;
+    const video = videoRef.current; 
 
     if (!video || !src) return;
 

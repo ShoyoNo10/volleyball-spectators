@@ -1,151 +1,3 @@
-
-// "use client";
-
-// import {
-//   createContext,
-//   useContext,
-//   useEffect,
-//   useState,
-//   type ReactNode,
-// } from "react";
-
-// export type CartProduct = {
-//   _id: string;
-//   name: string;
-//   price: number;
-//   stock: number;
-//   image: string;
-// };
-
-// export type CartItem = CartProduct & {
-//   quantity: number;
-// };
-
-// type CartContextType = {
-//   items: CartItem[];
-// addItem: (product: CartProduct, quantity?: number) => void;
-//   removeItem: (id: string) => void;
-//   changeQuantity: (id: string, quantity: number) => void;
-//   clearCart: () => void;
-//   count: number;
-//   total: number;
-// };
-
-// const CartContext = createContext<CartContextType | null>(null);
-
-// export function CartProvider({ children }: { children: ReactNode }) {
-//   const [items, setItems] = useState<CartItem[]>([]);
-//   const [loaded, setLoaded] = useState(false);
-
-//   useEffect(() => {
-//     try {
-//       const saved = localStorage.getItem("volleylive_shop_cart");
-//       if (saved) {
-//         const parsed = JSON.parse(saved);
-//         if (Array.isArray(parsed)) setItems(parsed);
-//       }
-//     } catch {
-//       localStorage.removeItem("volleylive_shop_cart");
-//     }
-//     setLoaded(true);
-//   }, []);
-
-//   useEffect(() => {
-//     if (loaded) {
-//       localStorage.setItem("volleylive_shop_cart", JSON.stringify(items));
-//     }
-//   }, [items, loaded]);
-
-
-// const addItem = (product: CartProduct, quantity = 1) => {
-//   if (product.stock <= 0 || quantity <= 0) return;
-
-//   setItems((current) => {
-//     const existing = current.find(
-//       (item) => item._id === product._id
-//     );
-
-//     if (existing) {
-//       return current.map((item) =>
-//         item._id === product._id
-//           ? {
-//               ...item,
-//               quantity: Math.min(
-//                 item.quantity + quantity,
-//                 product.stock
-//               ),
-//             }
-//           : item
-//       );
-//     }
-
-//     return [
-//       ...current,
-//       {
-//         ...product,
-//         quantity: Math.min(quantity, product.stock),
-//       },
-//     ];
-//   });
-// };
-
-
-//   const removeItem = (id: string) => {
-//     setItems((current) => current.filter((item) => item._id !== id));
-//   };
-
-//   const changeQuantity = (id: string, quantity: number) => {
-//     setItems((current) =>
-//       current.map((item) =>
-//         item._id === id
-//           ? {
-//               ...item,
-//               quantity: Math.max(1, Math.min(quantity, item.stock)),
-//             }
-//           : item
-//       )
-//     );
-//   };
-
-//   const clearCart = () => setItems([]);
-
-//   const count = items.reduce((sum, item) => sum + item.quantity, 0);
-//   const total = items.reduce(
-//     (sum, item) => sum + item.price * item.quantity,
-//     0
-//   );
-
-//   return (
-//     <CartContext.Provider
-//       value={{
-//         items,
-//         addItem,
-//         removeItem,
-//         changeQuantity,
-//         clearCart,
-//         count,
-//         total,
-//       }}
-//     >
-//       {children}
-//     </CartContext.Provider>
-//   );
-// }
-
-// export function useShopCart() {
-//   const context = useContext(CartContext);
-
-//   if (!context) {
-//     throw new Error("useShopCart must be used inside CartProvider");
-//   }
-
-//   return context;
-// }
-
-
-
-
-
 "use client";
 
 import {
@@ -167,16 +19,14 @@ export type CartProduct = {
   stock: number;
   image: string;
 
-  // Шинэ сонголтууд
   variantId?: string;
   color?: string;
   size?: string;
+  playerName?: string;
 };
 
 export type CartItem = CartProduct & {
   quantity: number;
-
-  // Сагсны мөр бүрийн давтагдашгүй ID
   cartKey: string;
 };
 
@@ -197,12 +47,16 @@ const STORAGE_KEY = "volleylive_shop_cart";
 const CartContext = createContext<CartContextType | null>(null);
 
 // ========================================
-// CART KEY
+// CART KEYS
 // ========================================
 
-function getCartKey(product: CartProduct) {
+// Variant бүр өөрийн үлдэгдэлтэй. Хуучин ID-гүй мөрөнд нэрийг бас ялгана.
+function getStockKey(product: CartProduct) {
   if (product.variantId) {
-    return `${product._id}:${product.variantId}`;
+    return JSON.stringify([
+      product._id,
+      product.variantId,
+    ]);
   }
 
   if (product.color || product.size) {
@@ -210,10 +64,96 @@ function getCartKey(product: CartProduct) {
       product._id,
       product.color || "",
       product.size || "",
+      product.playerName?.trim() || "",
     ]);
   }
 
-  return product._id;
+  return JSON.stringify([product._id, product.playerName?.trim() || ""]);
+}
+
+// Variant ID нь өнгө + размер + нэрийн хослолыг илэрхийлнэ.
+function getCartKey(product: CartProduct) {
+  const baseKey = product.variantId
+    ? `${product._id}:${product.variantId}`
+    : product.color || product.size
+      ? JSON.stringify([
+          product._id,
+          product.color || "",
+          product.size || "",
+          product.playerName?.trim() || "",
+        ])
+      : JSON.stringify([product._id, product.playerName?.trim() || ""]);
+
+  return baseKey;
+}
+
+// ========================================
+// PER-VARIANT STOCK HELPERS
+// ========================================
+
+// Зөвхөн ижил variantId-тай мөрүүдийн тоог нэгтгэнэ.
+function getUsedStock(
+  items: CartItem[],
+  product: CartProduct,
+  excludeCartKey?: string
+) {
+  const stockKey = getStockKey(product);
+
+  return items.reduce((sum, item) => {
+    if (
+      item.cartKey === excludeCartKey ||
+      getStockKey(item) !== stockKey
+    ) {
+      return sum;
+    }
+
+    return sum + item.quantity;
+  }, 0);
+}
+
+// LocalStorage-д хуучин/давхардсан өгөгдөл байсан ч
+// нэг variant-ийн нийт тоо үлдэгдлээс хэтрэхгүй.
+function normalizeCart(items: CartItem[]) {
+  const normalized: CartItem[] = [];
+
+  for (const item of items) {
+    const existing = normalized.find(
+      (entry) => entry.cartKey === item.cartKey
+    );
+
+    if (existing) {
+      const usedByOthers = getUsedStock(
+        normalized,
+        item,
+        item.cartKey
+      );
+
+      const available = Math.max(
+        0,
+        item.stock - usedByOthers
+      );
+
+      existing.quantity = Math.min(
+        existing.quantity + item.quantity,
+        available
+      );
+
+      continue;
+    }
+
+    const used = getUsedStock(normalized, item);
+    const available = Math.max(0, item.stock - used);
+    const quantity = Math.min(item.quantity, available);
+
+    if (quantity > 0) {
+      normalized.push({
+        ...item,
+        quantity,
+      });
+    }
+  }
+
+  return normalized;
 }
 
 // ========================================
@@ -243,7 +183,9 @@ export function CartProvider({
           const restored: CartItem[] = [];
 
           for (const raw of parsed) {
-            if (!raw || typeof raw !== "object") continue;
+            if (!raw || typeof raw !== "object") {
+              continue;
+            }
 
             const item = raw as Partial<CartItem>;
 
@@ -268,48 +210,42 @@ export function CartProvider({
               name: item.name,
               price: item.price,
               stock: item.stock,
+
               image:
                 typeof item.image === "string"
                   ? item.image
                   : "",
+
               variantId:
                 typeof item.variantId === "string"
                   ? item.variantId
                   : undefined,
+
               color:
                 typeof item.color === "string"
                   ? item.color
                   : undefined,
+
               size:
                 typeof item.size === "string"
                   ? item.size
                   : undefined,
+
+              playerName:
+                typeof item.playerName === "string" &&
+                item.playerName.trim()
+                  ? item.playerName.trim()
+                  : undefined,
             };
 
-            const cartKey = getCartKey(product);
-
-            const existing = restored.find(
-              (entry) => entry.cartKey === cartKey
-            );
-
-            if (existing) {
-              existing.quantity = Math.min(
-                existing.quantity + item.quantity,
-                product.stock
-              );
-            } else {
-              restored.push({
-                ...product,
-                cartKey,
-                quantity: Math.min(
-                  item.quantity,
-                  product.stock
-                ),
-              });
-            }
+            restored.push({
+              ...product,
+              cartKey: getCartKey(product),
+              quantity: item.quantity,
+            });
           }
 
-          setItems(restored);
+          setItems(normalizeCart(restored));
         }
       }
     } catch {
@@ -349,38 +285,64 @@ export function CartProvider({
       return;
     }
 
-    const cartKey = getCartKey(product);
+    const normalizedProduct: CartProduct = {
+      ...product,
+      playerName:
+        product.playerName?.trim() || undefined,
+    };
+
+    const cartKey = getCartKey(normalizedProduct);
 
     setItems((current) => {
+      const usedByOthers = getUsedStock(
+        current,
+        normalizedProduct,
+        cartKey
+      );
+
+      const available = Math.max(
+        0,
+        normalizedProduct.stock - usedByOthers
+      );
+
       const existing = current.find(
         (item) => item.cartKey === cartKey
       );
 
       if (existing) {
+        const nextQuantity = Math.min(
+          existing.quantity + quantity,
+          available
+        );
+
+        if (nextQuantity === existing.quantity) {
+          return current;
+        }
+
         return current.map((item) =>
           item.cartKey === cartKey
             ? {
                 ...item,
-                ...product,
+                ...normalizedProduct,
                 cartKey,
-                quantity: Math.min(
-                  item.quantity + quantity,
-                  product.stock
-                ),
+                quantity: nextQuantity,
               }
             : item
         );
       }
 
+      const addQuantity = Math.min(quantity, available);
+
+      if (addQuantity <= 0) {
+        return current;
+      }
+
       return [
         ...current,
         {
-          ...product,
+          ...normalizedProduct,
           cartKey,
-          quantity: Math.min(
-            quantity,
-            product.stock
-          ),
+          quantity: addQuantity,
         },
       ];
     });
@@ -408,19 +370,42 @@ export function CartProvider({
   ) => {
     if (!Number.isSafeInteger(quantity)) return;
 
-    setItems((current) =>
-      current.map((item) =>
+    setItems((current) => {
+      const target = current.find(
+        (item) => item.cartKey === id
+      );
+
+      if (!target) return current;
+
+      const usedByOthers = getUsedStock(
+        current,
+        target,
+        id
+      );
+
+      const available = Math.max(
+        1,
+        target.stock - usedByOthers
+      );
+
+      const nextQuantity = Math.max(
+        1,
+        Math.min(quantity, available)
+      );
+
+      if (nextQuantity === target.quantity) {
+        return current;
+      }
+
+      return current.map((item) =>
         item.cartKey === id
           ? {
               ...item,
-              quantity: Math.max(
-                1,
-                Math.min(quantity, item.stock)
-              ),
+              quantity: nextQuantity,
             }
           : item
-      )
-    );
+      );
+    });
   };
 
   // ====================================
