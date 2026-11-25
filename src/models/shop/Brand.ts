@@ -40,3 +40,17 @@ BrandSchema.index({ active: 1, sortOrder: 1 });
 
 export default models.ShopBrand ||
   model("ShopBrand", BrandSchema);
+
+
+
+
+
+
+
+
+
+
+
+
+
+  

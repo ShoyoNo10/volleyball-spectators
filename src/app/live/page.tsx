@@ -1170,14 +1170,12 @@ function CloudflareViewerCount({ url }: { url: string }) {
 
   if (count === null) return null;
 
-
-return (
-  <div className="flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.06] px-3 py-1.5 text-[11px] font-bold text-white backdrop-blur-md">
-    <Eye size={14} className="text-white" />
-    <span>{count.toLocaleString("mn-MN")} үзэгч</span>
-  </div>
-);
-
+  return (
+    <div className="flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.06] px-3 py-1.5 text-[11px] font-bold text-white backdrop-blur-md">
+      <Eye size={14} className="text-white" />
+      <span>{count.toLocaleString("mn-MN")} үзэгч</span>
+    </div>
+  );
 }
 
 function VideoRenderer({ url, title }: { url: string; title: string }) {
@@ -2033,66 +2031,60 @@ export default function LivePage() {
 
       {/* LIVE PLAYER PAGE - login/pro behavior unchanged */}
 
-{/* LIVE PLAYER PAGE - login/pro behavior unchanged */}
-{playerOpen && activeMatch && (
-  <div className="fixed inset-0 z-[110] overflow-y-auto bg-black text-white">
+      {/* LIVE PLAYER PAGE - login/pro behavior unchanged */}
+      {playerOpen && activeMatch && (
+        <div className="fixed inset-0 z-[110] overflow-y-auto bg-black text-white">
+          {/* HEADER */}
+          <div className="sticky top-0 z-20 flex h-12 items-center justify-between border-b border-white/10 bg-black/95 px-3 backdrop-blur">
+            {/* BACK BUTTON */}
+            <button
+              onClick={() => {
+                setPlayerOpen(false);
+                setPlayerUrl("");
+                setActiveMatch(null);
+              }}
+              className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-lg font-black hover:bg-white/15"
+              aria-label="Буцах"
+            >
+              ←
+            </button>
 
-    {/* HEADER */}
-    <div className="sticky top-0 z-20 flex h-12 items-center justify-between border-b border-white/10 bg-black/95 px-3 backdrop-blur">
+            {/* CLOUDFLARE VIEWER COUNT */}
+            {playerUrl && /cloudflarestream\.com/i.test(playerUrl) && (
+              <CloudflareViewerCount url={playerUrl} />
+            )}
+          </div>
 
-      {/* BACK BUTTON */}
-      <button
-        onClick={() => {
-          setPlayerOpen(false);
-          setPlayerUrl("");
-          setActiveMatch(null);
-        }}
-        className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-lg font-black hover:bg-white/15"
-        aria-label="Буцах"
-      >
-        ←
-      </button>
+          {/* PLAYER */}
+          <div className="mx-auto w-full max-w-5xl">
+            {playerUrl && (
+              <div className="relative aspect-video w-full bg-black">
+                <VideoRenderer url={playerUrl} title="Live Player" />
+              </div>
+            )}
 
-      {/* CLOUDFLARE VIEWER COUNT */}
-      {playerUrl && /cloudflarestream\.com/i.test(playerUrl) && (
-        <CloudflareViewerCount url={playerUrl} />
-      )}
-    </div>
+            {/* MATCH INFO */}
+            <div className="px-4 py-4">
+              <div className="flex items-start justify-between gap-3">
+                <h1 className="text-base font-black leading-snug sm:text-xl">
+                  {activeMatch.teamA} vs {activeMatch.teamB}
+                </h1>
 
-    {/* PLAYER */}
-    <div className="mx-auto w-full max-w-5xl">
-      {playerUrl && (
-        <div className="relative aspect-video w-full bg-black">
-          <VideoRenderer
-            url={playerUrl}
-            title="Live Player"
-          />
+                {activeMatch.status === "live" && (
+                  <span className="shrink-0 rounded bg-red-600 px-2 py-1 text-[10px] font-black">
+                    LIVE
+                  </span>
+                )}
+              </div>
+
+              <div className="mt-1 text-[12px] text-white/45">
+                {activeMatch.competition || "VolleyLive"} •{" "}
+                {genderMN(activeMatch.gender)} • {activeMatch.time}
+              </div>
+            </div>
+          </div>
         </div>
       )}
-
-      {/* MATCH INFO */}
-      <div className="px-4 py-4">
-        <div className="flex items-start justify-between gap-3">
-          <h1 className="text-base font-black leading-snug sm:text-xl">
-            {activeMatch.teamA} vs {activeMatch.teamB}
-          </h1>
-
-          {activeMatch.status === "live" && (
-            <span className="shrink-0 rounded bg-red-600 px-2 py-1 text-[10px] font-black">
-              LIVE
-            </span>
-          )}
-        </div>
-
-        <div className="mt-1 text-[12px] text-white/45">
-          {activeMatch.competition || "VolleyLive"} •{" "}
-          {genderMN(activeMatch.gender)} • {activeMatch.time}
-        </div>
-      </div>
-    </div>
-  </div>
-)}
-
     </div>
   );
 }

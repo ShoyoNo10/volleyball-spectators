@@ -1,11 +1,8 @@
+
+
 "use client";
 
-import {
-  Suspense,
-  useEffect,
-  useMemo,
-  useState,
-} from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
@@ -15,14 +12,12 @@ import {
   X,
   ShoppingCart,
   ArrowRight,
+  ArrowLeft,
   Package,
   ChevronRight,
 } from "lucide-react";
 
-import ProductCard, {
-  ShopProduct,
-  money,
-} from "./components/ProductCard";
+import ProductCard, { ShopProduct, money } from "./components/ProductCard";
 import { useShopCart } from "./components/CartProvider";
 
 type Category = {
@@ -60,13 +55,9 @@ function ShopContent() {
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [loading, setLoading] = useState(true);
 
-  const [category, setCategory] = useState(
-    searchParams.get("category") || ""
-  );
+  const [category, setCategory] = useState(searchParams.get("category") || "");
 
-  const [brand, setBrand] = useState(
-    searchParams.get("brand") || ""
-  );
+  const [brand, setBrand] = useState(searchParams.get("brand") || "");
 
   const [bannerIndex, setBannerIndex] = useState(0);
 
@@ -137,10 +128,9 @@ function ShopContent() {
           params.set("brand", brand);
         }
 
-        const res = await fetch(
-          `/api/shop/products?${params.toString()}`,
-          { cache: "no-store" }
-        );
+        const res = await fetch(`/api/shop/products?${params.toString()}`, {
+          cache: "no-store",
+        });
 
         if (!res.ok) {
           throw new Error("Products fetch failed");
@@ -188,13 +178,9 @@ function ShopContent() {
       }
 
       if (sort === "rating") {
-        const aRating = a.ratingCount
-          ? a.ratingSum / a.ratingCount
-          : 0;
+        const aRating = a.ratingCount ? a.ratingSum / a.ratingCount : 0;
 
-        const bRating = b.ratingCount
-          ? b.ratingSum / b.ratingCount
-          : 0;
+        const bRating = b.ratingCount ? b.ratingSum / b.ratingCount : 0;
 
         return bRating - aRating;
       }
@@ -207,14 +193,12 @@ function ShopContent() {
     ? banners[bannerIndex % banners.length]
     : null;
 
-  const selectedCategory = categories.find(
-    (c) => c._id === category
-  );
+  const selectedCategory = categories.find((c) => c._id === category);
 
   return (
-   <main className="mx-auto min-h-screen max-w-5xl bg-[#0d1018] px-4 pb-52 pt-6 text-white">
+    <main className="mx-auto min-h-screen max-w-5xl bg-[#0d1018] px-4 pb-52 pt-6 text-white">
       {/* HEADER */}
-      <div className="mb-5 flex items-center justify-between">
+      <div className="mb-5 flex items-center justify-between gap-2">
         <div>
           <p className="text-[10px] font-extrabold tracking-[.25em] text-[#7b83a4]">
             CLUTCHSPORTS
@@ -225,7 +209,7 @@ function ShopContent() {
           </h1>
         </div>
 
-{/* <Link
+        {/* <Link
   href="/shop"
   className="flex items-center"
   aria-label="VolleyLive Shop нүүр"
@@ -240,17 +224,27 @@ function ShopContent() {
   />
 </Link> */}
 
-        <Link
-          href="/shop/cart"
-          className="relative rounded-xl border border-white/[.06] bg-[#1b1e2b] p-3"
-        >
-          <ShoppingCart size={20} />
-          {count > 0 && (
-            <span className="absolute -right-1 -top-1 rounded-full bg-[#328eff] px-1.5 text-[10px] font-bold">
-              {count}
-            </span>
-          )}
-        </Link>
+        <div className="flex shrink-0 items-center gap-2">
+          <Link
+            href="/"
+            aria-label="VolleyLive нүүр хуудас руу буцах"
+            className="inline-flex h-11 items-center gap-1.5 whitespace-nowrap rounded-xl border border-white/[.06] bg-[#1b1e2b] px-2.5 text-[11px] font-bold text-[#a6b9ed] transition hover:bg-[#273d68] hover:text-white"
+          >
+            <ArrowLeft size={14} />
+            VolleyLive
+          </Link>
+          <Link
+            href="/shop/cart"
+            className="relative rounded-xl border border-white/[.06] bg-[#1b1e2b] p-3"
+          >
+            <ShoppingCart size={20} />
+            {count > 0 && (
+              <span className="absolute -right-1 -top-1 rounded-full bg-[#328eff] px-1.5 text-[10px] font-bold">
+                {count}
+              </span>
+            )}
+          </Link>
+        </div>
       </div>
 
       {/* SEARCH + FILTER */}
@@ -284,9 +278,7 @@ function ShopContent() {
           onClick={() => setFiltersOpen(!filtersOpen)}
           aria-label="Шүүлтүүр"
           className={`flex h-12 w-12 items-center justify-center rounded-xl border border-white/[.06] ${
-            filtersOpen
-              ? "bg-[#273d68]"
-              : "bg-[#1c202d]"
+            filtersOpen ? "bg-[#273d68]" : "bg-[#1c202d]"
           }`}
         >
           <SlidersHorizontal size={19} />
@@ -295,9 +287,7 @@ function ShopContent() {
 
       {filtersOpen && (
         <div className="mt-2 rounded-xl border border-white/10 bg-[#1b1e2b] p-3">
-          <p className="mb-2 text-xs text-white/50">
-            Эрэмбэлэх
-          </p>
+          <p className="mb-2 text-xs text-white/50">Эрэмбэлэх</p>
           <select
             value={sort}
             onChange={(e) => setSort(e.target.value)}
@@ -384,9 +374,7 @@ function ShopContent() {
                       onClick={() => setBannerIndex(i)}
                       aria-label={`Баннер ${i + 1}`}
                       className={`h-1.5 rounded-full ${
-                        i === bannerIndex
-                          ? "w-5 bg-white"
-                          : "w-1.5 bg-white/40"
+                        i === bannerIndex ? "w-5 bg-white" : "w-1.5 bg-white/40"
                       }`}
                     />
                   ))}
@@ -397,9 +385,7 @@ function ShopContent() {
 
           {/* BRANDS */}
           <div className="mt-5 flex items-center justify-between">
-            <h2 className="text-sm font-bold">
-              Брэндүүд
-            </h2>
+            <h2 className="text-sm font-bold">Брэндүүд</h2>
 
             {brand && (
               <button
@@ -439,9 +425,7 @@ function ShopContent() {
               >
                 <span
                   className={`relative h-16 w-16 overflow-hidden rounded-xl border ${
-                    brand === b._id
-                      ? "border-[#509dff]"
-                      : "border-white/10"
+                    brand === b._id ? "border-[#509dff]" : "border-white/10"
                   } bg-[#242734]`}
                 >
                   {b.image ? (
@@ -479,8 +463,7 @@ function ShopContent() {
 
       {category && (
         <div className="mt-4 text-lg font-black">
-          {selectedCategory?.name ||
-            "Ангиллын бүтээгдэхүүнүүд"}
+          {selectedCategory?.name || "Ангиллын бүтээгдэхүүнүүд"}
         </div>
       )}
 
@@ -490,22 +473,16 @@ function ShopContent() {
           <div>
             <h2 className="text-base font-black">
               {category
-                ? selectedCategory?.name ||
-                  "Бүтээгдэхүүнүүд"
+                ? selectedCategory?.name || "Бүтээгдэхүүнүүд"
                 : "Онцлох бүтээгдэхүүнүүд"}
             </h2>
 
             <p className="text-[11px] text-white/40">
-              {loading
-                ? "Уншиж байна..."
-                : `${sorted.length} бараа`}
+              {loading ? "Уншиж байна..." : `${sorted.length} бараа`}
             </p>
           </div>
 
-          <Link
-            href="/shop/categories"
-            className="text-[11px] text-white/40"
-          >
+          <Link href="/shop/categories" className="text-[11px] text-white/40">
             Бүгдийг үзэх
           </Link>
         </div>
@@ -520,18 +497,16 @@ function ShopContent() {
             ))}
           </div>
         ) : sorted.length ? (
-
-<div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-4 [scrollbar-width:none]">
-  {sorted.map((p) => (
-    <div
-      key={p._id}
-      className="w-[47%] min-w-0 shrink-0 snap-start sm:w-[220px]"
-    >
-      <ProductCard product={p} />
-    </div>
-  ))}
-</div>
-
+          <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-4 [scrollbar-width:none]">
+            {sorted.map((p) => (
+              <div
+                key={p._id}
+                className="w-[47%] min-w-0 shrink-0 snap-start sm:w-[220px]"
+              >
+                <ProductCard product={p} />
+              </div>
+            ))}
+          </div>
         ) : (
           <div className="rounded-xl bg-[#1b1e2b] p-12 text-center text-sm text-white/50">
             Бараа олдсонгүй
@@ -541,40 +516,39 @@ function ShopContent() {
 
       {/* MINI CART */}
 
-{/* MINI CART */}
-{count > 0 && (
-  <div className="pointer-events-none fixed inset-x-0 bottom-[calc(100px+env(safe-area-inset-bottom))] z-40 mx-auto w-full max-w-md px-3 sm:bottom-4">
-    <div className="pointer-events-auto flex items-center gap-2.5 rounded-[21px] border border-white/[0.08] bg-[#1b1e2b]/95 p-2.5 shadow-[0_15px_45px_rgba(0,0,0,0.6)] backdrop-blur-xl">
-      <Link
-        href="/shop/cart"
-        aria-label="Сагс нээх"
-        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/10 bg-[#282c3b] text-white"
-      >
-        <ShoppingCart size={19} />
-      </Link>
+      {/* MINI CART */}
+      {count > 0 && (
+        <div className="pointer-events-none fixed inset-x-0 bottom-[calc(100px+env(safe-area-inset-bottom))] z-40 mx-auto w-full max-w-md px-3 sm:bottom-4">
+          <div className="pointer-events-auto flex items-center gap-2.5 rounded-[21px] border border-white/[0.08] bg-[#1b1e2b]/95 p-2.5 shadow-[0_15px_45px_rgba(0,0,0,0.6)] backdrop-blur-xl">
+            <Link
+              href="/shop/cart"
+              aria-label="Сагс нээх"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/10 bg-[#282c3b] text-white"
+            >
+              <ShoppingCart size={19} />
+            </Link>
 
-      <Link
-        href="/shop/cart"
-        className="min-w-0 shrink-0 text-[11px] font-medium text-white/55"
-      >
-        {count} ширхэг
-      </Link>
+            <Link
+              href="/shop/cart"
+              className="min-w-0 shrink-0 text-[11px] font-medium text-white/55"
+            >
+              {count} ширхэг
+            </Link>
 
-      <span className="min-w-0 flex-1 truncate text-right text-[13px] font-black tracking-tight text-white">
-        {money(total)}
-      </span>
+            <span className="min-w-0 flex-1 truncate text-right text-[13px] font-black tracking-tight text-white">
+              {money(total)}
+            </span>
 
-      <Link
-        href="/shop/checkout"
-        className="inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-full bg-gradient-to-r from-[#168fff] via-[#7461ef] to-[#b32cdb] px-4 text-[11px] font-bold text-white shadow-[0_4px_18px_rgba(99,72,235,0.25)] transition hover:brightness-110"
-      >
-        Checkout
-        <ArrowRight size={14} />
-      </Link>
-    </div>
-  </div>
-)}
-
+            <Link
+              href="/shop/checkout"
+              className="inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-full bg-gradient-to-r from-[#168fff] via-[#7461ef] to-[#b32cdb] px-4 text-[11px] font-bold text-white shadow-[0_4px_18px_rgba(99,72,235,0.25)] transition hover:brightness-110"
+            >
+              Checkout
+              <ArrowRight size={14} />
+            </Link>
+          </div>
+        </div>
+      )}
     </main>
   );
 }

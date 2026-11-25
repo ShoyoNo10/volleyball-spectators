@@ -1,3 +1,4 @@
+
 // "use client";
 
 // import { useEffect, useState, type FormEvent } from "react";
@@ -51,7 +52,9 @@
 //   });
 
 //   // Checkout URL: /shop/checkout?productId=...&variantId=...&quantity=1
-//   const [directParams, setDirectParams] = useState<URLSearchParams | null>(null);
+//   const [directParams, setDirectParams] = useState<URLSearchParams | null>(
+//     null,
+//   );
 //   const [directItem, setDirectItem] = useState<CartItem | null>(null);
 //   const [directLoading, setDirectLoading] = useState(false);
 //   const [directError, setDirectError] = useState("");
@@ -65,9 +68,13 @@
 //     const variantId = params.get("variantId") || "";
 //     const playerName = params.get("playerName") || "";
 //     const quantity = Number(params.get("quantity") || "1");
-//     if (!/^[0-9a-f]{24}$/i.test(productId) ||
-//         (variantId && !/^[0-9a-f]{24}$/i.test(variantId)) ||
-//         !Number.isSafeInteger(quantity) || quantity < 1 || quantity > 100) {
+//     if (
+//       !/^[0-9a-f]{24}$/i.test(productId) ||
+//       (variantId && !/^[0-9a-f]{24}$/i.test(variantId)) ||
+//       !Number.isSafeInteger(quantity) ||
+//       quantity < 1 ||
+//       quantity > 100
+//     ) {
 //       setDirectError("Барааны холбоос буруу байна");
 //       return;
 //     }
@@ -78,44 +85,88 @@
 //         if (!res.ok) throw new Error("Бараа олдсонгүй");
 //         return res.json();
 //       })
-//       .then((product: {
-//         _id: string; name: string; price: number; salePrice?: number | null;
-//         stock: number; images?: string[]; active?: boolean; availability?: string;
-//         hasColors?: boolean; hasSizes?: boolean; hasPlayerNames?: boolean;
-//         variants?: { _id: string; color?: string; size?: string;
-//           playerName?: string; stock: number; price?: number | null }[];
-//       }) => {
-//         if (cancelled) return;
-//         if (product.active === false || product.availability === "preorder")
-//           throw new Error("Энэ барааг эндээс шууд захиалах боломжгүй");
-//         const hasVariants = Boolean(product.hasColors || product.hasSizes || product.hasPlayerNames);
-//         const variant = product.variants?.find(v => String(v._id) === variantId);
-//         if ((hasVariants && !variant) || (!hasVariants && variantId))
-//           throw new Error("Барааны хувилбарыг зөв сонгоно уу");
-//         if ((variant?.playerName || "") !== playerName)
-//           throw new Error("Тоглогчийн нэр сонголт буруу байна");
-//         const stock = variant ? variant.stock : product.stock;
-//         if (!Number.isSafeInteger(stock) || stock < quantity || product.stock < quantity)
-//           throw new Error("Барааны үлдэгдэл хүрэлцэхгүй байна");
-//         const basePrice = typeof product.salePrice === "number" &&
-//           product.salePrice >= 0 && product.salePrice < product.price
-//           ? product.salePrice : product.price;
-//         const price = variant?.price != null ? variant.price : basePrice;
-//         setDirectItem({
-//           _id: product._id, name: product.name, price, stock,
-//           image: product.images?.[0] || "", variantId: variantId || undefined,
-//           color: variant?.color, size: variant?.size,
-//           playerName: playerName || undefined, quantity,
-//           cartKey: `direct:${productId}:${variantId}`,
-//         });
+//       .then(
+//         (product: {
+//           _id: string;
+//           name: string;
+//           price: number;
+//           salePrice?: number | null;
+//           stock: number;
+//           images?: string[];
+//           active?: boolean;
+//           availability?: string;
+//           hasColors?: boolean;
+//           hasSizes?: boolean;
+//           hasPlayerNames?: boolean;
+//           variants?: {
+//             _id: string;
+//             color?: string;
+//             size?: string;
+//             playerName?: string;
+//             stock: number;
+//             price?: number | null;
+//           }[];
+//         }) => {
+//           if (cancelled) return;
+//           if (product.active === false || product.availability === "preorder")
+//             throw new Error("Энэ барааг эндээс шууд захиалах боломжгүй");
+//           const hasVariants = Boolean(
+//             product.hasColors || product.hasSizes || product.hasPlayerNames,
+//           );
+//           const variant = product.variants?.find(
+//             (v) => String(v._id) === variantId,
+//           );
+//           if ((hasVariants && !variant) || (!hasVariants && variantId))
+//             throw new Error("Барааны хувилбарыг зөв сонгоно уу");
+//           if ((variant?.playerName || "") !== playerName)
+//             throw new Error("Тоглогчийн нэр сонголт буруу байна");
+//           const stock = variant ? variant.stock : product.stock;
+//           if (
+//             !Number.isSafeInteger(stock) ||
+//             stock < quantity ||
+//             product.stock < quantity
+//           )
+//             throw new Error("Барааны үлдэгдэл хүрэлцэхгүй байна");
+//           const basePrice =
+//             typeof product.salePrice === "number" &&
+//             product.salePrice >= 0 &&
+//             product.salePrice < product.price
+//               ? product.salePrice
+//               : product.price;
+//           const price = variant?.price != null ? variant.price : basePrice;
+//           setDirectItem({
+//             _id: product._id,
+//             name: product.name,
+//             price,
+//             stock,
+//             image: product.images?.[0] || "",
+//             variantId: variantId || undefined,
+//             color: variant?.color,
+//             size: variant?.size,
+//             playerName: playerName || undefined,
+//             quantity,
+//             cartKey: `direct:${productId}:${variantId}`,
+//           });
+//         },
+//       )
+//       .catch((err) => {
+//         if (!cancelled)
+//           setDirectError(err instanceof Error ? err.message : "Алдаа гарлаа");
 //       })
-//       .catch((err) => { if (!cancelled) setDirectError(err instanceof Error ? err.message : "Алдаа гарлаа"); })
-//       .finally(() => { if (!cancelled) setDirectLoading(false); });
-//     return () => { cancelled = true; };
+//       .finally(() => {
+//         if (!cancelled) setDirectLoading(false);
+//       });
+//     return () => {
+//       cancelled = true;
+//     };
 //   }, []);
 
 //   const checkoutItems = directMode ? (directItem ? [directItem] : []) : items;
-//   const checkoutTotal = directMode ? (directItem ? directItem.price * directItem.quantity : 0) : total;
+//   const checkoutTotal = directMode
+//     ? directItem
+//       ? directItem.price * directItem.quantity
+//       : 0
+//     : total;
 //   // Pickup backend хэвээр; frontend зөвхөн хүргэлт сонгоно.
 //   const [deliveryMethod] = useState<DeliveryMethod>("delivery");
 
@@ -179,16 +230,36 @@
 //         throw new Error(data.error || "Захиалга үүссэнгүй");
 //       }
 
-//       if (typeof data.orderId === "string" && typeof data.guestToken === "string") {
+//       // Save a guest order only when the server issues an access token.
+//       if (
+//         typeof data.orderId === "string" &&
+//         typeof data.guestToken === "string"
+//       ) {
 //         try {
 //           const key = "volleylive_shop_guest_orders_v2";
-//           const existing: unknown = JSON.parse(localStorage.getItem(key) || "[]");
-//           const entries = Array.isArray(existing) ? existing.filter((v): v is { orderId: string; token: string } =>
-//             !!v && typeof v.orderId === "string" && typeof v.token === "string") : [];
-//           const filtered = entries.filter((v) => v.orderId !== data.orderId);
-//           filtered.push({ orderId: data.orderId, token: data.guestToken });
-//           localStorage.setItem(key, JSON.stringify(filtered.slice(-100)));
-//         } catch { /* storage unavailable */ }
+//           type GuestOrder = { orderId: string; token: string };
+//           const parsed: unknown = JSON.parse(localStorage.getItem(key) || "[]");
+//           const entries: GuestOrder[] = [];
+//           if (Array.isArray(parsed)) {
+//             for (const entry of parsed) {
+//               if (
+//                 entry !== null &&
+//                 typeof entry === "object" &&
+//                 typeof entry.orderId === "string" &&
+//                 typeof entry.token === "string"
+//               ) {
+//                 entries.push({ orderId: entry.orderId, token: entry.token });
+//               }
+//             }
+//           }
+//           const next = entries.filter(
+//             (entry) => entry.orderId !== data.orderId,
+//           );
+//           next.push({ orderId: data.orderId, token: data.guestToken });
+//           localStorage.setItem(key, JSON.stringify(next.slice(-100)));
+//         } catch {
+//           // Browsers with disabled storage can still finish checkout.
+//         }
 //       }
 //       setInvoice(data);
 //       setStatus("PENDING");
@@ -227,7 +298,6 @@
 
 //       if (data.status === "PAID") {
 //         if (!directMode) clearCart();
-
 //       } else if (data.status === "PENDING") {
 //         setError("Төлбөр хараахан баталгаажаагүй байна.");
 //       } else if (data.status === "REVIEW_REQUIRED") {
@@ -248,7 +318,11 @@
 //   return (
 //     <main className="mx-auto min-h-screen max-w-3xl px-4 pb-36 pt-7">
 //       <Link
-//         href={directMode && directItem ? `/shop/product/${directItem._id}` : "/shop/cart"}
+//         href={
+//           directMode && directItem
+//             ? `/shop/product/${directItem._id}`
+//             : "/shop/cart"
+//         }
 //         className="mb-7 inline-flex items-center gap-2 text-xs text-white/50"
 //       >
 //         <ArrowLeft size={17} />
@@ -422,9 +496,13 @@
 //           </p>
 //         </div>
 //       ) : directLoading ? (
-//         <p className="mt-8 text-sm text-white/60">Барааны мэдээлэл ачаалж байна...</p>
+//         <p className="mt-8 text-sm text-white/60">
+//           Барааны мэдээлэл ачаалж байна...
+//         </p>
 //       ) : directMode && (directError || !directItem) ? (
-//         <p className="mt-8 rounded-xl bg-red-500/10 p-4 text-sm text-red-300">{directError || "Бараа олдсонгүй"}</p>
+//         <p className="mt-8 rounded-xl bg-red-500/10 p-4 text-sm text-red-300">
+//           {directError || "Бараа олдсонгүй"}
+//         </p>
 //       ) : (
 //         <form
 //           onSubmit={createOrder}
@@ -472,7 +550,8 @@
 //             </div>
 //             {!deliveryAvailable && (
 //               <p className="mt-3 rounded-xl bg-amber-500/10 p-3 text-xs text-amber-300">
-//                 Хүргэлтийн доод дүн 50,000₮. {money(missingForDelivery)} дутуу байна.
+//                 Хүргэлтийн доод дүн 50,000₮. {money(missingForDelivery)} дутуу
+//                 байна.
 //               </p>
 //             )}
 //           </div>
@@ -591,16 +670,21 @@
 //   );
 // }
 
+
+
+
+
+
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
+import AddressForm from "../components/AddressForm";
 import {
   ArrowLeft,
   CheckCircle2,
   CreditCard,
   Loader2,
-  MapPin,
   Phone,
   User,
   Smartphone,
@@ -787,6 +871,7 @@ export default function ShopCheckoutPage() {
     e.preventDefault();
 
     if (!checkoutItems.length || loading) return;
+    if (!customer.address) { setError("Хаягаа бүрэн бөглөнө үү"); return; }
 
     if (deliveryMethod === "delivery" && !deliveryAvailable) {
       setError(
@@ -1182,25 +1267,7 @@ export default function ShopCheckoutPage() {
             />
           </div>
 
-          {deliveryMethod === "delivery" && (
-            <div>
-              <label className="mb-2 flex items-center gap-2 text-xs text-white/60">
-                <MapPin size={15} />
-                Хүргэлтийн хаяг
-              </label>
-
-              <textarea
-                required
-                minLength={5}
-                maxLength={500}
-                rows={3}
-                value={customer.address}
-                onChange={(e) => update("address", e.target.value)}
-                className={inputClass}
-                placeholder="Дүүрэг, хороо, байр, орц, тоот..."
-              />
-            </div>
-          )}
+          <AddressForm onChange={(value) => update("address", value)} />
 
           <div>
             <label className="mb-2 block text-xs text-white/60">

@@ -17,7 +17,7 @@ export default function ShopNav() {
   const { count } = useShopCart();
 
   return (
-    <nav className="fixed inset-x-4 bottom-[calc(12px+env(safe-area-inset-bottom))] z-[60] mx-auto max-w-md rounded-[26px] border border-white/[0.08] bg-[#191b2a]/90 shadow-[0_12px_40px_rgba(0,0,0,0.6)] backdrop-blur-2xl">
+    <nav className="fixed inset-x-4 bottom-2 z-[60] mx-auto max-w-md rounded-[26px] border border-white/[0.08] bg-[#191b2a]/90 shadow-[0_12px_40px_rgba(0,0,0,0.6)] backdrop-blur-2xl">
       <div className="flex items-center justify-around px-1.5 py-3">
         {links.map(({ href, label, Icon }) => {
           const active = href === "/shop" ? pathname === href : pathname.startsWith(href);

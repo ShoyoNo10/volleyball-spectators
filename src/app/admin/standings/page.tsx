@@ -52,11 +52,9 @@ export default function AdminStandings() {
   const [selectedLeague, setSelectedLeague] = useState<string>("all");
   const [leagueSaving, setLeagueSaving] = useState(false);
 
-  const [leagueLogoFile, setLeagueLogoFile] =
-  useState<File | null>(null);
+  const [leagueLogoFile, setLeagueLogoFile] = useState<File | null>(null);
 
-const [leagueLogoPreview, setLeagueLogoPreview] =
-  useState("");
+  const [leagueLogoPreview, setLeagueLogoPreview] = useState("");
 
   useEffect(() => {
     const auth = localStorage.getItem("adminAuth");
@@ -250,54 +248,44 @@ const [leagueLogoPreview, setLeagueLogoPreview] =
     setLogoFile(null);
   };
 
+  const uploadLeagueLogo = async (file: File): Promise<string> => {
+    const fd = new FormData();
 
-  const uploadLeagueLogo = async (
-  file: File
-): Promise<string> => {
-  const fd = new FormData();
+    fd.append("file", file);
 
-  fd.append("file", file);
+    const res = await fetch("/api/upload/logo", {
+      method: "POST",
+      body: fd,
+    });
 
-  const res = await fetch("/api/upload/logo", {
-    method: "POST",
-    body: fd,
-  });
-
-  if (!res.ok) {
-    throw new Error(
-      "League logo upload failed"
-    );
-  }
-
-  const data = await res.json();
-
-  return data.url;
-};
-
-
-const addLeague = async () => {
-  const name = leagueName.trim();
-
-  if (!name) {
-    alert("Лигийн нэр оруулна уу");
-    return;
-  }
-
-  try {
-    setLeagueSaving(true);
-
-    let logoUrl = "";
-
-    // Logo сонгосон бол эхлээд R2 руу upload
-    if (leagueLogoFile) {
-      logoUrl = await uploadLeagueLogo(
-        leagueLogoFile
-      );
+    if (!res.ok) {
+      throw new Error("League logo upload failed");
     }
 
-    const res = await fetch(
-      "/api/standing-leagues",
-      {
+    const data = await res.json();
+
+    return data.url;
+  };
+
+  const addLeague = async () => {
+    const name = leagueName.trim();
+
+    if (!name) {
+      alert("Лигийн нэр оруулна уу");
+      return;
+    }
+
+    try {
+      setLeagueSaving(true);
+
+      let logoUrl = "";
+
+      // Logo сонгосон бол эхлээд R2 руу upload
+      if (leagueLogoFile) {
+        logoUrl = await uploadLeagueLogo(leagueLogoFile);
+      }
+
+      const res = await fetch("/api/standing-leagues", {
         method: "POST",
 
         headers: {
@@ -309,37 +297,30 @@ const addLeague = async () => {
           type: leagueType,
           logo: logoUrl,
         }),
+      });
+
+      const result = await res.json();
+
+      if (!res.ok) {
+        alert(result?.error || "League нэмэхэд алдаа гарлаа");
+        return;
       }
-    );
 
-    const result = await res.json();
+      // form reset
+      setLeagueName("");
+      setLeagueType("international");
+      setLeagueLogoFile(null);
+      setLeagueLogoPreview("");
 
-    if (!res.ok) {
-      alert(
-        result?.error ||
-          "League нэмэхэд алдаа гарлаа"
-      );
-      return;
+      await loadLeagues();
+    } catch (err) {
+      console.error("Add league error:", err);
+
+      alert("League нэмэхэд алдаа гарлаа");
+    } finally {
+      setLeagueSaving(false);
     }
-
-    // form reset
-    setLeagueName("");
-    setLeagueType("international");
-    setLeagueLogoFile(null);
-    setLeagueLogoPreview("");
-
-    await loadLeagues();
-  } catch (err) {
-    console.error(
-      "Add league error:",
-      err
-    );
-
-    alert("League нэмэхэд алдаа гарлаа");
-  } finally {
-    setLeagueSaving(false);
-  }
-};
+  };
 
   const deleteLeague = async (id: string) => {
     if (!confirm("Энэ лигийг устгах уу?")) {
@@ -371,13 +352,35 @@ const filteredStandings = data
     if (selectedLeague === "all") return true;
     return team.leagueId === selectedLeague;
   })
-  .sort((a, b) => {
-    if (a.gender !== b.gender) {
-      return a.gender === "men" ? -1 : 1;
-    }
+  .sort((a, b) => b.points - a.points);
 
-    return b.points - a.points;
+const groupedStandings = leagues
+  .filter(
+    (league) =>
+      selectedLeague === "all" ||
+      league._id === selectedLeague
+  )
+  .map((league) => ({
+    ...league,
+    teams: filteredStandings.filter(
+      (team) => team.leagueId === league._id
+    ),
+  }));
+
+const unassignedTeams = filteredStandings.filter(
+  (team) => !leagues.some((l) => l._id === team.leagueId)
+);
+
+if (selectedLeague === "all" && unassignedTeams.length > 0) {
+  groupedStandings.push({
+    _id: "unassigned",
+    name: "Лиг оноогоогүй багууд",
+    type: "domestic",
+    order: 999,
+    active: true,
+    teams: unassignedTeams,
   });
+}
 
   /* UI helpers */
   const card = "bg-white rounded-2xl shadow-sm border border-black/10";
@@ -415,7 +418,7 @@ const filteredStandings = data
             </div>
           </div>
 
-     <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
             <div>
               <label className={label}>Лигийн нэр</label>
 
@@ -426,13 +429,11 @@ const filteredStandings = data
                 onChange={(e) => setLeagueName(e.target.value)}
               />
             </div>
-<div>
-  <label className={label}>
-    Лого
-  </label>
+            <div>
+              <label className={label}>Лого</label>
 
-  <label
-    className="
+              <label
+                className="
       h-[42px]
       border border-black/20
       rounded-xl
@@ -442,44 +443,39 @@ const filteredStandings = data
       bg-white
       hover:bg-gray-50
     "
-  >
-    {leagueLogoPreview ? (
-      <img
-        src={leagueLogoPreview}
-        alt="League logo"
-        className="w-7 h-7 object-contain"
-      />
-    ) : (
-      <div className="w-7 h-7 rounded-lg bg-gray-100 flex items-center justify-center text-xs">
-        🏆
-      </div>
-    )}
+              >
+                {leagueLogoPreview ? (
+                  <img
+                    src={leagueLogoPreview}
+                    alt="League logo"
+                    className="w-7 h-7 object-contain"
+                  />
+                ) : (
+                  <div className="w-7 h-7 rounded-lg bg-gray-100 flex items-center justify-center text-xs">
+                    🏆
+                  </div>
+                )}
 
-    <span className="text-sm text-gray-700 truncate">
-      {leagueLogoFile
-        ? leagueLogoFile.name
-        : "Лого сонгох"}
-    </span>
+                <span className="text-sm text-gray-700 truncate">
+                  {leagueLogoFile ? leagueLogoFile.name : "Лого сонгох"}
+                </span>
 
-    <input
-      type="file"
-      accept="image/*"
-      className="hidden"
-      onChange={(e) => {
-        const file =
-          e.target.files?.[0];
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
 
-        if (!file) return;
+                    if (!file) return;
 
-        setLeagueLogoFile(file);
+                    setLeagueLogoFile(file);
 
-        setLeagueLogoPreview(
-          URL.createObjectURL(file)
-        );
-      }}
-    />
-  </label>
-</div>
+                    setLeagueLogoPreview(URL.createObjectURL(file));
+                  }}
+                />
+              </label>
+            </div>
             <div>
               <label className={label}>Төрөл</label>
 
@@ -514,33 +510,29 @@ const filteredStandings = data
                   className="flex items-center justify-between gap-3 border border-black/10 rounded-xl p-3"
                 >
                   <div>
-         <div className="flex items-center gap-3">
-  <div className="w-10 h-10 rounded-xl bg-gray-100 border border-black/10 flex items-center justify-center overflow-hidden shrink-0">
-    {league.logo ? (
-      <img
-        src={league.logo}
-        alt={league.name}
-        className="w-full h-full object-contain p-1"
-      />
-    ) : (
-      <span className="text-lg">
-        🏆
-      </span>
-    )}
-  </div>
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-xl bg-gray-100 border border-black/10 flex items-center justify-center overflow-hidden shrink-0">
+                        {league.logo ? (
+                          <img
+                            src={league.logo}
+                            alt={league.name}
+                            className="w-full h-full object-contain p-1"
+                          />
+                        ) : (
+                          <span className="text-lg">🏆</span>
+                        )}
+                      </div>
 
-  <div>
-    <div className="font-extrabold text-black">
-      {league.name}
-    </div>
+                      <div>
+                        <div className="font-extrabold text-black">
+                          {league.name}
+                        </div>
 
-    <div className="text-xs text-gray-500">
-      {league.type === "domestic"
-        ? "Үндэсний"
-        : "Олон улс"}
-    </div>
-  </div>
-</div>
+                        <div className="text-xs text-gray-500">
+                          {league.type === "domestic" ? "Үндэсний" : "Олон улс"}
+                        </div>
+                      </div>
+                    </div>
 
                     <div className="text-xs text-gray-500">
                       {league.type === "domestic" ? "Үндэсний" : "Олон улс"}
@@ -759,234 +751,312 @@ const filteredStandings = data
 
         {/* LIST */}
 
-{/* LIST */}
-<div className={`${card} overflow-hidden`}>
+        {/* LIST */}
+        <div className={`${card} overflow-hidden`}>
+          {/* HEADER */}
+          <div className="px-5 py-4 border-b border-black/10">
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <h2 className="text-lg font-extrabold text-black">
+                  🏆 Багуудын жагсаалт
+                </h2>
+                <p className="text-xs text-gray-500 mt-1">
+                  Лиг сонгож багуудаа удирдах
+                </p>
+              </div>
 
-  {/* HEADER */}
-  <div className="px-5 py-4 border-b border-black/10">
-    <div className="flex items-center justify-between gap-3">
-      <div>
-        <h2 className="text-lg font-extrabold text-black">
-          🏆 Багуудын жагсаалт
-        </h2>
-        <p className="text-xs text-gray-500 mt-1">
-          Лиг сонгож багуудаа удирдах
-        </p>
-      </div>
-
-      <span className="px-3 py-1.5 rounded-xl bg-gray-100 text-sm font-bold text-black">
-        {filteredStandings.length} баг
-      </span>
-    </div>
-  </div>
-
-  {/* LEAGUE TABS */}
-  <div className="p-4 border-b border-black/10">
-    <div className="flex items-center gap-2 overflow-x-auto pb-2">
-
-      <button
-        type="button"
-        onClick={() => setSelectedLeague("all")}
-        className={`shrink-0 px-4 py-2.5 rounded-xl text-sm font-bold transition ${
-          selectedLeague === "all"
-            ? "bg-black text-white"
-            : "bg-gray-100 text-gray-600 hover:bg-gray-200"
-        }`}
-      >
-        Бүгд ({data.length})
-      </button>
-
-      {leagues.map((league) => {
-        const count = data.filter(
-          (team) => team.leagueId === league._id
-        ).length;
-
-        return (
-          <button
-            key={league._id}
-            type="button"
-            onClick={() => setSelectedLeague(league._id)}
-            className={`shrink-0 flex items-center gap-2 px-3 py-2 rounded-xl border text-sm font-bold transition ${
-              selectedLeague === league._id
-                ? "bg-black text-white border-black"
-                : "bg-white text-gray-700 border-black/10 hover:bg-gray-100"
-            }`}
-          >
-            {league.logo ? (
-              <img
-                src={league.logo}
-                alt={league.name}
-                className="w-7 h-7 object-contain rounded-md"
-              />
-            ) : (
-              <span>🏆</span>
-            )}
-
-            <span>{league.name}</span>
-
-            <span
-              className={`text-xs px-2 py-0.5 rounded-lg ${
-                selectedLeague === league._id
-                  ? "bg-white/20 text-white"
-                  : "bg-gray-100 text-gray-500"
-              }`}
-            >
-              {count}
-            </span>
-          </button>
-        );
-      })}
-    </div>
-  </div>
-
-  {/* SELECTED LEAGUE INFO */}
-  {selectedLeague !== "all" && (
-    <div className="px-5 py-4 bg-gray-50 border-b border-black/10">
-      {leagues
-        .filter((league) => league._id === selectedLeague)
-        .map((league) => (
-          <div
-            key={league._id}
-            className="flex items-center gap-3"
-          >
-            <div className="w-12 h-12 rounded-xl bg-white border border-black/10 flex items-center justify-center overflow-hidden">
-              {league.logo ? (
-                <img
-                  src={league.logo}
-                  alt={league.name}
-                  className="w-full h-full object-contain p-1"
-                />
-              ) : (
-                <span className="text-2xl">🏆</span>
-              )}
-            </div>
-
-            <div>
-              <h3 className="font-extrabold text-black">
-                {league.name}
-              </h3>
-
-              <p className="text-xs text-gray-500">
-                {league.type === "domestic"
-                  ? "🇲🇳 Үндэсний лиг"
-                  : "🌐 Олон улсын лиг"}
-              </p>
+              <span className="px-3 py-1.5 rounded-xl bg-gray-100 text-sm font-bold text-black">
+                {filteredStandings.length} баг
+              </span>
             </div>
           </div>
-        ))}
-    </div>
-  )}
 
-  {/* TABLE */}
-  <div className="overflow-x-auto">
-    <div className="min-w-[650px]">
+          {/* LEAGUE TABS */}
+          <div className="p-4 border-b border-black/10">
+            <div className="flex items-center gap-2 overflow-x-auto pb-2">
+              <button
+                type="button"
+                onClick={() => setSelectedLeague("all")}
+                className={`shrink-0 px-4 py-2.5 rounded-xl text-sm font-bold transition ${
+                  selectedLeague === "all"
+                    ? "bg-black text-white"
+                    : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                }`}
+              >
+                Бүгд ({data.length})
+              </button>
 
-      {/* TABLE HEADER */}
-      <div className="grid grid-cols-[.7fr_2fr_1fr_1fr_1fr_1fr_1.4fr] gap-2 px-4 py-3 bg-gray-50 text-xs font-extrabold text-gray-700 border-b border-black/10">
-        <span>LOGO</span>
-        <span>БАГ</span>
-        <span>P</span>
-        <span>W</span>
-        <span>L</span>
-        <span>ОНОО</span>
-        <span className="text-right">ACTIONS</span>
-      </div>
+              {leagues.map((league) => {
+                const count = data.filter(
+                  (team) => team.leagueId === league._id,
+                ).length;
 
-      {filteredStandings.length === 0 ? (
-        <div className="px-4 py-12 text-center">
-          <div className="text-3xl mb-2">🏐</div>
-          <p className="font-bold text-gray-600">
-            Энэ лигт баг байхгүй байна
+                return (
+                  <button
+                    key={league._id}
+                    type="button"
+                    onClick={() => setSelectedLeague(league._id)}
+                    className={`shrink-0 flex items-center gap-2 px-3 py-2 rounded-xl border text-sm font-bold transition ${
+                      selectedLeague === league._id
+                        ? "bg-black text-white border-black"
+                        : "bg-white text-gray-700 border-black/10 hover:bg-gray-100"
+                    }`}
+                  >
+                    {league.logo ? (
+                      <img
+                        src={league.logo}
+                        alt={league.name}
+                        className="w-7 h-7 object-contain rounded-md"
+                      />
+                    ) : (
+                      <span>🏆</span>
+                    )}
+
+                    <span>{league.name}</span>
+
+                    <span
+                      className={`text-xs px-2 py-0.5 rounded-lg ${
+                        selectedLeague === league._id
+                          ? "bg-white/20 text-white"
+                          : "bg-gray-100 text-gray-500"
+                      }`}
+                    >
+                      {count}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* SELECTED LEAGUE INFO */}
+          {selectedLeague !== "all" && (
+            <div className="px-5 py-4 bg-gray-50 border-b border-black/10">
+              {leagues
+                .filter((league) => league._id === selectedLeague)
+                .map((league) => (
+                  <div key={league._id} className="flex items-center gap-3">
+                    <div className="w-12 h-12 rounded-xl bg-white border border-black/10 flex items-center justify-center overflow-hidden">
+                      {league.logo ? (
+                        <img
+                          src={league.logo}
+                          alt={league.name}
+                          className="w-full h-full object-contain p-1"
+                        />
+                      ) : (
+                        <span className="text-2xl">🏆</span>
+                      )}
+                    </div>
+
+                    <div>
+                      <h3 className="font-extrabold text-black">
+                        {league.name}
+                      </h3>
+
+                      <p className="text-xs text-gray-500">
+                        {league.type === "domestic"
+                          ? "🇲🇳 Үндэсний лиг"
+                          : "🌐 Олон улсын лиг"}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+            </div>
+          )}
+
+          {/* TABLE */}
+{/* GROUPED LEAGUE TABLES */}
+<div className="p-4 space-y-4 bg-gray-50">
+  {groupedStandings.map((league) => (
+    <details
+      key={`${selectedLeague}-${league._id}`}
+      open
+      className="group bg-white rounded-2xl border border-black/10 overflow-hidden"
+    >
+      {/* LEAGUE HEADER */}
+      <summary className="flex items-center gap-3 p-4 cursor-pointer list-none bg-gray-100 hover:bg-gray-200 transition [&::-webkit-details-marker]:hidden">
+
+        <div className="w-12 h-12 rounded-xl bg-white border border-black/10 flex items-center justify-center shrink-0">
+          {league.logo ? (
+            <img
+              src={league.logo}
+              alt={league.name}
+              className="w-10 h-10 object-contain"
+            />
+          ) : (
+            <span className="text-xl">🏆</span>
+          )}
+        </div>
+
+        <div className="flex-1 min-w-0">
+          <h3 className="font-extrabold text-black">
+            {league.name}
+          </h3>
+
+          <p className="text-xs text-gray-500 mt-1">
+            {league._id === "unassigned"
+              ? "Лиг сонгоогүй"
+              : league.type === "domestic"
+                ? "Үндэсний лиг"
+                : "Олон улсын лиг"}
           </p>
         </div>
-      ) : (
-        filteredStandings.map((t, idx, arr) => (
-          <div key={t._id}>
+
+        <span className="text-xs font-bold bg-white rounded-lg px-3 py-2 text-gray-700">
+          {league.teams.length} баг
+        </span>
+
+        <span className="text-gray-500 transition-transform group-open:rotate-180">
+          ▼
+        </span>
+      </summary>
+
+      {/* GENDER GROUPS */}
+      {(["men", "women"] as const).map((gender) => {
+        const teams = league.teams.filter(
+          (team) => team.gender === gender
+        );
+
+        if (teams.length === 0) return null;
+
+        return (
+          <div key={gender} className="border-t border-black/10">
 
             {/* GENDER HEADER */}
-            {(idx === 0 ||
-              arr[idx - 1].gender !== t.gender) && (
-              <div className="px-4 py-3 bg-gray-100 border-y border-black/10 font-extrabold text-sm text-black">
-                {t.gender === "men"
-                  ? "🏐 ЭРЭГТЭЙ"
-                  : "🏐 ЭМЭГТЭЙ"}
-              </div>
-            )}
-
-            {/* TEAM ROW */}
-            <div className="grid grid-cols-[.7fr_2fr_1fr_1fr_1fr_1fr_1.4fr] gap-2 px-4 py-3 items-center border-b border-black/5 hover:bg-gray-50 transition">
-
-              <div className="w-10 h-10 rounded-xl border border-black/10 bg-gray-50 overflow-hidden flex items-center justify-center">
-                <img
-                  src={t.logo || "/user.png"}
-                  alt={t.teamCode}
-                  className="w-10 h-10 object-contain"
+            <div className="flex items-center justify-between px-4 py-3 bg-white">
+              <div className="flex items-center gap-2">
+                <span
+                  className={`w-2 h-2 rounded-full ${
+                    gender === "men"
+                      ? "bg-blue-500"
+                      : "bg-purple-500"
+                  }`}
                 />
+
+                <span className="text-xs font-extrabold text-black">
+                  {gender === "men"
+                    ? "ЭРЭГТЭЙ"
+                    : "ЭМЭГТЭЙ"}
+                </span>
               </div>
 
-              <div className="min-w-0">
-                <div className="font-extrabold text-black truncate">
-                  {t.teamCode} — {t.teamName}
+              <span className="text-xs text-gray-500">
+                {teams.length} баг
+              </span>
+            </div>
+
+            <div className="overflow-x-auto">
+              <div className="min-w-[650px]">
+
+                {/* TABLE HEADER */}
+                <div className="grid grid-cols-[.4fr_.7fr_2fr_.6fr_.6fr_.6fr_.8fr_1fr_1.4fr] gap-2 px-4 py-3 bg-gray-50 text-[11px] font-extrabold text-gray-500 border-y border-black/5">
+                  <span>#</span>
+                  <span>LOGO</span>
+                  <span>БАГ</span>
+                  <span>P</span>
+                  <span>W</span>
+                  <span>L</span>
+                  <span>ОНОО</span>
+                  <span>SET</span>
+                  <span className="text-right">
+                    ҮЙЛДЭЛ
+                  </span>
                 </div>
 
-                <div className="text-xs text-gray-500 truncate">
-                  {leagues.find(
-                    (l) => l._id === t.leagueId
-                  )?.name || "League байхгүй"}
-                  {" • "}
-                  SET: {t.setText}
-                </div>
+                {/* TEAM ROWS */}
+                {teams.map((t, idx) => (
+                  <div
+                    key={t._id}
+                    className="grid grid-cols-[.4fr_.7fr_2fr_.6fr_.6fr_.6fr_.8fr_1fr_1.4fr] gap-2 px-4 py-3 items-center border-b border-black/5 last:border-b-0 hover:bg-gray-50 transition"
+                  >
+                    <span className="text-sm font-bold text-gray-400">
+                      {idx + 1}
+                    </span>
+
+                    <div className="w-10 h-10 rounded-xl border border-black/5 bg-gray-50 flex items-center justify-center">
+                      <img
+                        src={t.logo || "/user.png"}
+                        alt={t.teamCode}
+                        className="w-9 h-9 object-contain"
+                      />
+                    </div>
+
+                    <div className="min-w-0">
+                      <div className="text-sm font-extrabold text-black truncate">
+                        {t.teamName}
+                      </div>
+
+                      <div className="text-[11px] text-gray-500">
+                        {t.teamCode}
+                      </div>
+                    </div>
+
+                    <span className="text-sm font-bold text-black">
+                      {t.played}
+                    </span>
+
+                    <span className="text-sm font-bold text-green-600">
+                      {t.won}
+                    </span>
+
+                    <span className="text-sm font-bold text-red-500">
+                      {t.lost}
+                    </span>
+
+                    <span className="text-sm font-extrabold text-black">
+                      {t.points}
+                    </span>
+
+                    <span className="text-xs font-bold text-gray-600">
+                      {t.setText}
+                    </span>
+
+                    <div className="flex justify-end gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          edit(t);
+                          window.scrollTo({
+                            top: 0,
+                            behavior: "smooth",
+                          });
+                        }}
+                        className="px-3 py-2 rounded-lg bg-gray-100 hover:bg-gray-200 transition"
+                      >
+                        ✏️
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => remove(t._id)}
+                        className="px-3 py-2 rounded-lg bg-red-50 hover:bg-red-100 transition"
+                      >
+                        🗑
+                      </button>
+                    </div>
+                  </div>
+                ))}
               </div>
-
-              <div className="font-bold text-black">
-                {t.played}
-              </div>
-
-              <div className="font-bold text-black">
-                {t.won}
-              </div>
-
-              <div className="font-bold text-black">
-                {t.lost}
-              </div>
-
-              <div className="font-extrabold text-black">
-                {t.points}
-              </div>
-
-              <div className="flex justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    edit(t);
-                    window.scrollTo({
-                      top: 0,
-                      behavior: "smooth",
-                    });
-                  }}
-                  className={btnSoft}
-                >
-                  ✏️
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => remove(t._id)}
-                  className={btnDanger}
-                >
-                  🗑
-                </button>
-              </div>
-
             </div>
           </div>
-        ))
+        );
+      })}
+
+      {league.teams.length === 0 && (
+        <div className="p-8 text-center text-sm text-gray-500">
+          Энэ лигт баг бүртгэгдээгүй байна.
+        </div>
       )}
+    </details>
+  ))}
 
+  {groupedStandings.length === 0 && (
+    <div className="p-8 text-center text-sm text-gray-500">
+      Бүртгэлтэй лиг байхгүй байна.
     </div>
-  </div>
+  )}
 </div>
-
+        </div>
       </div>
     </div>
   );
