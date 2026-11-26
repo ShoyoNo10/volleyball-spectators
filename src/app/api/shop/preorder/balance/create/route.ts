@@ -308,7 +308,7 @@ export async function POST(req: NextRequest) {
     const invoiceCode = process.env.QPAY_INVOICE_CODE;
     const baseUrl = process.env.BASE_URL;
     if (!invoiceCode || !baseUrl) throw new Error("QPAY_CONFIG_MISSING");
-    const senderInvoiceNo = `PREORDER-BALANCE-${randomUUID()}`;
+const senderInvoiceNo = `PRE-BAL-${randomUUID()}`;
 
     // Claim the right to create an invoice exactly once.
     const claimed = await Order.findOneAndUpdate(
