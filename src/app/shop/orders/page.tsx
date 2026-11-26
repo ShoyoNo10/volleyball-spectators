@@ -1,5 +1,11 @@
 
 
+
+
+
+
+
+
 // "use client";
 // import { useEffect, useState } from "react";
 // import Link from "next/link";
@@ -103,10 +109,19 @@
 //       const data = await res.json();
 //       if (!res.ok)
 //         throw new Error(data.error || "Захиалга татахад алдаа гарлаа");
-//       setOrders(data.orders || []);
+//       // Зөвхөн баталгаажсан төлбөртэй захиалгыг харуулна.
+//       // Preorder-д урьдчилгаа төлөгдсөн байхад хангалттай.
+//       const paidOrders: ShopOrder[] = Array.isArray(data.orders)
+//         ? (data.orders as ShopOrder[]).filter((order) =>
+//             order.orderType === "preorder"
+//               ? order.depositStatus === "PAID"
+//               : order.paymentStatus === "PAID",
+//           )
+//         : [];
+//       setOrders(paidOrders);
 //       setLoggedIn(Boolean(data.loggedIn));
-//       if (data.loggedIn && Array.isArray(data.orders) && data.orders.length) {
-//         const ids = data.orders.map((o: ShopOrder) => o._id).join(",");
+//       if (data.loggedIn && paidOrders.length) {
+//         const ids = paidOrders.map((o) => o._id).join(",");
 //         const ratedRes = await fetch(
 //           `/api/shop/reviews/mine?orderIds=${encodeURIComponent(ids)}`,
 //           { cache: "no-store" },
@@ -355,10 +370,6 @@
 
 
 
-
-
-
-
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -383,6 +394,8 @@ type ShopOrder = {
   deliveryStatus: string;
   preorderStatus?: string;
   depositStatus?: string;
+  depositAmount?: number;
+  remainingAmount?: number;
   balanceStatus?: string;
   createdAt: string;
 };
@@ -581,6 +594,26 @@ export default function MyShopOrdersPage() {
                     : "Хүлээгдэж байна"}
                 </p>
               )}
+              {order.orderType === "preorder" &&
+                order.depositStatus === "PAID" &&
+                order.preorderStatus === "ARRIVED" &&
+                order.paymentStatus === "PENDING" &&
+                ["NOT_DUE", "PENDING"].includes(order.balanceStatus || "") && (
+                  <div className="mt-4 rounded-xl border border-violet-500/20 bg-violet-500/10 p-4">
+                    <p className="text-xs font-bold text-emerald-400">Бараа ирсэн</p>
+                    <div className="mt-3 flex justify-between text-sm">
+                      <span>Урьдчилгаа 20%</span>
+                      <b className="text-emerald-400">{money(order.depositAmount ?? 0)} ✓</b>
+                    </div>
+                    <div className="mt-2 flex justify-between text-sm">
+                      <span>Үлдэгдэл 80%</span>
+                      <b>{money(order.remainingAmount ?? 0)}</b>
+                    </div>
+                    <Link href={`/shop/preorder/balance?orderId=${order._id}`} className="mt-4 block rounded-xl bg-violet-600 p-3 text-center text-sm font-black">
+                      Үлдэгдэл төлбөр төлөх
+                    </Link>
+                  </div>
+                )}
               <div className="mt-4 space-y-3 border-t border-white/10 pt-3">
                 {order.items.map((item, index) => (
                   <div
