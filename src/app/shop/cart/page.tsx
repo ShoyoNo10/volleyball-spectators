@@ -10,7 +10,6 @@ import {
   ArrowRight,
   Package,
 } from "lucide-react";
-
 import { useShopCart } from "../components/CartProvider";
 import { money } from "../components/ProductCard";
 

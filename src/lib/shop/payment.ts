@@ -230,7 +230,9 @@ export async function verifyShopPayment(invoiceId: string) {
               variants: {
                 $elemMatch: {
                   _id: item.variantId,
-                  playerName: item.playerName || "",
+                  playerName: item.playerName
+                    ? item.playerName
+                    : { $in: ["", null] },
                   stock: { $gte: quantity },
                 },
               },

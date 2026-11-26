@@ -1,17 +1,11 @@
 
 
 import { NextRequest, NextResponse } from "next/server";
-
 import mongoose from "mongoose";
-
 import { randomUUID } from "node:crypto";
-
 import { connectDB } from "@/src/lib/mongodb";
-
 import { getQpayToken } from "@/src/lib/qpay";
-
 import Product from "@/src/models/shop/Product";
-
 import Order from "@/src/models/shop/Order";
 import { newGuestAccess, shopCustomerId } from "@/src/lib/shop/customerAuth";
 
