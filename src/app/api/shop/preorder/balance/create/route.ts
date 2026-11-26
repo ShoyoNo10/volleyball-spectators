@@ -395,7 +395,9 @@ export async function POST(req: NextRequest) {
     });
     if (!response.ok) {
       // Do not reset the claim automatically: the QPay request may have succeeded.
-      console.error("BALANCE QPAY CREATE:", response.status);
+      const qpayError = await response.text();
+
+      console.error("BALANCE QPAY CREATE:", response.status, qpayError);
       return NextResponse.json(
         { error: "QPay invoice тодорхойгүй. Админ шалгах шаардлагатай." },
         { status: 502 },
