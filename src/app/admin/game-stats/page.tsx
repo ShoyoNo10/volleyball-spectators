@@ -53,6 +53,7 @@ type TeamBlock = {
 
 type GameStats = {
   gameId: string;
+  includeInPlayerStats?: boolean;
   teamA: TeamBlock;
   teamB: TeamBlock;
 };
@@ -60,6 +61,7 @@ type GameStats = {
 function emptyStats(game?: Game): GameStats {
   return {
     gameId: game?._id ?? "",
+    includeInPlayerStats: true,
     teamA: {
       teamName: game?.teamA.name ?? "",
       stats: { all: 0, attack: 0, block: 0, serve: 0, error: 0 },
@@ -112,7 +114,18 @@ export default function AdminGameStatsPage() {
       fetch(`/api/game-stats?gameId=${selectedGame._id}`).then((r) => r.json()),
       fetch("/api/players").then((r) => r.json()),
     ]).then(([s, p]: [GameStats | null, Player[]]) => {
-      setStats(s ?? emptyStats(selectedGame));
+const current = s ?? emptyStats(selectedGame);
+
+const hasExistingPlayers =
+  current.teamA.players.length > 0 ||
+  current.teamB.players.length > 0;
+
+setStats({
+  ...current,
+  includeInPlayerStats:
+    current.includeInPlayerStats === true ||
+    !hasExistingPlayers,
+});
       setPlayers(p);
     });
   }, [selectedGame]);
@@ -350,7 +363,35 @@ export default function AdminGameStatsPage() {
                 availablePlayers: teamBPlayers,
               })}
             </div>
+<label className="mt-5 flex cursor-pointer items-center gap-3 rounded-xl border border-white/10 bg-[#121726] p-4">
+  <input
+    type="checkbox"
+    checked={stats.includeInPlayerStats === true}
+    onChange={(e) => {
+      const checked = e.target.checked;
 
+      setStats((prev) =>
+        prev
+          ? {
+              ...prev,
+              includeInPlayerStats: checked,
+            }
+          : prev,
+      );
+    }}
+    className="h-5 w-5 accent-green-500"
+  />
+
+  <div>
+    <div className="text-sm font-bold text-white">
+      Нийт статистикт нэмэх
+    </div>
+
+    <div className="mt-1 text-xs text-gray-400">
+      Дууссан тоглолтын оноог тоглогчийн нийт статистикт нэмнэ.
+    </div>
+  </div>
+</label>
             <button
               onClick={save}
               disabled={loading}

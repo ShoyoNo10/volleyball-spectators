@@ -196,7 +196,7 @@ function ShopContent() {
   const selectedCategory = categories.find((c) => c._id === category);
 
   return (
-    <main className="mx-auto min-h-screen max-w-5xl bg-[#0d1018] px-4 pb-52 pt-6 text-white">
+    <main className="mx-auto min-h-screen max-w-5xl bg-[#0d1018] px-4 pb-30 pt-6 text-white">
       {/* HEADER */}
       <div className="mb-5 flex items-center justify-between gap-2">
         <div>

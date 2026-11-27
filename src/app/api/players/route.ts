@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import mongoose from "mongoose";
-
+import { mergePlayerGameStats } from "@/src/lib/player-game-stats";
 import { connectDB } from "../../../lib/mongodb";
 import Player from "../../../models/Player";
 import { getCorsHeaders } from "@/src/lib/cors";
@@ -95,6 +95,7 @@ export async function GET(req: Request) {
     const teamId = searchParams.get("teamId");
 
     const playerId = searchParams.get("playerId");
+    const combined = searchParams.get("combined") === "1";
 
     /* SINGLE PLAYER */
 
@@ -111,15 +112,26 @@ export async function GET(req: Request) {
         );
       }
 
-      const player = await Player.findOne({
-        _id: playerId,
-        isVisible: true,
-      });
+const player = await Player.findOne({
+  _id: playerId,
+  isVisible: true,
+}).lean();
 
-      return NextResponse.json(player, {
-        status: 200,
-        headers: corsHeaders,
-      });
+if (!player) {
+  return NextResponse.json(null, {
+    status: 200,
+    headers: corsHeaders,
+  });
+}
+
+const result = combined
+  ? (await mergePlayerGameStats([player]))[0]
+  : player;
+
+return NextResponse.json(result, {
+  status: 200,
+  headers: corsHeaders,
+});
     }
 
     /* PLAYERS LIST */
@@ -146,14 +158,18 @@ export async function GET(req: Request) {
       };
     }
 
-    const players = await Player.find(query).sort({
-      number: 1,
-    });
+const players = await Player.find(query)
+  .sort({ number: 1 })
+  .lean();
 
-    return NextResponse.json(players, {
-      status: 200,
-      headers: corsHeaders,
-    });
+const result = combined
+  ? await mergePlayerGameStats(players)
+  : players;
+
+return NextResponse.json(result, {
+  status: 200,
+  headers: corsHeaders,
+});
   } catch (error) {
     console.error("GET PLAYERS ERROR:", error);
 

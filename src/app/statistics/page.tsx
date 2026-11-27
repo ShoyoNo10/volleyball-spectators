@@ -95,7 +95,9 @@ export default function StatisticsPage() {
 
       try {
         const [playersRes, teamsRes] = await Promise.all([
-          fetch("/api/players"),
+         fetch("/api/players?combined=1", {
+  cache: "no-store",
+}),
           fetch("/api/teams"),
         ]);
 

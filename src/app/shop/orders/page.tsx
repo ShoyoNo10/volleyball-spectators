@@ -1,11 +1,3 @@
-
-
-
-
-
-
-
-
 // "use client";
 // import { useEffect, useState } from "react";
 // import Link from "next/link";
@@ -21,7 +13,7 @@
 //   quantity: number;
 //   price: number;
 // };
-// type ShopOrder = {
+// type ShopOrder = {  
 //   _id: string;
 //   items: OrderItem[];
 //   orderType: string;
@@ -30,6 +22,8 @@
 //   deliveryStatus: string;
 //   preorderStatus?: string;
 //   depositStatus?: string;
+//   depositAmount?: number;
+//   remainingAmount?: number;
 //   balanceStatus?: string;
 //   createdAt: string;
 // };
@@ -228,6 +222,33 @@
 //                     : "Хүлээгдэж байна"}
 //                 </p>
 //               )}
+//               {order.orderType === "preorder" &&
+//                 order.depositStatus === "PAID" &&
+//                 order.preorderStatus === "ARRIVED" &&
+//                 order.paymentStatus === "PENDING" &&
+//                 ["NOT_DUE", "PENDING"].includes(order.balanceStatus || "") && (
+//                   <div className="mt-4 rounded-xl border border-violet-500/20 bg-violet-500/10 p-4">
+//                     <p className="text-xs font-bold text-emerald-400">
+//                       Бараа ирсэн
+//                     </p>
+//                     <div className="mt-3 flex justify-between text-sm">
+//                       <span>Урьдчилгаа 20%</span>
+//                       <b className="text-emerald-400">
+//                         {money(order.depositAmount ?? 0)} ✓
+//                       </b>
+//                     </div>
+//                     <div className="mt-2 flex justify-between text-sm">
+//                       <span>Үлдэгдэл 80%</span>
+//                       <b>{money(order.remainingAmount ?? 0)}</b>
+//                     </div>
+//                     <Link
+//                       href={`/shop/preorder/balance?orderId=${order._id}`}
+//                       className="mt-4 block rounded-xl bg-violet-600 p-3 text-center text-sm font-black"
+//                     >
+//                       Үлдэгдэл төлбөр төлөх
+//                     </Link>
+//                   </div>
+//                 )}
 //               <div className="mt-4 space-y-3 border-t border-white/10 pt-3">
 //                 {order.items.map((item, index) => (
 //                   <div
@@ -370,10 +391,11 @@
 
 
 
+
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Package, RefreshCw, Star } from "lucide-react";
+import { ArrowLeft, Package, RefreshCw, Star, CheckCircle2, Truck, Wallet, ChevronRight, ShoppingBag } from "lucide-react";
 
 type OrderItem = {
   productId: string;
@@ -514,32 +536,36 @@ export default function MyShopOrdersPage() {
     void load();
   }, []);
   return (
-    <main className="mx-auto min-h-screen max-w-2xl px-4 pb-36 pt-7 text-white">
+    <main className="mx-auto min-h-screen max-w-2xl px-4 pb-36 pt-6 sm:px-6 text-white">
       <Link
         href="/shop"
-        className="inline-flex items-center gap-2 text-sm text-white/60"
+        className="inline-flex items-center gap-2 rounded-full bg-white/[0.05] px-3 py-2 text-xs font-medium text-white/60 hover:bg-white/10"
       >
         <ArrowLeft size={17} /> Дэлгүүр
       </Link>
       <div className="mt-6 flex items-center justify-between">
-        <h1 className="text-2xl font-black">Миний захиалга</h1>
+        <div>
+          <p className="mb-2 text-[10px] font-bold tracking-[0.24em] text-violet-400">VOLLEYLIVE SHOP</p>
+          <h1 className="text-3xl font-black tracking-tight">Миний захиалга</h1>
+          <p className="mt-2 text-xs text-white/45">Захиалгын түүх, төлбөр болон хүргэлт</p>
+        </div>
         <button
           onClick={() => void load()}
           aria-label="Шинэчлэх"
-          className="rounded-xl bg-white/10 p-3"
+          className="rounded-2xl border border-white/10 bg-white/[0.04] p-3.5 text-white/70 hover:bg-white/10"
         >
-          <RefreshCw size={18} />
+          <RefreshCw size={18} className={loading ? "animate-spin" : ""} />
         </button>
       </div>
-      {!loggedIn && (
-        <p className="mt-4 rounded-xl border border-amber-500/20 bg-amber-500/10 p-3 text-xs text-amber-200">
+      {!loading && !loggedIn && (
+        <p className="mt-5 rounded-2xl bg-amber-500/[0.07] p-4 text-xs leading-relaxed text-amber-200/80">
           Аккаунтгүй захиалгууд зөвхөн энэ браузерт хадгалагдана. Браузерын
           мэдээллээ устгавал захиалгын түүхээ эндээс харах боломжгүй болж
           магадгүй.
         </p>
       )}
       {loading ? (
-        <p className="mt-8 text-sm text-white/50">Уншиж байна...</p>
+        <p className="mt-8 flex items-center justify-center gap-3 rounded-3xl bg-white/[0.03] p-10 text-sm text-white/50"><RefreshCw size={18} className="animate-spin text-violet-400" /> Уншиж байна...</p>
       ) : error ? (
         <p className="mt-8 text-sm text-red-300">{error}</p>
       ) : orders.length === 0 ? (
@@ -552,13 +578,16 @@ export default function MyShopOrdersPage() {
           </p>
         </div>
       ) : (
-        <div className="mt-6 space-y-4">
+        <div className="mt-7 space-y-4">
+          <div className="flex items-center justify-between px-1 text-xs text-white/45"><span>ЗАХИАЛГЫН ТҮҮХ</span><span>{orders.length} захиалга</span></div>
           {orders.map((order) => (
             <section
               key={order._id}
-              className="rounded-2xl border border-white/10 bg-[#1c1b29] p-4"
+              className="overflow-hidden rounded-[24px] border border-white/[0.07] bg-[#1a1925] p-4 shadow-lg shadow-black/10 sm:p-5"
             >
               <div className="flex items-start justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <div className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-violet-500/10 text-violet-300"><ShoppingBag size={20} /></div>
                 <div>
                   <p className="text-xs text-white/40">
                     {new Date(order.createdAt).toLocaleDateString("mn-MN")}
@@ -567,7 +596,8 @@ export default function MyShopOrdersPage() {
                     #{order._id.slice(-8).toUpperCase()}
                   </p>
                 </div>
-                <p className="text-sm font-black">{money(order.total)}</p>
+                </div>
+                <div className="text-right"><p className="text-[10px] text-white/40">НИЙТ ДҮН</p><p className="mt-1 text-lg font-black tracking-tight">{money(order.total)}</p></div>
               </div>
               <div className="mt-3 flex flex-wrap gap-2 text-[11px]">
                 <span className="rounded-full bg-violet-500/15 px-3 py-1 text-violet-200">
@@ -575,16 +605,16 @@ export default function MyShopOrdersPage() {
                     ? "Урьдчилсан захиалга"
                     : "Энгийн захиалга"}
                 </span>
-                <span className="rounded-full bg-white/10 px-3 py-1">
+                <span className={`rounded-full px-3 py-1 ${order.paymentStatus === "PAID" ? "bg-emerald-500/10 text-emerald-300" : "bg-amber-500/10 text-amber-200"}`}>
                   {paymentText[order.paymentStatus] || order.paymentStatus}
                 </span>
-                <span className="rounded-full bg-white/10 px-3 py-1">
-                  {deliveryText[order.deliveryStatus] || order.deliveryStatus}
+                <span className="inline-flex items-center gap-1 rounded-full bg-white/[0.06] px-3 py-1 text-white/70">
+                  <Truck size={12} /> {deliveryText[order.deliveryStatus] || order.deliveryStatus}
                 </span>
               </div>
-              {order.orderType === "preorder" && (
-                <p className="mt-3 text-xs text-white/60">
-                  Урьдчилгаа:{" "}
+              {/* {order.orderType === "preorder" && (
+                <p className="mt-3 rounded-xl bg-black/15 px-3 py-2.5 text-xs leading-relaxed text-white/60">
+                  {({ ORDERED: "Захиалсан", SOURCING: "Татаж байна", ARRIVED: "Бараа ирсэн", COMPLETED: "Дууссан", CANCELLED: "Цуцлагдсан" } as Record<string, string>)[order.preorderStatus || ""] || "Урьдчилсан захиалга"} · Урьдчилгаа:{" "}
                   {order.depositStatus === "PAID"
                     ? "Төлөгдсөн"
                     : "Хүлээгдэж байна"}{" "}
@@ -593,34 +623,44 @@ export default function MyShopOrdersPage() {
                     ? "Төлөгдсөн"
                     : "Хүлээгдэж байна"}
                 </p>
-              )}
+              )} */}
               {order.orderType === "preorder" &&
                 order.depositStatus === "PAID" &&
                 order.preorderStatus === "ARRIVED" &&
                 order.paymentStatus === "PENDING" &&
                 ["NOT_DUE", "PENDING"].includes(order.balanceStatus || "") && (
-                  <div className="mt-4 rounded-xl border border-violet-500/20 bg-violet-500/10 p-4">
-                    <p className="text-xs font-bold text-emerald-400">Бараа ирсэн</p>
+                  <div className="mt-4 rounded-2xl border border-violet-400/15 bg-gradient-to-br from-violet-500/[0.13] to-[#201b30] p-4">
+                    <p className="flex items-center gap-2 text-sm font-bold text-emerald-400">
+                      <CheckCircle2 size={17} /> Бараа ирсэн
+                    </p>
                     <div className="mt-3 flex justify-between text-sm">
                       <span>Урьдчилгаа 20%</span>
-                      <b className="text-emerald-400">{money(order.depositAmount ?? 0)} ✓</b>
+                      <b className="text-emerald-400">
+                        {money(order.depositAmount ?? 0)} ✓
+                      </b>
                     </div>
                     <div className="mt-2 flex justify-between text-sm">
                       <span>Үлдэгдэл 80%</span>
                       <b>{money(order.remainingAmount ?? 0)}</b>
                     </div>
-                    <Link href={`/shop/preorder/balance?orderId=${order._id}`} className="mt-4 block rounded-xl bg-violet-600 p-3 text-center text-sm font-black">
-                      Үлдэгдэл төлбөр төлөх
+                    <Link
+                      href={`/shop/preorder/balance?orderId=${order._id}`}
+                      className="mt-4 flex items-center justify-center gap-2 rounded-xl bg-violet-600 p-3.5 text-center text-sm font-black shadow-lg shadow-violet-950/30 hover:bg-violet-500"
+                    >
+                      <Wallet size={17} /> Үлдэгдэл төлбөр төлөх <ChevronRight size={16} />
                     </Link>
                   </div>
                 )}
-              <div className="mt-4 space-y-3 border-t border-white/10 pt-3">
+              <div className="mt-4 space-y-2 border-t border-white/[0.06] pt-4">
                 {order.items.map((item, index) => (
                   <div
                     key={`${String(item.productId)}-${index}`}
-                    className="flex items-center justify-between gap-3"
+                    className="flex items-start gap-3 rounded-2xl bg-black/15 p-3"
                   >
-                    <div className="min-w-0">
+                    <Link href={`/shop/product/${item.productId}`} className="grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-xl bg-white/[0.05] text-white/25">
+                      {item.image ? <img src={item.image} alt={item.name} loading="lazy" className="h-full w-full object-cover" /> : <Package size={24} />}
+                    </Link>
+                    <div className="min-w-0 flex-1">
                       <Link
                         href={`/shop/product/${item.productId}`}
                         className="text-sm font-semibold hover:text-violet-300"
@@ -737,7 +777,7 @@ export default function MyShopOrdersPage() {
                           </div>
                         )}
                     </div>
-                    <p className="shrink-0 text-xs">
+                    <p className="shrink-0 pt-1 text-xs font-bold text-white/90">
                       {money(item.price * item.quantity)}
                     </p>
                   </div>
