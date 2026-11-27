@@ -3,7 +3,14 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Info } from "lucide-react";
+import {
+  Info,
+  Trophy,
+  Globe2,
+  ChevronDown,
+  Check,
+  ChevronRight,
+} from "lucide-react";
 import VolleyballLoader from "@/src/components/PremiumVolleyballLoader";
 
 type Gender = "men" | "women";
@@ -242,170 +249,288 @@ export default function StandingsPage() {
         <div className="max-w-md lg:max-w-6xl mx-auto">
           {/* LEAGUE SELECTOR */}
 
-          {/* LEAGUE SELECTOR */}
-          <div className="relative grid grid-cols-2 gap-3 mb-4">
-            {/* ҮНДЭСНИЙ ЛИГ */}
-            <div className="relative">
-              <button
-                type="button"
-                onClick={() => {
-                  setDomesticOpen((prev) => !prev);
-                  setInternationalOpen(false);
-                }}
-                className={`
-        w-full h-12 px-3 rounded-xl
-        border flex items-center justify-center gap-2
-        text-xs font-extrabold transition-all
-        ${
-domesticSelected
-  ? "border-purple-500 text-purple-300 bg-purple-500/10"
-  : "border-white/10 text-gray-300 bg-black"
-        }
-      `}
-              >
-<span className="truncate">
-  {domesticSelected ? selectedLeague?.name : "Үндэсний"}
+{/* LEAGUE SELECTOR */}
+<div className="relative z-20 mb-5 grid grid-cols-2 gap-2.5 sm:gap-3">
+  {(["domestic", "international"] as const).map((type) => {
+    const isDomestic = type === "domestic";
+
+    const active = isDomestic
+      ? domesticSelected
+      : internationalSelected;
+
+    const open = isDomestic
+      ? domesticOpen
+      : internationalOpen;
+
+    const items = isDomestic
+      ? domesticLeagues
+      : internationalLeagues;
+
+    const Icon = isDomestic ? Trophy : Globe2;
+
+    return (
+      <div key={type} className="relative min-w-0">
+        <button
+          type="button"
+          aria-expanded={open}
+          onClick={() => {
+            if (isDomestic) {
+              setDomesticOpen((prev) => !prev);
+              setInternationalOpen(false);
+            } else {
+              setInternationalOpen((prev) => !prev);
+              setDomesticOpen(false);
+            }
+          }}
+          className={`
+            group relative flex w-full min-w-0
+            items-center gap-2.5 overflow-hidden
+            rounded-[16px] border px-3 py-3
+            text-left
+            transition-all duration-300 ease-out
+            active:scale-[0.96]
+            ${
+              active
+                ? `
+                  border-[#9673d3]/70
+                  bg-gradient-to-br
+                  from-[#38264f]
+                  via-[#261d38]
+                  to-[#18131f]
+                  shadow-[0_0_22px_rgba(133,85,210,0.22)]
+                `
+                : `
+                  border-white/10
+                  bg-[#131318]
+                  hover:border-purple-400/40
+                  hover:bg-[#1d1925]
+                `
+            }
+          `}
+        >
+          {/* Moving light effect */}
+          <span
+            className="
+              pointer-events-none absolute inset-y-0
+              -left-full w-1/2 skew-x-[-25deg]
+              bg-gradient-to-r
+              from-transparent via-white/[0.09]
+              to-transparent
+              transition-all duration-700
+              group-hover:left-[150%]
+              motion-reduce:hidden
+            "
+          />
+
+          {/* Active glow */}
+          {active && (
+            <span
+              className="
+                pointer-events-none absolute
+                -left-8 -top-10 h-24 w-24
+                rounded-full bg-purple-500/20
+                blur-2xl
+              "
+            />
+          )}
+
+          {/* Icon */}
+<span
+  className={`
+    relative min-w-0 flex-1
+    text-center text-[11px] sm:text-xs
+    font-bold leading-tight
+    whitespace-normal break-words
+    transition-colors duration-300
+    ${
+      active
+        ? "text-purple-100"
+        : "text-gray-400 group-hover:text-white"
+    }
+  `}
+>
+  {active
+    ? selectedLeague?.name
+    : isDomestic
+      ? "Үндэсний"
+      : "Олон улс"}
 </span>
 
-                <span className="ml-auto">{domesticOpen ? "⌃" : "⌄"}</span>
-              </button>
+          {/* Animated arrow */}
+          <ChevronDown
+            size={15}
+            className={`
+              relative shrink-0
+              transition-transform duration-300
+              ${open ? "rotate-180" : "rotate-0"}
+              ${
+                active
+                  ? "text-purple-300"
+                  : "text-gray-500"
+              }
+            `}
+          />
 
-              {domesticOpen && (
-                <div
-                  className="
-          absolute top-[56px] left-0 z-50
-          w-[300px] max-w-[calc(100vw-32px)]
-          overflow-hidden rounded-xl
-          border border-purple-500/50
-          bg-[#08090d]
-          shadow-[0_20px_60px_rgba(0,0,0,0.7)]
-        "
-                >
-                  {domesticLeagues.length === 0 ? (
-                    <div className="px-4 py-4 text-sm text-gray-400">
-                      Үндэсний лиг алга
-                    </div>
-                  ) : (
-                    domesticLeagues.map((league) => (
-                      <button
-                        key={league._id}
-                        type="button"
-                        onClick={() => {
-                          setSelectedLeagueId(league._id);
-                          setDomesticOpen(false);
-                        }}
-                        className="
-                w-full flex items-center gap-3
-                px-4 py-3 text-left text-sm
-                border-b border-white/10
-                last:border-b-0
-                hover:bg-white/10 transition
+          {/* Bottom highlight */}
+          {active && (
+            <span
+              className="
+                absolute bottom-0 left-[15%]
+                h-px w-[70%]
+                bg-gradient-to-r
+                from-transparent
+                via-purple-300/70
+                to-transparent
               "
-                      >
-                        {/* {league.logo ? (
-                          <img
-                            src={league.logo}
-                            alt={league.name}
-                            className="w-6 h-6 object-contain shrink-0"
-                          />
-                        ) : (
-                          <span className="w-6 text-center">🏆</span>
-                        )} */}
+            />
+          )}
+        </button>
 
-                        <span className="flex-1 truncate font-semibold text-white">
-                          {league.name}
-                        </span>
-
-                        <span className="text-gray-500">›</span>
-                      </button>
-                    ))
-                  )}
-                </div>
-              )}
+        {/* Animated dropdown */}
+        <div
+          aria-hidden={!open}
+          className={`
+            absolute top-[calc(100%+8px)] z-50
+            w-[300px] max-w-[calc(100vw-32px)]
+            origin-top
+            transition-all duration-300 ease-out
+            motion-reduce:transition-none
+            ${isDomestic ? "left-0" : "right-0"}
+            ${
+              open
+                ? `
+                  visible translate-y-0
+                  scale-100 opacity-100
+                `
+                : `
+                  invisible -translate-y-2
+                  scale-95 opacity-0
+                  pointer-events-none
+                `
+            }
+          `}
+        >
+          <div
+            className="
+              max-h-[320px] overflow-y-auto
+              rounded-[18px]
+              border border-purple-400/20
+              bg-[#121018]/95
+              p-1.5 backdrop-blur-xl
+              shadow-[0_15px_50px_rgba(0,0,0,0.8)]
+            "
+          >
+            {/* Dropdown header */}
+            <div
+              className="
+                px-3 py-2.5
+                text-[9px] font-bold
+                tracking-[0.16em]
+                text-purple-300/60
+              "
+            >
+              {isDomestic
+                ? "ҮНДЭСНИЙ ЛИГҮҮД"
+                : "ОЛОН УЛСЫН ТЭМЦЭЭНҮҮД"}
             </div>
 
-            {/* ОЛОН УЛС */}
-            <div className="relative">
-              <button
-                type="button"
-                onClick={() => {
-                  setInternationalOpen((prev) => !prev);
-                  setDomesticOpen(false);
-                }}
-                className={`
-        w-full h-12 px-3 rounded-xl
-        border flex items-center justify-center gap-2
-        text-xs font-extrabold transition-all
-        ${
-          internationalSelected
-            ? "border-purple-500 text-purple-300 bg-purple-500/10"
-            : "border-white/10 text-gray-300 bg-black"
-        }
-      `}
-              >
-                <span>🌐</span>
+            {items.length === 0 ? (
+              <div className="px-3 py-4 text-xs text-gray-500">
+                {isDomestic
+                  ? "Үндэсний лиг алга"
+                  : "Олон улсын лиг алга"}
+              </div>
+            ) : (
+              items.map((league) => {
+                const isSelected =
+                  selectedLeagueId === league._id;
 
-                <span className="truncate">
-                  {internationalSelected ? selectedLeague?.name : "Олон улс"}
-                </span>
-
-                <span className="ml-auto">{internationalOpen ? "⌃" : "⌄"}</span>
-              </button>
-
-              {internationalOpen && (
-                <div
-                  className="
-          absolute top-[56px] right-0 z-50
-          w-[300px] max-w-[calc(100vw-32px)]
-          overflow-hidden rounded-xl
-          border border-purple-500/50
-          bg-[#08090d]
-          shadow-[0_20px_60px_rgba(0,0,0,0.7)]
-        "
-                >
-                  {internationalLeagues.length === 0 ? (
-                    <div className="px-4 py-4 text-sm text-gray-400">
-                      Олон улсын лиг алга
-                    </div>
-                  ) : (
-                    internationalLeagues.map((league) => (
-                      <button
-                        key={league._id}
-                        type="button"
-                        onClick={() => {
-                          setSelectedLeagueId(league._id);
-                          setInternationalOpen(false);
-                        }}
+                return (
+                  <button
+                    key={league._id}
+                    type="button"
+                    onClick={() => {
+                      setSelectedLeagueId(league._id);
+                      setDomesticOpen(false);
+                      setInternationalOpen(false);
+                    }}
+                    className={`
+                      group/item flex w-full
+                      items-center gap-3
+                      rounded-xl border px-3 py-3
+                      text-left
+                      transition-all duration-200
+                      active:scale-[0.98]
+                      ${
+                        isSelected
+                          ? `
+                            border-purple-400/20
+                            bg-purple-500/15
+                          `
+                          : `
+                            border-transparent
+                            hover:bg-white/[0.06]
+                          `
+                      }
+                    `}
+                  >
+                    {league.logo ? (
+                      <img
+                        src={league.logo}
+                        alt={league.name}
                         className="
-                w-full flex items-center gap-3
-                px-4 py-3 text-left text-sm
-                border-b border-white/10
-                last:border-b-0
-                hover:bg-white/10 transition
-              "
-                      >
-                        {league.logo ? (
-                          <img
-                            src={league.logo}
-                            alt={league.name}
-                            className="w-6 h-6 object-contain shrink-0"
-                          />
-                        ) : (
-                          <span className="w-6 text-center">🌐</span>
-                        )}
+                          h-7 w-7 shrink-0
+                          object-contain
+                        "
+                      />
+                    ) : (
+                      <Icon
+                        size={17}
+                        className="
+                          shrink-0 text-purple-300/60
+                        "
+                      />
+                    )}
 
-                        <span className="flex-1 truncate font-semibold text-white">
-                          {league.name}
-                        </span>
+                    <span
+                      className={`
+                        min-w-0 flex-1 truncate
+                        text-xs font-semibold
+                        ${
+                          isSelected
+                            ? "text-purple-200"
+                            : "text-gray-300"
+                        }
+                      `}
+                    >
+                      {league.name}
+                    </span>
 
-                        <span className="text-gray-500">›</span>
-                      </button>
-                    ))
-                  )}
-                </div>
-              )}
-            </div>
+                    {isSelected ? (
+                      <Check
+                        size={16}
+                        className="shrink-0 text-purple-300"
+                      />
+                    ) : (
+                      <ChevronRight
+                        size={14}
+                        className="
+                          shrink-0 text-gray-600
+                          transition-transform
+                          group-hover/item:translate-x-1
+                        "
+                      />
+                    )}
+                  </button>
+                );
+              })
+            )}
           </div>
+        </div>
+      </div>
+    );
+  })}
+</div>
 
           {/* Desktop layout: 2 columns */}
           <div className="grid lg:grid-cols-[1.6fr_1fr] gap-6">
