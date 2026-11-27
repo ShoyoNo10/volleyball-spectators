@@ -1,5 +1,3 @@
-
-
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
@@ -50,8 +48,11 @@ interface Standing {
 }
 
 export default function StandingsPage() {
-  const COLS_MOBILE = "grid-cols-[0.55fr_2.7fr_0.8fr_0.8fr_0.8fr_1.5fr_0.9fr]";
-  const COLS_DESKTOP = "grid-cols-[0.5fr_3.2fr_0.8fr_0.8fr_0.8fr_1.4fr_0.9fr]";
+  const COLS_MOBILE =
+    "grid-cols-[0.45fr_3.2fr_0.65fr_0.65fr_0.65fr_1.2fr_0.8fr]";
+
+  const COLS_DESKTOP =
+    "lg:grid-cols-[0.5fr_3.5fr_0.8fr_0.8fr_0.8fr_1.4fr_0.9fr]";
 
   const [showInfo, setShowInfo] = useState(false);
   const [data, setData] = useState<Standing[]>([]);
@@ -249,40 +250,36 @@ export default function StandingsPage() {
         <div className="max-w-md lg:max-w-6xl mx-auto">
           {/* LEAGUE SELECTOR */}
 
-{/* LEAGUE SELECTOR */}
-<div className="relative z-20 mb-5 grid grid-cols-2 gap-2.5 sm:gap-3">
-  {(["domestic", "international"] as const).map((type) => {
-    const isDomestic = type === "domestic";
+          {/* LEAGUE SELECTOR */}
+          <div className="relative z-20 mb-5 grid grid-cols-2 gap-2.5 sm:gap-3">
+            {(["domestic", "international"] as const).map((type) => {
+              const isDomestic = type === "domestic";
 
-    const active = isDomestic
-      ? domesticSelected
-      : internationalSelected;
+              const active = isDomestic
+                ? domesticSelected
+                : internationalSelected;
 
-    const open = isDomestic
-      ? domesticOpen
-      : internationalOpen;
+              const open = isDomestic ? domesticOpen : internationalOpen;
 
-    const items = isDomestic
-      ? domesticLeagues
-      : internationalLeagues;
+              const items = isDomestic ? domesticLeagues : internationalLeagues;
 
-    const Icon = isDomestic ? Trophy : Globe2;
+              const Icon = isDomestic ? Trophy : Globe2;
 
-    return (
-      <div key={type} className="relative min-w-0">
-        <button
-          type="button"
-          aria-expanded={open}
-          onClick={() => {
-            if (isDomestic) {
-              setDomesticOpen((prev) => !prev);
-              setInternationalOpen(false);
-            } else {
-              setInternationalOpen((prev) => !prev);
-              setDomesticOpen(false);
-            }
-          }}
-          className={`
+              return (
+                <div key={type} className="relative min-w-0">
+                  <button
+                    type="button"
+                    aria-expanded={open}
+                    onClick={() => {
+                      if (isDomestic) {
+                        setDomesticOpen((prev) => !prev);
+                        setInternationalOpen(false);
+                      } else {
+                        setInternationalOpen((prev) => !prev);
+                        setDomesticOpen(false);
+                      }
+                    }}
+                    className={`
             group relative flex w-full min-w-0
             items-center gap-2.5 overflow-hidden
             rounded-[16px] border px-3 py-3
@@ -307,10 +304,10 @@ export default function StandingsPage() {
                 `
             }
           `}
-        >
-          {/* Moving light effect */}
-          <span
-            className="
+                  >
+                    {/* Moving light effect */}
+                    <span
+                      className="
               pointer-events-none absolute inset-y-0
               -left-full w-1/2 skew-x-[-25deg]
               bg-gradient-to-r
@@ -320,61 +317,53 @@ export default function StandingsPage() {
               group-hover:left-[150%]
               motion-reduce:hidden
             "
-          />
+                    />
 
-          {/* Active glow */}
-          {active && (
-            <span
-              className="
+                    {/* Active glow */}
+                    {active && (
+                      <span
+                        className="
                 pointer-events-none absolute
                 -left-8 -top-10 h-24 w-24
                 rounded-full bg-purple-500/20
                 blur-2xl
               "
-            />
-          )}
+                      />
+                    )}
 
-          {/* Icon */}
-<span
-  className={`
+                    {/* Icon */}
+                    <span
+                      className={`
     relative min-w-0 flex-1
     text-center text-[11px] sm:text-xs
     font-bold leading-tight
     whitespace-normal break-words
     transition-colors duration-300
-    ${
-      active
-        ? "text-purple-100"
-        : "text-gray-400 group-hover:text-white"
-    }
+    ${active ? "text-purple-100" : "text-gray-400 group-hover:text-white"}
   `}
->
-  {active
-    ? selectedLeague?.name
-    : isDomestic
-      ? "Үндэсний"
-      : "Олон улс"}
-</span>
+                    >
+                      {active
+                        ? selectedLeague?.name
+                        : isDomestic
+                          ? "Үндэсний"
+                          : "Олон улс"}
+                    </span>
 
-          {/* Animated arrow */}
-          <ChevronDown
-            size={15}
-            className={`
+                    {/* Animated arrow */}
+                    <ChevronDown
+                      size={15}
+                      className={`
               relative shrink-0
               transition-transform duration-300
               ${open ? "rotate-180" : "rotate-0"}
-              ${
-                active
-                  ? "text-purple-300"
-                  : "text-gray-500"
-              }
+              ${active ? "text-purple-300" : "text-gray-500"}
             `}
-          />
+                    />
 
-          {/* Bottom highlight */}
-          {active && (
-            <span
-              className="
+                    {/* Bottom highlight */}
+                    {active && (
+                      <span
+                        className="
                 absolute bottom-0 left-[15%]
                 h-px w-[70%]
                 bg-gradient-to-r
@@ -382,14 +371,14 @@ export default function StandingsPage() {
                 via-purple-300/70
                 to-transparent
               "
-            />
-          )}
-        </button>
+                      />
+                    )}
+                  </button>
 
-        {/* Animated dropdown */}
-        <div
-          aria-hidden={!open}
-          className={`
+                  {/* Animated dropdown */}
+                  <div
+                    aria-hidden={!open}
+                    className={`
             absolute top-[calc(100%+8px)] z-50
             w-[300px] max-w-[calc(100vw-32px)]
             origin-top
@@ -409,9 +398,9 @@ export default function StandingsPage() {
                 `
             }
           `}
-        >
-          <div
-            className="
+                  >
+                    <div
+                      className="
               max-h-[320px] overflow-y-auto
               rounded-[18px]
               border border-purple-400/20
@@ -419,42 +408,41 @@ export default function StandingsPage() {
               p-1.5 backdrop-blur-xl
               shadow-[0_15px_50px_rgba(0,0,0,0.8)]
             "
-          >
-            {/* Dropdown header */}
-            <div
-              className="
+                    >
+                      {/* Dropdown header */}
+                      <div
+                        className="
                 px-3 py-2.5
                 text-[9px] font-bold
                 tracking-[0.16em]
                 text-purple-300/60
               "
-            >
-              {isDomestic
-                ? "ҮНДЭСНИЙ ЛИГҮҮД"
-                : "ОЛОН УЛСЫН ТЭМЦЭЭНҮҮД"}
-            </div>
+                      >
+                        {isDomestic
+                          ? "ҮНДЭСНИЙ ЛИГҮҮД"
+                          : "ОЛОН УЛСЫН ТЭМЦЭЭНҮҮД"}
+                      </div>
 
-            {items.length === 0 ? (
-              <div className="px-3 py-4 text-xs text-gray-500">
-                {isDomestic
-                  ? "Үндэсний лиг алга"
-                  : "Олон улсын лиг алга"}
-              </div>
-            ) : (
-              items.map((league) => {
-                const isSelected =
-                  selectedLeagueId === league._id;
+                      {items.length === 0 ? (
+                        <div className="px-3 py-4 text-xs text-gray-500">
+                          {isDomestic
+                            ? "Үндэсний лиг алга"
+                            : "Олон улсын лиг алга"}
+                        </div>
+                      ) : (
+                        items.map((league) => {
+                          const isSelected = selectedLeagueId === league._id;
 
-                return (
-                  <button
-                    key={league._id}
-                    type="button"
-                    onClick={() => {
-                      setSelectedLeagueId(league._id);
-                      setDomesticOpen(false);
-                      setInternationalOpen(false);
-                    }}
-                    className={`
+                          return (
+                            <button
+                              key={league._id}
+                              type="button"
+                              onClick={() => {
+                                setSelectedLeagueId(league._id);
+                                setDomesticOpen(false);
+                                setInternationalOpen(false);
+                              }}
+                              className={`
                       group/item flex w-full
                       items-center gap-3
                       rounded-xl border px-3 py-3
@@ -473,212 +461,196 @@ export default function StandingsPage() {
                           `
                       }
                     `}
-                  >
-                    {league.logo ? (
-                      <img
-                        src={league.logo}
-                        alt={league.name}
-                        className="
+                            >
+                              {league.logo ? (
+                                <img
+                                  src={league.logo}
+                                  alt={league.name}
+                                  className="
                           h-7 w-7 shrink-0
                           object-contain
                         "
-                      />
-                    ) : (
-                      <Icon
-                        size={17}
-                        className="
+                                />
+                              ) : (
+                                <Icon
+                                  size={17}
+                                  className="
                           shrink-0 text-purple-300/60
                         "
-                      />
-                    )}
+                                />
+                              )}
 
-                    <span
-                      className={`
+                              <span
+                                className={`
                         min-w-0 flex-1 truncate
                         text-xs font-semibold
-                        ${
-                          isSelected
-                            ? "text-purple-200"
-                            : "text-gray-300"
-                        }
+                        ${isSelected ? "text-purple-200" : "text-gray-300"}
                       `}
-                    >
-                      {league.name}
-                    </span>
+                              >
+                                {league.name}
+                              </span>
 
-                    {isSelected ? (
-                      <Check
-                        size={16}
-                        className="shrink-0 text-purple-300"
-                      />
-                    ) : (
-                      <ChevronRight
-                        size={14}
-                        className="
+                              {isSelected ? (
+                                <Check
+                                  size={16}
+                                  className="shrink-0 text-purple-300"
+                                />
+                              ) : (
+                                <ChevronRight
+                                  size={14}
+                                  className="
                           shrink-0 text-gray-600
                           transition-transform
                           group-hover/item:translate-x-1
                         "
-                      />
-                    )}
-                  </button>
-                );
-              })
-            )}
+                                />
+                              )}
+                            </button>
+                          );
+                        })
+                      )}
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
           </div>
-        </div>
-      </div>
-    );
-  })}
-</div>
 
           {/* Desktop layout: 2 columns */}
           <div className="grid lg:grid-cols-[1.6fr_1fr] gap-6">
             {/* LEFT: TABLE */}
+{/* LEFT: TABLE */}
+<div className="overflow-hidden rounded-[16px] border border-white/[0.07] bg-[#131315]">
 
-            {/* LEFT: TABLE */}
-            <div className="overflow-hidden rounded-lg bg-[#1c2028] border border-white/[0.04]">
-              {/* HEADER ROW */}
-              <div
-                className={`
-      grid ${COLS_MOBILE} lg:${COLS_DESKTOP}
+  {/* HEADER ROW */}
+  <div
+    className={`
+      grid ${COLS_MOBILE} ${COLS_DESKTOP}
       items-center
-      bg-[#1c2028]
-      px-2 sm:px-3 lg:px-5 py-3.5
-      text-[10px] sm:text-[11px] font-semibold text-[#858d9b] tracking-wide
+      border-b border-white/[0.07]
+      bg-[#171719]
+      px-2.5 py-3 lg:px-5
+      text-[9px] sm:text-[10px]
+      font-bold tracking-wide
+      text-[#85858e]
     `}
+  >
+    <span className="text-center">#</span>
+    <span className="pl-1">Баг</span>
+    <span className="text-center">Т</span>
+    <span className="text-center">Х</span>
+    <span className="text-center">Х/дол</span>
+    <span className="text-center">Сет</span>
+    <span className="text-center">Оноо</span>
+  </div>
+
+  {loading ? (
+    <div className="py-20">
+      <VolleyballLoader />
+    </div>
+  ) : filtered.length === 0 ? (
+    <div className="p-6 text-center text-gray-400">
+      Мэдээлэл алга
+    </div>
+  ) : (
+    <div>
+      {filtered.map((t, i) => (
+        <div
+          key={t._id}
+          className={`
+            group grid
+            ${COLS_MOBILE} ${COLS_DESKTOP}
+            min-h-[49px] lg:min-h-[58px]
+            items-center
+            border-b border-white/[0.055]
+            last:border-b-0
+            bg-[#131315]
+            px-2.5 py-2 lg:px-5
+            text-[11px] sm:text-xs
+            transition-colors duration-200
+            hover:bg-[#1e1e22]
+          `}
+        >
+          {/* RANK */}
+          <span
+            className={`
+              text-center text-[11px]
+              font-extrabold tabular-nums
+              ${
+                i === 0
+                  ? "text-[#ef7770]"
+                  : "text-[#929299]"
+              }
+            `}
+          >
+            {i + 1}
+          </span>
+
+          {/* TEAM */}
+          <div className="flex min-w-0 items-center gap-2 pl-1">
+            {t.logo && (
+              <div
+                className="
+                  flex h-8 w-8
+                  lg:h-9 lg:w-9
+                  shrink-0 items-center
+                  justify-center
+                  overflow-hidden rounded-full
+                  bg-white/[0.04]
+                  transition-transform duration-300
+                  group-hover:scale-110
+                "
               >
-                <span className="text-center">#</span>
-                <span>Баг</span>
-                <span className="text-center">P</span>
-                <span className="text-center">W</span>
-                <span className="text-center">L</span>
-                <span className="text-center">SET</span>
-                <span className="text-center">PTS</span>
+                <img
+                  src={t.logo}
+                  alt={t.teamName}
+                  className="h-full w-full object-contain"
+                />
               </div>
+            )}
 
-              {loading ? (
-                <div className="py-20">
-                  <VolleyballLoader />
-                </div>
-              ) : filtered.length === 0 ? (
-                <div className="p-6 text-center text-gray-400">
-                  Мэдээлэл алга
-                </div>
-              ) : (
-                <div>
-                  {filtered.map((t, i) => {
-                    const isTop = i < 3;
+            <span
+              title={t.teamName}
+              className="
+                min-w-0 truncate
+                text-[11px] sm:text-xs lg:text-sm
+                font-bold tracking-[-0.2px]
+                text-[#e7e7eb]
+              "
+            >
+              {t.teamName}
+            </span>
+          </div>
 
-                    return (
-                      <div
-                        key={t._id}
-                        className="
-              bg-[#1c2028] border-t border-white/[0.055]
-              transition-colors duration-200
-              hover:bg-[#252b35]
-            "
-                      >
-                        <div
-                          className={`
-                grid ${COLS_MOBILE} lg:${COLS_DESKTOP}
-                items-center
-                px-2 sm:px-3 lg:px-5
-                py-3.5
-                min-h-[62px]
-                text-[12px] sm:text-sm
-              `}
-                        >
-                          {/* RANK */}
-                          <div className="flex justify-center">
-                            <span
-                              className={`
-                    flex h-6 w-6
-                    items-center justify-center
-                    rounded-md
-                    text-[11px] font-semibold
-                    ${
-                      i === 0
-                        ? "bg-transparent text-[#c9d2df]"
-                        : i === 1
-                          ? "bg-transparent text-[#aeb8c7]"
-                          : i === 2
-                            ? "bg-transparent text-[#aeb8c7]"
-                            : "bg-transparent text-[#8993a2]"
-                    }
-                  `}
-                            >
-                              {i + 1}
-                            </span>
-                          </div>
+          {/* PLAYED */}
+          <span className="text-center font-semibold tabular-nums text-[#b7b7bf]">
+            {t.played}
+          </span>
 
-                          {/* TEAM */}
-                          <div className="flex min-w-0 items-center gap-2">
-                            {t.logo && (
-                              <div
-                                className="
-                      flex h-9 w-9
-                      shrink-0 items-center justify-center
-                      overflow-hidden rounded-full
-                      bg-[#2b323d] ring-1 ring-white/10
-                    "
-                              >
-                                <img
-                                  src={t.logo}
-                                  alt={t.teamName}
-                                  className="h-8 w-8 object-contain"
-                                />
-                              </div>
-                            )}
+          {/* WON */}
+          <span className="text-center font-bold tabular-nums text-[#ededf0]">
+            {t.won}
+          </span>
 
-                            <div className="min-w-0">
-                              <div
-                                className="
-                      line-clamp-2
-                      font-semibold leading-tight
-                      text-[#eef1f5]
-                    "
-                              >
-                                {t.teamName}
-                              </div>
+          {/* LOST */}
+          <span className="text-center font-semibold tabular-nums text-[#85858e]">
+            {t.lost}
+          </span>
 
-                              <div className="hidden lg:block truncate text-xs text-[#858692]">
-                                {t.teamCode ? t.teamCode : " "}
-                              </div>
-                            </div>
-                          </div>
+          {/* SET */}
+          <span className="text-center font-semibold tabular-nums text-[#b7b7bf]">
+            {t.setText || "-"}
+          </span>
 
-                          {/* PLAYED */}
-                          <span className="text-center font-medium tabular-nums text-[#b7c0cd]">
-                            {t.played}
-                          </span>
-
-                          {/* WON */}
-                          <span className="text-center font-semibold tabular-nums text-[#d5dce6]">
-                            {t.won}
-                          </span>
-
-                          {/* LOST */}
-                          <span className="text-center font-semibold tabular-nums text-[#aab4c2]">
-                            {t.lost}
-                          </span>
-
-                          {/* SET */}
-                          <span className="text-center font-medium tabular-nums text-[#b7c0cd]">
-                            {t.setText || "-"}
-                          </span>
-
-                          {/* POINTS */}
-                          <span className="text-center font-bold tabular-nums text-[#eef1f5]">
-                            {t.points}
-                          </span>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
+          {/* POINTS */}
+          <span className="text-center text-[12px] font-extrabold tabular-nums text-[#f0f0f3]">
+            {t.points}
+          </span>
+        </div>
+      ))}
+    </div>
+  )}
+</div>
 
             {/* RIGHT: DESKTOP SIDE PANEL */}
             <aside className="hidden lg:block">
