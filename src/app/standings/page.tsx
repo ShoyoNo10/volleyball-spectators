@@ -149,46 +149,45 @@ export default function StandingsPage() {
     };
   };
 
-  const filtered = useMemo(() => {
-    const arr = data.filter(
-      (t) => t.gender === tab && t.leagueId === selectedLeagueId,
-    );
+const filtered = useMemo(() => {
+  const arr = data.filter(
+    (t) => t.gender === tab && t.leagueId === selectedLeagueId,
+  );
 
-    const allZero = arr.length > 0 && arr.every((x) => (x.points ?? 0) === 0);
-    if (allZero) return arr;
+  return [...arr].sort((a, b) => {
+    // 1. Хожил ихтэй баг дээр
+    if (b.won !== a.won) {
+      return b.won - a.won;
+    }
 
-    return [...arr].sort((a, b) => {
-      // 1. PTS
-      if (b.points !== a.points) {
-        return b.points - a.points;
-      }
+    // 2. Хожил тэнцвэл оноо харна
+    if (b.points !== a.points) {
+      return b.points - a.points;
+    }
 
-      // 2. W (их нь дээр)
-      if (b.won !== a.won) {
-        return b.won - a.won;
-      }
+    // 3. Оноо тэнцвэл хожигдол харна
+    if (a.lost !== b.lost) {
+      return a.lost - b.lost;
+    }
 
-      // 3. L (бага нь дээр)
-      if (a.lost !== b.lost) {
-        return a.lost - b.lost;
-      }
+    // 4. Бүгд тэнцвэл сет харна
+    const setA = parseSet(a.setText);
+    const setB = parseSet(b.setText);
 
-      // 4. SET
-      const setA = parseSet(a.setText);
-      const setB = parseSet(b.setText);
+    // Сетийн зөрүү ихтэй баг дээр
+    if (setB.diff !== setA.diff) {
+      return setB.diff - setA.diff;
+    }
 
-      if (setB.diff !== setA.diff) {
-        return setB.diff - setA.diff;
-      }
+    // Сетийн зөрүү тэнцвэл хожсон сет харна
+    if (setB.won !== setA.won) {
+      return setB.won - setA.won;
+    }
 
-      if (setB.won !== setA.won) {
-        return setB.won - setA.won;
-      }
-
-      // 5. бүгд адил бол
-      return a.played - b.played;
-    });
-  }, [data, tab, selectedLeagueId]);
+    // Бүх үзүүлэлт тэнцвэл дараалал хэвээр
+    return 0;
+  });
+}, [data, tab, selectedLeagueId]);
 
   const leader = filtered[0];
   const avgPts =

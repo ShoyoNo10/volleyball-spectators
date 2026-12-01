@@ -488,7 +488,7 @@ function ShopContent() {
         </div>
 
         {loading ? (
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+<div className="grid grid-cols-2 gap-3">
             {Array.from({ length: 6 }, (_, i) => (
               <div
                 key={i}
@@ -496,18 +496,15 @@ function ShopContent() {
               />
             ))}
           </div>
-        ) : sorted.length ? (
-          <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-4 [scrollbar-width:none]">
-            {sorted.map((p) => (
-              <div
-                key={p._id}
-                className="w-[47%] min-w-0 shrink-0 snap-start sm:w-[220px]"
-              >
-                <ProductCard product={p} />
-              </div>
-            ))}
-          </div>
-        ) : (
+) : sorted.length ? (
+  <div className="grid grid-cols-2 gap-3 pb-4">
+    {sorted.map((p) => (
+      <div key={p._id} className="min-w-0">
+        <ProductCard product={p} />
+      </div>
+    ))}
+  </div>
+) : (
           <div className="rounded-xl bg-[#1b1e2b] p-12 text-center text-sm text-white/50">
             Бараа олдсонгүй
           </div>

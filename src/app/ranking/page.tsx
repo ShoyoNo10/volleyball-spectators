@@ -95,7 +95,7 @@ export default function RankingPage() {
                       ? "bg-gray-300"
                       : i === 2
                       ? "bg-orange-500"
-                      : "bg-lime-400"
+                      : "bg-white"
                   }
                 `}
               />
@@ -113,7 +113,7 @@ export default function RankingPage() {
                           ? "text-gray-300"
                           : i === 2
                           ? "text-orange-500"
-                          : "text-lime-400"
+                          : "text-white"
                       }
                     `}
                   >
