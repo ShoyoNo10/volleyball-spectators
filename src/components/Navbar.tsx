@@ -292,7 +292,7 @@ px-1 gap-1
       <button
         onClick={() => setOpen(!open)}
         className="
-          md:hidden flex h-full w-9 shrink-0
+           flex h-full w-9 shrink-0
           items-center justify-center
           text-[21px] text-white/90
           transition hover:text-white
@@ -320,7 +320,7 @@ px-1 gap-1
 
         {/* MOBILE — BOTTOM SHEET */}
         {menuVisible && (
-          <div className="fixed inset-0 z-[150] md:hidden">
+          <div className="fixed inset-0 z-[150] ">
             {/* BACKDROP */}
             <div
               className={`absolute inset-0 bg-black/70 backdrop-blur-[5px] transition-opacity duration-300 ease-out ${

@@ -774,11 +774,25 @@ export default function LivePage() {
             </div>
           </div>
 
-          {sortedMatches.length === 0 ? (
-            <div className="rounded-2xl border border-white/10 bg-white/[0.03] py-14 text-center text-sm text-white/40">
-              Одоогоор тоглолт байхгүй
-            </div>
-          ) : (
+{sortedMatches.length === 0 ? (
+  <div className="mb-5 flex min-h-[170px] flex-col items-center justify-center rounded-2xl border border-white/[0.06] bg-white/[0.02] py-8">
+
+    {/* ROTATING LOADING */}
+    <div className="relative mb-4 h-12 w-12">
+      <div className="absolute inset-0 rounded-full border-[3px] border-white/[0.07]" />
+
+      <div className="absolute inset-0 animate-[spin_1.2s_linear_infinite] rounded-full border-[3px] border-transparent border-r-violet-600 border-t-violet-400 motion-reduce:animate-none" />
+    </div>
+
+    {/* EMPTY TEXT */}
+    <p className="text-[13px] font-medium text-white/60">
+      {loadingMatches
+        ? ""
+        : "Одоогоор тоглолт байхгүй"}
+    </p>
+
+  </div>
+) : (
             <div className="relative">
               {/* LEFT ARROW */}
               <button

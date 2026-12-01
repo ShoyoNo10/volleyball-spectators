@@ -97,43 +97,53 @@ const competitions: {
 
 {/* ================= GENDER TOGGLE ================= */}
 
+{/* ================= GENDER TOGGLE ================= */}
+
 <div className="flex justify-center mb-6">
-  <div className="flex p-[3px] rounded-[16px] bg-transparent border border-white/10 gap-[2px]">
-    <button
-      onClick={() => setGender("men")}
+  <div className="relative flex w-full max-w-[250px] border-b border-white/10">
+
+    {([
+      ["men", "Эрэгтэй"],
+      ["women", "Эмэгтэй"],
+    ] as const).map(([value, label]) => (
+      <button
+        key={value}
+        onClick={() => setGender(value)}
+        className={`
+          flex-1
+          px-5 py-2
+          min-h-[46px]
+          text-[12px] font-bold
+          transition-colors duration-300
+          ${
+            gender === value
+              ? "text-white"
+              : "text-[#858895]"
+          }
+        `}
+      >
+        {label}
+      </button>
+    ))}
+
+    {/* ANIMATED UNDERLINE */}
+    <div
       className={`
-        px-5 py-2
-        min-h-[46px]
-        rounded-[16px]
-        text-[12px] font-bold
-        transition-all duration-300
+        pointer-events-none
+        absolute bottom-0 left-0
+        h-[3px] w-1/2
+        rounded-full
+        bg-[#6550B8]
+        shadow-[0_0_12px_rgba(101,80,184,0.5)]
+        transition-transform duration-300 ease-in-out
         ${
           gender === "men"
-            ? "bg-[#6550B8] text-white shadow-[0_5px_18px_rgba(101,80,184,0.4)]"
-            : "bg-transparent text-[#858895]"
+            ? "translate-x-0"
+            : "translate-x-full"
         }
       `}
-    >
-      Эрэгтэй
-    </button>
+    />
 
-    <button
-      onClick={() => setGender("women")}
-      className={`
-        px-5 py-2
-        min-h-[46px]
-        rounded-[16px]
-        text-[12px] font-bold
-        transition-all duration-300
-        ${
-          gender === "women"
-            ? "bg-[#6550B8] text-white shadow-[0_5px_18px_rgba(101,80,184,0.4)]"
-            : "bg-transparent text-[#858895]"
-        }
-      `}
-    >
-      Эмэгтэй
-    </button>
   </div>
 </div>
 
