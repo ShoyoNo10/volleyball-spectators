@@ -1,3 +1,7 @@
+
+
+
+
 // import mongoose from "mongoose";
 
 // const StandingLeagueSchema = new mongoose.Schema(
@@ -25,6 +29,11 @@
 //       default: "international",
 //     },
 
+//     groups: {
+//       type: [String],
+//       default: [],
+//     },
+
 //     order: {
 //       type: Number,
 //       default: 0,
@@ -37,13 +46,11 @@
 //   },
 //   {
 //     timestamps: true,
-//   }
+//   },
 // );
 
 // export default mongoose.models.StandingLeague ||
 //   mongoose.model("StandingLeague", StandingLeagueSchema);
-
-
 
 
 
@@ -83,7 +90,13 @@ const StandingLeagueSchema = new mongoose.Schema(
 
     order: {
       type: Number,
-      default: 0,
+      default: 999,
+      min: 1,
+      max: 999999,
+      validate: {
+        validator: Number.isInteger,
+        message: "Дараалал бүхэл тоо байх ёстой",
+      },
     },
 
     active: {

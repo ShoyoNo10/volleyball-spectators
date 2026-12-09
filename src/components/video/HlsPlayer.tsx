@@ -1247,37 +1247,39 @@ export default function HlsPlayer({
 
     // HLS.JS
     else if (Hls.isSupported()) {
-      const hls = new Hls({
-        enableWorker: true,
-        lowLatencyMode: false,
-        startLevel: -1,
+const hls = new Hls({
+  enableWorker: true,
+  lowLatencyMode: false,
+  startLevel: -1,
 
-        maxBufferLength: isLiveStream ? 90 : 30,
-        maxMaxBufferLength: isLiveStream ? 180 : 60,
-        backBufferLength: isLiveStream ? 120 : 30,
+  maxBufferLength: isLiveStream ? 90 : 30,
+  maxMaxBufferLength: isLiveStream ? 180 : 60,
+  backBufferLength: isLiveStream ? 120 : 30,
 
-        ...(isLiveStream
+  ...(isLiveStream
+    ? {
+        ...(isCloudflareStream
           ? {
-              ...(isCloudflareStream
-                ? {
-                    liveSyncDurationCount: 3,
-                    liveMaxLatencyDurationCount: 9,
-                  }
-                : {
-                    liveSyncDuration: 30,
-                    liveMaxLatencyDuration: 90,
-                  }),
-
-              maxBufferHole: 1,
-              nudgeOffset: 0.1,
-              nudgeMaxRetry: 10,
-
-              abrEwmaDefaultEstimate: 1_500_000,
-              abrBandWidthFactor: 0.65,
-              abrBandWidthUpFactor: 0.55,
+              liveSyncDurationCount: 3,
+              liveMaxLatencyDurationCount: Infinity,
             }
-          : {}),
-      });
+          : {
+              liveSyncDuration: 30,
+              liveMaxLatencyDuration: Infinity,
+            }),
+
+        maxLiveSyncPlaybackRate: 1,
+
+        maxBufferHole: 1,
+        nudgeOffset: 0.1,
+        nudgeMaxRetry: 10,
+
+        abrEwmaDefaultEstimate: 1_500_000,
+        abrBandWidthFactor: 0.65,
+        abrBandWidthUpFactor: 0.55,
+      }
+    : {}),
+});
 
       instance = hls;
       hlsRef.current = hls;
@@ -1701,37 +1703,44 @@ export default function HlsPlayer({
   // SEEK
   // =====================================================
 
-  const seek = (value: number) => {
-    const video = videoRef.current;
+const seek = (value: number) => {
+  const video = videoRef.current;
 
-    if (!video || !Number.isFinite(value)) return;
+  if (!video || !Number.isFinite(value)) return;
 
-    try {
-      if (isLiveStream) {
-        if (!video.seekable.length) return;
+  try {
+    if (isLiveStream) {
+      if (!video.seekable.length) return;
 
-        const start = video.seekable.start(0);
-        const end = video.seekable.end(
-          video.seekable.length - 1
-        );
+      const start = video.seekable.start(0);
+      const end = video.seekable.end(
+        video.seekable.length - 1
+      );
 
-        value = Math.max(start, Math.min(end - 0.1, value));
-      } else {
-        if (!Number.isFinite(video.duration)) return;
+      const safeStart = Math.min(start + 10, end - 0.1);
 
-        value = Math.max(
-          0,
-          Math.min(video.duration, value)
-        );
-      }
+      value = Math.max(
+        start,
+        safeStart,
+        Math.min(end - 0.1, value)
+      );
+    } else {
+      if (!Number.isFinite(video.duration)) return;
 
-      video.currentTime = value;
-      setCurrentTime(value);
-      resetHideTimer();
-    } catch {
-      // Seek unavailable
+      value = Math.max(
+        0,
+        Math.min(video.duration, value)
+      );
     }
-  };
+
+    video.currentTime = value;
+    setCurrentTime(value);
+    setAtLiveEdge(false);
+    resetHideTimer();
+  } catch {
+    // Seek unavailable
+  }
+};
 
   const skipTime = (seconds: number) => {
     const video = videoRef.current;
